@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_sram.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32 SRAM驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_sram.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 SRAM驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_sram.h"
 #include "bsp_conf.h"
@@ -20,23 +20,23 @@
 
 /* Private typedef -----------------------------------------------------------*/
 
-
 /* Private define ------------------------------------------------------------*/
 
-
 /* Private macro -------------------------------------------------------------*/
-
 
 /* Private variables ---------------------------------------------------------*/
 SRAM_HandleTypeDef hsram1;
 
 /* Exported variables  -------------------------------------------------------*/
 
-
 /* Private function prototypes -----------------------------------------------*/
 
-
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  初始化 bsp_sram_init
+ * @param  None
+ * @retval 返回值
+ */
 int bsp_sram_init(void)
 {
     FMC_NORSRAM_TimingTypeDef Timing = {0};
@@ -82,6 +82,11 @@ int bsp_sram_init(void)
 
 static uint32_t FMC_Initialized = 0;
 
+/**
+ * @brief  HAL_FMC_MspInit
+ * @param  None
+ * @retval None
+ */
 static void HAL_FMC_MspInit(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -180,6 +185,11 @@ static void HAL_FMC_MspInit(void)
   HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
 }
 
+/**
+ * @brief  HAL_SRAM_MspInit
+ * @param  sramHandle
+ * @retval None
+ */
 void HAL_SRAM_MspInit(SRAM_HandleTypeDef* sramHandle)
 {
     HAL_FMC_MspInit();
@@ -187,6 +197,11 @@ void HAL_SRAM_MspInit(SRAM_HandleTypeDef* sramHandle)
 
 static uint32_t FMC_DeInitialized = 0;
 
+/**
+ * @brief  HAL_FMC_MspDeInit
+ * @param  None
+ * @retval None
+ */
 static void HAL_FMC_MspDeInit(void)
 {
   if (FMC_DeInitialized) {
@@ -256,10 +271,14 @@ static void HAL_FMC_MspDeInit(void)
                           |GPIO_PIN_4|GPIO_PIN_5);
 }
 
+/**
+ * @brief  HAL_SRAM_MspDeInit
+ * @param  sramHandle
+ * @retval None
+ */
 void HAL_SRAM_MspDeInit(SRAM_HandleTypeDef* sramHandle)
 {
     HAL_FMC_MspDeInit();
 }
 /* Private functions ---------------------------------------------------------*/
-
 

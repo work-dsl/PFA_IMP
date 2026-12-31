@@ -1,9 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bitops.h
-  * @brief       : 位操作宏与基于 LDREX/STREX 的原子位操作
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bitops.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-12-31
+ * @brief     : 位操作宏与基于 LDREX/STREX 的原子位操作
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 #ifndef __ARM_BITOPS_H__
 #define __ARM_BITOPS_H__
 
@@ -21,7 +30,12 @@
 /**
  * @brief 8位原子操作
  */
-/** @brief 原子置位 8 位掩码对应位 */
+/**
+ * @brief  原子置位 8 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void set_bit8_atomic(uint8_t mask, uint8_t *ptr)
 {
     uint8_t oldval, newval;
@@ -31,7 +45,12 @@ static inline void set_bit8_atomic(uint8_t mask, uint8_t *ptr)
     } while (__STREXB(newval, ptr) != 0);
 }
 
-/** @brief 原子清除 8 位掩码对应位 */
+/**
+ * @brief  原子清除 8 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void clear_bit8_atomic(uint8_t mask, uint8_t *ptr)
 {
     uint8_t oldval, newval;
@@ -41,7 +60,12 @@ static inline void clear_bit8_atomic(uint8_t mask, uint8_t *ptr)
     } while (__STREXB(newval, ptr) != 0);
 }
 
-/** @brief 原子翻转 8 位掩码对应位 */
+/**
+ * @brief  原子翻转 8 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void change_bit8_atomic(uint8_t mask, uint8_t *ptr)
 {
     uint8_t oldval, newval;
@@ -51,7 +75,12 @@ static inline void change_bit8_atomic(uint8_t mask, uint8_t *ptr)
     } while (__STREXB(newval, ptr) != 0);
 }
 
-/** @brief 原子测试 8 位掩码对应位是否置位 */
+/**
+ * @brief  原子测试 8 位掩码对应位是否置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_bit8_atomic(const uint8_t mask, uint8_t *ptr)
 {
     volatile uint8_t *vptr = (volatile uint8_t *)ptr;
@@ -60,7 +89,12 @@ static inline bool test_bit8_atomic(const uint8_t mask, uint8_t *ptr)
     return ((val & mask) != 0U);
 }
 
-/** @brief 原子置位并返回操作前是否已置位 */
+/**
+ * @brief  原子置位并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_set_bit8_atomic(uint8_t mask, uint8_t *ptr)
 {
     uint8_t oldval, newval;
@@ -74,7 +108,12 @@ static inline bool test_and_set_bit8_atomic(uint8_t mask, uint8_t *ptr)
     return wasSet;
 }
 
-/** @brief 原子清位并返回操作前是否已置位 */
+/**
+ * @brief  原子清位并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_clear_bit8_atomic(uint8_t mask, uint8_t *ptr)
 {
     uint8_t oldval, newval;
@@ -88,7 +127,12 @@ static inline bool test_and_clear_bit8_atomic(uint8_t mask, uint8_t *ptr)
     return wasSet;
 }
 
-/** @brief 原子翻转并返回操作前是否已置位 */
+/**
+ * @brief  原子翻转并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_change_bit8_atomic(uint8_t mask, uint8_t *ptr)
 {
     uint8_t oldval, newval;
@@ -105,7 +149,12 @@ static inline bool test_and_change_bit8_atomic(uint8_t mask, uint8_t *ptr)
 /**
  * @brief 16位原子操作
  */
-/** @brief 原子置位 16 位掩码对应位 */
+/**
+ * @brief  原子置位 16 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void set_bit16_atomic(uint16_t mask, uint16_t *ptr)
 {
     uint16_t oldval, newval;
@@ -115,7 +164,12 @@ static inline void set_bit16_atomic(uint16_t mask, uint16_t *ptr)
     } while (__STREXH(newval, ptr) != 0);
 }
 
-/** @brief 原子清除 16 位掩码对应位 */
+/**
+ * @brief  原子清除 16 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void clear_bit16_atomic(uint16_t mask, uint16_t *ptr)
 {
     uint16_t oldval, newval;
@@ -125,7 +179,12 @@ static inline void clear_bit16_atomic(uint16_t mask, uint16_t *ptr)
     } while (__STREXH(newval, ptr) != 0);
 }
 
-/** @brief 原子翻转 16 位掩码对应位 */
+/**
+ * @brief  原子翻转 16 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void change_bit16_atomic(uint16_t mask, uint16_t *ptr)
 {
     uint16_t oldval, newval;
@@ -135,7 +194,12 @@ static inline void change_bit16_atomic(uint16_t mask, uint16_t *ptr)
     } while (__STREXH(newval, ptr) != 0);
 }
 
-/** @brief 原子测试 16 位掩码对应位是否置位 */
+/**
+ * @brief  原子测试 16 位掩码对应位是否置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_bit16_atomic(const uint16_t mask, uint16_t *ptr)
 {
     volatile uint16_t *vptr = (volatile uint16_t *)ptr;
@@ -144,7 +208,12 @@ static inline bool test_bit16_atomic(const uint16_t mask, uint16_t *ptr)
     return ((val & mask) != 0U);
 }
 
-/** @brief 原子置位并返回操作前是否已置位 */
+/**
+ * @brief  原子置位并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_set_bit16_atomic(uint16_t mask, uint16_t *ptr)
 {
     uint16_t oldval, newval;
@@ -158,7 +227,12 @@ static inline bool test_and_set_bit16_atomic(uint16_t mask, uint16_t *ptr)
     return wasSet;
 }
 
-/** @brief 原子清位并返回操作前是否已置位 */
+/**
+ * @brief  原子清位并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_clear_bit16_atomic(uint16_t mask, uint16_t *ptr)
 {
     uint16_t oldval, newval;
@@ -172,7 +246,12 @@ static inline bool test_and_clear_bit16_atomic(uint16_t mask, uint16_t *ptr)
     return wasSet;
 }
 
-/** @brief 原子翻转并返回操作前是否已置位 */
+/**
+ * @brief  原子翻转并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_change_bit16_atomic(uint16_t mask, uint16_t *ptr)
 {
     uint16_t oldval, newval;
@@ -189,7 +268,12 @@ static inline bool test_and_change_bit16_atomic(uint16_t mask, uint16_t *ptr)
 /**
  * @brief 32位原子操作
  */
-/** @brief 原子置位 32 位掩码对应位 */
+/**
+ * @brief  原子置位 32 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void set_bit32_atomic(uint32_t mask, uint32_t *ptr)
 {
     uint32_t oldval, newval;
@@ -199,7 +283,12 @@ static inline void set_bit32_atomic(uint32_t mask, uint32_t *ptr)
     } while (__STREXW(newval, ptr) != 0);
 }
 
-/** @brief 原子清除 32 位掩码对应位 */
+/**
+ * @brief  原子清除 32 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void clear_bit32_atomic(uint32_t mask, uint32_t *ptr)
 {
     uint32_t oldval, newval;
@@ -209,7 +298,12 @@ static inline void clear_bit32_atomic(uint32_t mask, uint32_t *ptr)
     } while (__STREXW(newval, ptr) != 0);
 }
 
-/** @brief 原子翻转 32 位掩码对应位 */
+/**
+ * @brief  原子翻转 32 位掩码对应位
+ * @param  mask
+ * @param  ptr
+ * @retval None
+ */
 static inline void change_bit32_atomic(uint32_t mask, uint32_t *ptr)
 {
     uint32_t oldval, newval;
@@ -219,7 +313,12 @@ static inline void change_bit32_atomic(uint32_t mask, uint32_t *ptr)
     } while (__STREXW(newval, ptr) != 0);
 }
 
-/** @brief 原子测试 32 位掩码对应位是否置位 */
+/**
+ * @brief  原子测试 32 位掩码对应位是否置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_bit32_atomic(const uint32_t mask, uint32_t *ptr)
 {
     volatile uint32_t *vptr = (volatile uint32_t *)ptr;
@@ -228,7 +327,12 @@ static inline bool test_bit32_atomic(const uint32_t mask, uint32_t *ptr)
     return ((val & mask) != 0U);
 }
 
-/** @brief 原子置位并返回操作前是否已置位 */
+/**
+ * @brief  原子置位并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_set_bit32_atomic(uint32_t mask, uint32_t *ptr)
 {
     uint32_t oldval, newval;
@@ -242,7 +346,12 @@ static inline bool test_and_set_bit32_atomic(uint32_t mask, uint32_t *ptr)
     return wasSet;
 }
 
-/** @brief 原子清位并返回操作前是否已置位 */
+/**
+ * @brief  原子清位并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_clear_bit32_atomic(uint32_t mask, uint32_t *ptr)
 {
     uint32_t oldval, newval;
@@ -256,7 +365,12 @@ static inline bool test_and_clear_bit32_atomic(uint32_t mask, uint32_t *ptr)
     return wasSet;
 }
 
-/** @brief 原子翻转并返回操作前是否已置位 */
+/**
+ * @brief  原子翻转并返回操作前是否已置位
+ * @param  mask
+ * @param  ptr
+ * @retval 返回值
+ */
 static inline bool test_and_change_bit32_atomic(uint32_t mask, uint32_t *ptr)
 {
     uint32_t oldval, newval;
@@ -269,7 +383,6 @@ static inline bool test_and_change_bit32_atomic(uint32_t mask, uint32_t *ptr)
 
     return wasSet;
 }
-
 
 /***************************** 通用的 ************************************/
 /* 非原子置位 */
@@ -316,7 +429,6 @@ static inline bool test_and_change_bit32_atomic(uint32_t mask, uint32_t *ptr)
         change_bit(mask, ptr);         \
         was_set;                       \
     })
-
 
 #ifdef __cplusplus
  }

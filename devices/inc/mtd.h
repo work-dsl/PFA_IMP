@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : mtd.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : MTD抽象层接口定义
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 定义MTD设备信息、擦除描述与读写擦除接口
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : mtd.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : MTD抽象层接口定义
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 定义MTD设备信息、擦除描述与读写擦除接口
+ *
+ *******************************************************************************
+ */
 #ifndef __MTD_H__
 #define __MTD_H__
 
@@ -157,15 +159,15 @@ typedef struct mtd_info {
 
 /* Exported macro ------------------------------------------------------------*/
 
-
 /* Exported variable prototypes ----------------------------------------------*/
-
 
 /* Exported function prototypes ----------------------------------------------*/
 
 #if MTD_SUPPORT_PARTITION
 /**
- * @brief 沿分区链找到主MTD设备
+ * @brief  沿分区链找到主MTD设备
+ * @param  mtd
+ * @retval 返回值
  */
 static inline struct mtd_info *mtd_get_master(struct mtd_info *mtd)
 {
@@ -176,7 +178,10 @@ static inline struct mtd_info *mtd_get_master(struct mtd_info *mtd)
 }
 
 /**
- * @brief 将分区内偏移换算为主设备绝对偏移
+ * @brief  将分区内偏移换算为主设备绝对偏移
+ * @param  mtd
+ * @param  ofs
+ * @retval 返回值
  */
 static inline mtd_addr_t mtd_get_master_ofs(struct mtd_info *mtd, mtd_addr_t ofs)
 {
@@ -190,7 +195,10 @@ static inline mtd_addr_t mtd_get_master_ofs(struct mtd_info *mtd, mtd_addr_t ofs
 
 #if MTD_SUPPORT_OOB
 /**
- * @brief 按OOB模式返回当前可用OOB长度
+ * @brief  按OOB模式返回当前可用OOB长度
+ * @param  mtd
+ * @param  ops
+ * @retval 返回值
  */
 static inline uint32_t mtd_oobavail(struct mtd_info *mtd, struct mtd_oob_ops *ops)
 {
@@ -198,7 +206,10 @@ static inline uint32_t mtd_oobavail(struct mtd_info *mtd, struct mtd_oob_ops *op
 }
 
 /**
- * @brief 将字节长度换算为写入单元个数
+ * @brief  将字节长度换算为写入单元个数
+ * @param  sz
+ * @param  mtd
+ * @retval 返回值
  */
 static inline uint32_t mtd_div_by_ws(mtd_addr_t sz, struct mtd_info *mtd)
 {

@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : spi.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : SPI驱动框架实现 (Linux Kernel Style)
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1. Complete refactoring with Linux kernel style
-  *                2. Thread-safe design for bare-metal and RTOS
-  *                3. Compiler optimization compatible
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : spi.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : SPI驱动框架实现 (Linux Kernel Style)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Complete refactoring with Linux kernel style 2. Thread-safe design for bare-metal and RTOS 3. Compiler optimization compatible
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "spi.h"
 #include "gpio.h"
@@ -43,10 +42,10 @@ static int spi_controller_setup_internal(struct spi_controller *ctrl,
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief Internal setup function (noinline to prevent optimization issues)
- * @param ctrl Controller pointer
- * @param dev Device pointer
- * @return 0 on success, error code on failure
+ * @brief  Internal setup function (noinline to prevent optimization issues)
+ * @param  ctrl Controller pointer
+ * @param  dev Device pointer
+ * @retval 0 on success, error code on failure
  */
 static int __attribute__((noinline))
 spi_controller_setup_internal(struct spi_controller *ctrl, 
@@ -80,11 +79,11 @@ spi_controller_setup_internal(struct spi_controller *ctrl,
 }
 
 /**
- * @brief Register SPI controller
- * @param ctrl Controller structure pointer
- * @param name Controller name
- * @param ops Operation functions pointer
- * @return 0 on success, error code on failure
+ * @brief  Register SPI controller
+ * @param  ctrl Controller structure pointer
+ * @param  name Controller name
+ * @param  ops Operation functions pointer
+ * @retval 0 on success, error code on failure
  */
 int spi_controller_register(struct spi_controller *ctrl, 
                             const char *name, 
@@ -141,9 +140,9 @@ int spi_controller_register(struct spi_controller *ctrl,
 }
 
 /**
- * @brief Find SPI controller by name
- * @param name Controller name
- * @return Controller pointer on success, NULL on failure
+ * @brief  Find SPI controller by name
+ * @param  name Controller name
+ * @retval Controller pointer on success, NULL on failure
  */
 struct spi_controller *spi_controller_find(const char *name)
 {
@@ -166,10 +165,10 @@ struct spi_controller *spi_controller_find(const char *name)
 }
 
 /**
- * @brief Attach SPI device to controller
- * @param dev Device pointer
- * @param controller_name Controller name
- * @return 0 on success, error code on failure
+ * @brief  Attach SPI device to controller
+ * @param  dev Device pointer
+ * @param  controller_name Controller name
+ * @retval 0 on success, error code on failure
  */
 int spi_device_attach(struct spi_device *dev, const char *controller_name)
 {
@@ -210,8 +209,9 @@ int spi_device_attach(struct spi_device *dev, const char *controller_name)
 }
 
 /**
- * @brief Initialize SPI message
- * @param m Message pointer
+ * @brief  Initialize SPI message
+ * @param  m Message pointer
+ * @retval None
  */
 void spi_message_init(struct spi_message *m)
 {
@@ -226,9 +226,10 @@ void spi_message_init(struct spi_message *m)
 }
 
 /**
- * @brief Add transfer to message tail
- * @param t Transfer pointer
- * @param m Message pointer
+ * @brief  Add transfer to message tail
+ * @param  t Transfer pointer
+ * @param  m Message pointer
+ * @retval None
  */
 void spi_message_add_tail(struct spi_transfer *t, struct spi_message *m)
 {
@@ -240,10 +241,10 @@ void spi_message_add_tail(struct spi_transfer *t, struct spi_message *m)
 }
 
 /**
- * @brief Synchronous SPI message transfer
- * @param dev Device pointer
- * @param message Message pointer
- * @return 0 on success, error code on failure
+ * @brief  Synchronous SPI message transfer
+ * @param  dev Device pointer
+ * @param  message Message pointer
+ * @retval 0 on success, error code on failure
  */
 int spi_sync(struct spi_device *dev, struct spi_message *message)
 {

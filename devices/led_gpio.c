@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : led_gpio.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-xx-xx
-  * @brief       : GPIO LED驱动实现
-  * @attattention: None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现基于GPIO的LED驱动后端
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : led_gpio.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-xx-xx
+ * @brief     : GPIO LED驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现基于GPIO的LED驱动后端
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "led_gpio.h"
 #include "gpio.h"
@@ -39,8 +39,8 @@ static int gpio_led_hw_init(struct gpio_led_device *gpio_led);
 
 /**
  * @brief  GPIO LED亮度设置实现函数（LED核心框架回调）
- * @param  led_cdev: LED类设备指针
- * @param  brightness: 亮度值
+ * @param  led_cdev LED类设备指针
+ * @param  brightness 亮度值
  * @retval None
  */
 static void gpio_led_brightness_set_impl(struct led_classdev *led_cdev, enum led_brightness brightness)
@@ -68,7 +68,7 @@ static void gpio_led_brightness_set_impl(struct led_classdev *led_cdev, enum led
 
 /**
  * @brief  GPIO LED亮度获取实现函数（LED核心框架回调）
- * @param  led_cdev: LED类设备指针
+ * @param  led_cdev LED类设备指针
  * @retval 当前亮度值
  */
 static enum led_brightness gpio_led_brightness_get_impl(struct led_classdev *led_cdev)
@@ -95,7 +95,7 @@ static enum led_brightness gpio_led_brightness_get_impl(struct led_classdev *led
 
 /**
  * @brief  初始化GPIO LED硬件
- * @param  gpio_led: GPIO LED设备指针
+ * @param  gpio_led GPIO LED设备指针
  * @retval 成功返回0，失败返回负数错误码
  */
 static int gpio_led_hw_init(struct gpio_led_device *gpio_led)
@@ -122,7 +122,7 @@ static int gpio_led_hw_init(struct gpio_led_device *gpio_led)
 
 /**
  * @brief  注册静态分配的GPIO LED设备到LED核心框架
- * @param  gpio_led: 静态分配的GPIO LED设备指针
+ * @param  gpio_led 静态分配的GPIO LED设备指针
  * @retval 成功返回0，失败返回负数错误码
  */
 int gpio_led_register(struct gpio_led_device *gpio_led)
@@ -158,7 +158,7 @@ int gpio_led_register(struct gpio_led_device *gpio_led)
 
 /**
  * @brief  注销GPIO LED设备
- * @param  gpio_led: GPIO LED设备指针
+ * @param  gpio_led GPIO LED设备指针
  * @retval None
  */
 void gpio_led_unregister(struct gpio_led_device *gpio_led)
@@ -175,7 +175,7 @@ void gpio_led_unregister(struct gpio_led_device *gpio_led)
 
 /**
  * @brief  创建并注册一个GPIO LED设备到LED核心框架（动态分配版本）
- * @param  config: GPIO LED配置结构体指针
+ * @param  config GPIO LED配置结构体指针
  * @retval 成功返回LED设备指针，失败返回NULL
  */
 struct led_classdev *gpio_led_create(const struct gpio_led_config *config)
@@ -233,7 +233,7 @@ struct led_classdev *gpio_led_create(const struct gpio_led_config *config)
 
 /**
  * @brief  销毁GPIO LED设备（动态分配版本）
- * @param  led_cdev: LED类设备指针
+ * @param  led_cdev LED类设备指针
  * @retval None
  */
 void gpio_led_destroy(struct led_classdev *led_cdev)
@@ -255,6 +255,7 @@ void gpio_led_destroy(struct led_classdev *led_cdev)
 
 /**
  * @brief  初始化GPIO LED子系统
+ * @param  None
  * @retval 成功返回0，失败返回负数错误码
  */
 int gpio_led_init(void)

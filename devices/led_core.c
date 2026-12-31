@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : led_core.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-07-15
-  * @brief       : LED核心框架实现
-  * @attention   : xxx
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : led_core.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-07-15
+ * @brief     : LED核心框架实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "leds.h"
 #include "errno-base.h"
@@ -41,6 +42,12 @@ static const osMutexAttr_t led_list_mutex_attr = {
 /* Private function prototypes -----------------------------------------------*/
 
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  设置 __led_set_brightness
+ * @param  led_cdev
+ * @param  value
+ * @retval 返回值
+ */
 static int __led_set_brightness(struct led_classdev *led_cdev, unsigned int value)
 {
 	if (!led_cdev->brightness_set)
@@ -51,6 +58,12 @@ static int __led_set_brightness(struct led_classdev *led_cdev, unsigned int valu
 	return 0;
 }
 
+/**
+ * @brief  设置 __led_set_brightness_blocking
+ * @param  led_cdev
+ * @param  value
+ * @retval 返回值
+ */
 static int __led_set_brightness_blocking(struct led_classdev *led_cdev, unsigned int value)
 {
 	if (!led_cdev->brightness_set_blocking)
@@ -59,6 +72,11 @@ static int __led_set_brightness_blocking(struct led_classdev *led_cdev, unsigned
 	return led_cdev->brightness_set_blocking(led_cdev, value);
 }
 
+/**
+ * @brief  led_timer_function
+ * @param  arg
+ * @retval None
+ */
 static void led_timer_function(void *arg)
 {
     struct led_classdev *led_cdev = arg;
@@ -115,6 +133,12 @@ static void led_timer_function(void *arg)
 //	osTimerStart(&led_cdev->blink_timer, delay);
 }
 
+/**
+ * @brief  设置 set_brightness_delayed_set_brightness
+ * @param  led_cdev
+ * @param  value
+ * @retval None
+ */
 static void set_brightness_delayed_set_brightness(struct led_classdev *led_cdev,
                                                 unsigned int value)
 {
@@ -132,6 +156,11 @@ static void set_brightness_delayed_set_brightness(struct led_classdev *led_cdev,
         printf("Setting an LED's brightness failed (%d)\n", ret);
 }
 
+/**
+ * @brief  设置 set_brightness_delayed
+ * @param  led_cdev
+ * @retval None
+ */
 static void set_brightness_delayed(struct led_classdev *led_cdev)
 {
 	if (test_and_clear_bit(LED_BLINK_DISABLE, &led_cdev->work_flags)) {
@@ -217,7 +246,13 @@ static void led_set_software_blink(struct led_classdev *led_cdev,
 	osTimerStart(&led_cdev->blink_timer, 1);
 }
 
-
+/**
+ * @brief  led_blink_setup
+ * @param  led_cdev
+ * @param  delay_on
+ * @param  delay_off
+ * @retval None
+ */
 static void led_blink_setup(struct led_classdev *led_cdev,
                              unsigned long *delay_on,
                              unsigned long *delay_off)
@@ -234,6 +269,11 @@ static void led_blink_setup(struct led_classdev *led_cdev,
 	led_set_software_blink(led_cdev, *delay_on, *delay_off);
 }
 
+/**
+ * @brief  初始化 led_init_core
+ * @param  led_cdev
+ * @retval None
+ */
 void led_init_core(struct led_classdev *led_cdev)
 {
     /* 工作线程的属性 */
@@ -263,12 +303,12 @@ void led_init_core(struct led_classdev *led_cdev)
 }
 
 /**
- * led_blink_set - set blinking with software fallback
- * @led_cdev: the LED to start blinking
- * @delay_on: the time it should be on (in ms)
- * @delay_off: the time it should ble off (in ms)
- *
- * This function makes the LED blink, attempting to use the
+ * @brief  set blinking with software fallback
+ * @param  led_cdev the LED to start blinking
+ * @param  delay_on the time it should be on (in ms)
+ * @param  delay_off the time it should ble off (in ms)
+ * @retval None
+ * @details  This function makes the LED blink, attempting to use the
  * hardware acceleration if possible, but falling back to
  * software blinking if there is no hardware blinking or if
  * the LED refuses the passed values.
@@ -299,13 +339,13 @@ void led_blink_set(struct led_classdev *led_cdev,
 
 /**
  * @brief  led_blink_set_oneshot - do a oneshot software blink
- * @param  led_cdev: the LED to start blinking
- * @param  delay_on: the time it should be on (in ms)
- * @param  delay_off: the time it should ble off (in ms)
- * @param  invert: true - blink off first, then on, leaving the led on
- *                 false - blink on first, then off, leaving the led off
+ * @param  led_cdev the LED to start blinking
+ * @param  delay_on the time it should be on (in ms)
+ * @param  delay_off the time it should ble off (in ms)
+ * @param  invert true - blink off first, then on, leaving the led on
  * @retval None
- * @note   This function is guaranteed not to sleep.
+ * @details  false - blink on first, then off, leaving the led off
+ * @note  This function is guaranteed not to sleep.
  */
 void led_blink_set_oneshot(struct led_classdev *led_cdev,
                             unsigned long *delay_on,
@@ -327,6 +367,13 @@ void led_blink_set_oneshot(struct led_classdev *led_cdev,
 	led_blink_setup(led_cdev, delay_on, delay_off);
 }
 
+/**
+ * @brief  设置 led_blink_set_nosleep
+ * @param  led_cdev
+ * @param  delay_on
+ * @param  delay_off
+ * @retval None
+ */
 void led_blink_set_nosleep(struct led_classdev *led_cdev, unsigned long delay_on,
 			   unsigned long delay_off)
 {
@@ -342,6 +389,11 @@ void led_blink_set_nosleep(struct led_classdev *led_cdev, unsigned long delay_on
 	led_blink_set(led_cdev, &delay_on, &delay_off);
 }
 
+/**
+ * @brief  停止 led_stop_software_blink
+ * @param  led_cdev
+ * @retval None
+ */
 void led_stop_software_blink(struct led_classdev *led_cdev)
 {
 	osTimerStop(&led_cdev->blink_timer);
@@ -351,11 +403,11 @@ void led_stop_software_blink(struct led_classdev *led_cdev)
 }
 
 /**
- * led_set_brightness - set LED brightness
- * @led_cdev: the LED to set
- * @brightness: the brightness to set it to
- *
- * Set an LED's brightness, and, if necessary, cancel the
+ * @brief  set LED brightness
+ * @param  led_cdev the LED to set
+ * @param  brightness the brightness to set it to
+ * @retval None
+ * @details  Set an LED's brightness, and, if necessary, cancel the
  * software blink timer that implements blinking when the
  * hardware doesn't. This function is guaranteed not to sleep.
  */
@@ -384,6 +436,12 @@ void led_set_brightness(struct led_classdev *led_cdev, unsigned int brightness)
 	led_set_brightness_nosleep(led_cdev, brightness);
 }
 
+/**
+ * @brief  设置 led_set_brightness_nopm
+ * @param  led_cdev
+ * @param  value
+ * @retval None
+ */
 void led_set_brightness_nopm(struct led_classdev *led_cdev, unsigned int value)
 {
 	/* Use brightness_set op if available, it is guaranteed not to sleep */
@@ -413,6 +471,12 @@ void led_set_brightness_nopm(struct led_classdev *led_cdev, unsigned int value)
 	osSemaphoreRelease(led_cdev->work_semaphore);
 }
 
+/**
+ * @brief  设置 led_set_brightness_nosleep
+ * @param  led_cdev
+ * @param  value
+ * @retval None
+ */
 void led_set_brightness_nosleep(struct led_classdev *led_cdev, unsigned int value)
 {
 	led_cdev->brightness = min(value, led_cdev->max_brightness);
@@ -420,11 +484,11 @@ void led_set_brightness_nosleep(struct led_classdev *led_cdev, unsigned int valu
 }
 
 /**
- * led_set_brightness_sync - set LED brightness synchronously
- * @led_cdev: the LED to set
- * @value: the brightness to set it to
- *
- * Set an LED's brightness immediately. This function will block
+ * @brief  set LED brightness synchronously
+ * @param  led_cdev the LED to set
+ * @param  value the brightness to set it to
+ * @retval 返回值
+ * @details  Set an LED's brightness immediately. This function will block
  * the caller for the time required for accessing device registers,
  * and it can sleep.
  *
@@ -443,7 +507,7 @@ int led_set_brightness_sync(struct led_classdev *led_cdev, unsigned int value)
 
 /**
  * @brief  注册LED设备到核心框架
- * @param  led_cdev: LED类设备指针
+ * @param  led_cdev LED类设备指针
  * @retval 成功返回0，失败返回负数错误码
  */
 int led_classdev_register(struct led_classdev *led_cdev)
@@ -487,7 +551,7 @@ exit:
 
 /**
  * @brief  注销LED设备
- * @param  led_cdev: LED类设备指针
+ * @param  led_cdev LED类设备指针
  * @retval None
  */
 void led_classdev_unregister(struct led_classdev *led_cdev)
@@ -536,7 +600,7 @@ void led_classdev_unregister(struct led_classdev *led_cdev)
 
 /**
  * @brief  通过名称查找LED设备
- * @param  name: LED设备名称
+ * @param  name LED设备名称
  * @retval 成功返回LED设备指针，失败返回NULL
  */
 struct led_classdev *led_find_by_name(const char *name)
@@ -581,6 +645,7 @@ struct led_classdev *led_find_by_name(const char *name)
 
 /**
  * @brief  初始化LED子系统
+ * @param  None
  * @retval 成功返回0，失败返回负数错误码
  */
 int led_subsystem_init(void)

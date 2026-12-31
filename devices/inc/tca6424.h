@@ -1,17 +1,17 @@
 /**
- ******************************************************************************
- * @file        : tca6424.h
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-02-25
- * @brief       : TCA6424 24-bit I²C I/O expander driver header file
- * @attention   : None
- ******************************************************************************
- * @history     :
- * V1.0 : 1. Initial version, implements basic TCA6424 functions
- *        2. Supports 24-bit I/O port read/write and single-pin operations
- *        3. Supports configuration, output, and polarity inversion registers
- ******************************************************************************
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : tca6424.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-02-25
+ * @brief     : TCA6424 24-bit I²C I/O expander driver header file
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Initial version, implements basic TCA6424 functions 2. Supports 24-bit I/O port read/write and single-pin operations 3. Supports configuration, output, and polarity inversion registers
+ *
+ *******************************************************************************
  */
 #ifndef __TCA6424_H__
 #define __TCA6424_H__
@@ -103,7 +103,6 @@ typedef struct tca6424_device {
  * @}
  */
 
-
 #define TCA6424_NUM_PORTS               (3U)  /**< 端口数量 */
 #define TCA6424_PINS_PER_PORT           (8U)  /**< 每端口引脚数 */
 #define TCA6424_NUM_PINS                (24U) /**< 总引脚数 */
@@ -122,11 +121,7 @@ typedef struct tca6424_device {
 
 /* Exported macros -----------------------------------------------------------*/
 
-
-
 /* Exported variables --------------------------------------------------------*/
-
-
 
 /** Pin direction in configuration register: 1=input, 0=output */
 typedef enum {

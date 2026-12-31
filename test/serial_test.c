@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : serial_test.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-01
-  * @brief       : 串口驱动测试
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 串口驱动测试
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : serial_test.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-01
+ * @brief     : 串口驱动测试
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 串口驱动测试
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "serial_test.h"
 #include "serial.h"
@@ -24,12 +24,9 @@
 #include "log.h"
 /* Private typedef -----------------------------------------------------------*/
 
-
 /* Private define ------------------------------------------------------------*/
 
-
 /* Private macro -------------------------------------------------------------*/
-
 
 /* Private variables ---------------------------------------------------------*/
 
@@ -46,8 +43,12 @@ uint8_t r5_buff[128];
 
 /* Private function prototypes -----------------------------------------------*/
 
-
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  初始化 serial_test_init
+ * @param  None
+ * @retval None
+ */
 void serial_test_init(void)
 {
     int32_t ret;
@@ -93,6 +94,11 @@ void serial_test_init(void)
     serial_write(port5, w5_buff, strlen(w5_buff));
 }
 
+/**
+ * @brief  serial_test_task
+ * @param  None
+ * @retval None
+ */
 void serial_test_task(void)
 {
     int ret;
@@ -117,5 +123,4 @@ void serial_test_task(void)
 }
 
 /* Private functions ---------------------------------------------------------*/
-
 

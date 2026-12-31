@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : pwm.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @data        : 2025-05-28
-  * @brief       : PWM设备管理实现
-  * @attattention: None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.add pwm driver
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : pwm.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-05-28
+ * @brief     : PWM设备管理实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.add pwm driver
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "pwm.h"
 #include <string.h>
@@ -37,6 +36,11 @@ LIST_HEAD(pwm_device_list);	/**< 全局 PWM 设备链表头 */
 /* Exported functions --------------------------------------------------------*/
 
 /* Private functions ---------------------------------------------------------*/
+/**
+ * @brief  pwm_state_valid
+ * @param  state
+ * @retval 返回值
+ */
 static bool pwm_state_valid(const struct pwm_state *state)
 {
 	/*
@@ -56,6 +60,12 @@ static bool pwm_state_valid(const struct pwm_state *state)
 	return true;
 }
 
+/**
+ * @brief  __pwm_apply
+ * @param  pwm
+ * @param  state
+ * @retval 返回值
+ */
 static int __pwm_apply(struct pwm_device *pwm, const struct pwm_state *state)
 {
 	struct pwm_chip *chip;
@@ -102,12 +112,12 @@ static int __pwm_apply(struct pwm_device *pwm, const struct pwm_state *state)
 }
 
 /**
- * pwm_apply_atomic() - apply a new state to a PWM device from atomic context
- * Not all PWM devices support this function, check with pwm_might_sleep().
- * @pwm: PWM device
- * @state: new state to apply
- *
- * Returns: 0 on success, or a negative errno
+ * @brief  apply a new state to a PWM device from atomic context
+ *        Not all PWM devices support this function, check with pwm_might_sleep().
+ * @param  pwm PWM device
+ * @param  state new state to apply
+ * @retval 返回值
+ * @details  Returns: 0 on success, or a negative errno
  * Context: Any
  */
 int pwm_apply(struct pwm_device *pwm, const struct pwm_state *state)
@@ -121,11 +131,11 @@ int pwm_apply(struct pwm_device *pwm, const struct pwm_state *state)
 }
 
 /**
- * pwm_get_state_hw() - get the current PWM state from hardware
- * @pwm: PWM device
- * @state: state to fill with the current PWM state
- *
- * Similar to pwm_get_state() but reads the current PWM state from hardware
+ * @brief  get the current PWM state from hardware
+ * @param  pwm PWM device
+ * @param  state state to fill with the current PWM state
+ * @retval 返回值
+ * @details  Similar to pwm_get_state() but reads the current PWM state from hardware
  * instead of the requested state.
  *
  * Returns: 0 on success or a negative error code on failure.
@@ -147,11 +157,10 @@ int pwm_get_state_hw(struct pwm_device *pwm, struct pwm_state *state)
 	return ret;
 }
 
-
 /**
- * @brief 根据名称查找PWM设备
- * @param name: 设备名称
- * @return 成功返回设备指针，失败返回NULL
+ * @brief  根据名称查找PWM设备
+ * @param  name 设备名称
+ * @retval 成功返回设备指针，失败返回NULL
  */
 struct pwm_device* pwm_get(const char *name)
 {

@@ -1,19 +1,17 @@
 /**
- ******************************************************************************
- * @file        : i2c.h
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-02-25
- * @brief       : I2C Driver Framework Header File (Linux Kernel Style)
- * @attention   : None
- ******************************************************************************
- * @history     :
- *         V1.0 : 1. Complete I2C driver framework
- *                2. Thread-safe design for bare-metal and RTOS
- *                3. Compiler optimization compatible
- *                4. Support 7-bit and 10-bit addressing
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : i2c.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-02-25
+ * @brief     : I2C Driver Framework Header File (Linux Kernel Style)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Complete I2C driver framework 2. Thread-safe design for bare-metal and RTOS 3. Compiler optimization compatible 4. Support 7-bit and 10-bit addressing
  *
- ******************************************************************************
+ *******************************************************************************
  */
 #ifndef __I2C_H__
 #define __I2C_H__
@@ -138,7 +136,11 @@ int i2c_transfer_buffer_flags(const struct i2c_client *client,
                               uint8_t *buf, uint16_t count, uint16_t flags);
 
 /**
- * @brief 主机从I2C从设备读取数据
+ * @brief  主机从I2C从设备读取数据
+ * @param  client
+ * @param  buf
+ * @param  count
+ * @retval Return value
  */
 static inline int i2c_master_recv(const struct i2c_client *client,
                                   uint8_t *buf, uint16_t count)
@@ -147,7 +149,11 @@ static inline int i2c_master_recv(const struct i2c_client *client,
 };
 
 /**
- * @brief 主机向I2C从设备写入数据
+ * @brief  主机向I2C从设备写入数据
+ * @param  client
+ * @param  buf
+ * @param  count
+ * @retval Return value
  */
 static inline int i2c_master_send(const struct i2c_client *client,
                                   const uint8_t *buf, uint16_t count)
@@ -159,7 +165,6 @@ int i2c_recovery_bus(struct i2c_adapter *adap);
 
 int i2c_read_reg(const struct i2c_client *client, uint16_t reg, uint16_t reg_size,
                  uint8_t *buf, uint16_t count);
-
 
 int i2c_write_reg(const struct i2c_client *client, uint16_t reg, uint16_t reg_size,
                   uint8_t *buf, uint16_t count);

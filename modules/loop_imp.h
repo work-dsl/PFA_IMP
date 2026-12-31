@@ -1,16 +1,18 @@
 /**
-    ******************************************************************************
-    * @file        : loop_imp.h
-    * @author      : ZJY
-    * @version     : V1.0
-    * @date        : 2025-01-XX
-    * @brief       : 回路阻抗测量模块头文件
-    * @attention   : None
-    ******************************************************************************
-    * @history     :
-    *         V1.0 : 1. 回路阻抗测量模块头文件
-    ******************************************************************************
-    */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : loop_imp.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : 回路阻抗测量模块头文件
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. 回路阻抗测量模块头文件
+ *
+ *******************************************************************************
+ */
 #ifndef __LOOP_IMP_H__
 #define __LOOP_IMP_H__
 
@@ -100,70 +102,26 @@ int32_t loop_imp_ctrl(uint32_t Command, void *pPara);
 void    loop_imp_task(void);
 float   loop_imp_get_data(void);
 
-/**
- * @brief 进入回路测量并启动采集
- *        按对扫掠使能时先把位图收窄到第一对并复位轮次；否则按单值并联口径采集。
- * @retval 0 成功，负值失败
- */
 int32_t loop_imp_begin_measure(void);
 
-/**
- * @brief 本次回路测量是否处于按对扫掠
- */
 uint8_t loop_imp_pair_cycle_is_active(void);
 
-/**
- * @brief 是否已完成至少一个完整杆对轮次（0x36/0x37 的就绪门槛）
- */
 uint8_t loop_imp_round_ready(void);
 
-/**
- * @brief 已完成的杆对轮次计数，供 0x37 判断是否有新一轮
- */
 uint32_t loop_imp_round_seq(void);
 
-/**
- * @brief 拷贝各杆对的阻抗值
- * @param p_out 输出缓冲区
- * @param max_count 缓冲区最多容纳的 float 数
- * @return 实际写入的数量（不超过 PORT_PAIR_COUNT）
- */
 uint8_t loop_imp_copy_pair_data(float *p_out, uint8_t max_count);
 
-/**
- * @brief 启动回路阻抗校准（短路/开路）
- * @param cal_value 校准阻值：0x0000=短路，0xFFFF=开路，其余值非法
- * @retval 0 成功启动
- * @retval -1 校准进行中（忙）
- * @retval -2 校准阻值非法
- * @retval -4 阻抗模块未初始化
- * @retval -5 校准硬件状态切换失败
- * @retval -6 未进入校准会话
- */
 int32_t loop_imp_start_calibration(uint16_t cal_value);
 
-/**
- * @brief 获取校准状态
- * @return LOOP_CAL_STATE_* 之一
- */
 uint8_t loop_imp_get_calibration_state(void);
 
-/**
- * @brief 清除校准状态（上层读取 DONE/ERROR 后调用，恢复 IDLE）
- */
 void loop_imp_clear_calibration_state(void);
 uint8_t loop_imp_is_measuring(void);
 uint8_t loop_imp_is_pair_calibrated(void);
 
-/**
- * @brief 中止正在进行的回路校准（超时等场景）
- *        停止采集并将状态置为 IDLE；不恢复校准前硬件。
- */
 void loop_imp_abort_calibration(void);
 
-/**
- * @brief 校准后台任务（主循环周期调用，处理持久化与恢复采集）
- */
 void loop_imp_calibration_task(void);
 
 #ifdef __cplusplus

@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_dac.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-01
-  * @brief       : STM32 DAC驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : STM32 DAC驱动实现
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_dac.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-01
+ * @brief     : STM32 DAC驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : STM32 DAC驱动实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_dac.h"
 #include "board.h"
@@ -23,12 +23,9 @@
 
 /* Private typedef -----------------------------------------------------------*/
 
-
 /* Private define ------------------------------------------------------------*/
 
-
 /* Private macro -------------------------------------------------------------*/
-
 
 /* Private variables ---------------------------------------------------------*/
 DAC_HandleTypeDef hdac1;
@@ -36,11 +33,14 @@ DAC_HandleTypeDef hdac3;
 
 /* Exported variables  -------------------------------------------------------*/
 
-
 /* Private function prototypes -----------------------------------------------*/
 
-
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  MX_DAC1_Init
+ * @param  None
+ * @retval None
+ */
 void MX_DAC1_Init(void)
 {
     DAC_ChannelConfTypeDef sConfig = {0};
@@ -73,6 +73,11 @@ void MX_DAC1_Init(void)
 }
 
 /* DAC3 init function */
+/**
+ * @brief  MX_DAC3_Init
+ * @param  None
+ * @retval None
+ */
 void MX_DAC3_Init(void)
 {
     DAC_ChannelConfTypeDef sConfig = {0};
@@ -104,6 +109,11 @@ void MX_DAC3_Init(void)
     HAL_DACEx_SelfCalibrate(&hdac3, &sConfig, DAC_CHANNEL_1);
 }
 
+/**
+ * @brief  HAL_DAC_MspInit
+ * @param  dacHandle
+ * @retval None
+ */
 void HAL_DAC_MspInit(DAC_HandleTypeDef* dacHandle)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -129,6 +139,11 @@ void HAL_DAC_MspInit(DAC_HandleTypeDef* dacHandle)
     }
 }
 
+/**
+ * @brief  HAL_DAC_MspDeInit
+ * @param  dacHandle
+ * @retval None
+ */
 void HAL_DAC_MspDeInit(DAC_HandleTypeDef* dacHandle)
 {
     if(dacHandle->Instance == DAC1)
@@ -143,9 +158,5 @@ void HAL_DAC_MspDeInit(DAC_HandleTypeDef* dacHandle)
     }
 }
 
-
 /* Private functions ---------------------------------------------------------*/
-
-
-
 

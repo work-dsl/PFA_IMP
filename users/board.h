@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : board.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @data        : 2025-12-16
-  * @brief       : 板级初始化与错误处理接口
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.声明板级初始化与错误处理接口
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : board.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-16
+ * @brief     : 板级初始化与错误处理接口
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.声明板级初始化与错误处理接口
+ *
+ *******************************************************************************
+ */
 #ifndef __BOARD_H__
 #define __BOARD_H__
 
@@ -37,7 +36,6 @@
 void board_init(void);
 void Error_Handler(void);
 void debug_log_write(const char *hypothesis_id, const char *location, const char *message, const char *data);
-
 
 #ifdef __cplusplus
 }

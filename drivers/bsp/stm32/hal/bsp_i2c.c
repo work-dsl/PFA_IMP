@@ -1,17 +1,17 @@
 /**
- ******************************************************************************
- * @file        : bsp_i2c.c
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-01-XX
- * @brief       : STM32 I2C BSP驱动实现 (HAL库实现)
- * @attention   : None
- ******************************************************************************
- * @history     :
- *         V1.0 : 1. Refactored to use HAL library
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_i2c.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : STM32 I2C BSP驱动实现 (HAL库实现)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Refactored to use HAL library
  *
- *
- ******************************************************************************
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_i2c.h"
@@ -73,25 +73,18 @@ enum
 
 /* Private macro -------------------------------------------------------------*/
 
-
-
 /* Private variables ---------------------------------------------------------*/
-
-
 
 /* Exported variables  -------------------------------------------------------*/
 
-
-
 /* Private function prototypes -----------------------------------------------*/
-
-
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief HAL I2C MSP Initialization
- * @param hi2c I2C handle pointer
- * @note This function overrides the weak HAL_I2C_MspInit function
+ * @brief  HAL I2C MSP Initialization
+ * @param  hi2c I2C handle pointer
+ * @retval None
+ * @note  This function overrides the weak HAL_I2C_MspInit function
  */
 void HAL_I2C_MspInit(I2C_HandleTypeDef *hi2c)
 {
@@ -143,8 +136,9 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef *hi2c)
 }
 
 /**
- * @brief HAL I2C MSP反初始化：关闭时钟、复位引脚并关闭错误中断
- * @param i2cHandle I2C句柄指针
+ * @brief  HAL I2C MSP反初始化：关闭时钟、复位引脚并关闭错误中断
+ * @param  i2cHandle I2C句柄指针
+ * @retval None
  */
 void HAL_I2C_MspDeInit(I2C_HandleTypeDef* i2cHandle)
 {
@@ -172,11 +166,11 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef* i2cHandle)
 }
 
 /**
- * @brief Execute I2C transfer using HAL library (sequential, combined)
- * @param adap Adapter pointer
- * @param msgs Messages array
- * @param num Number of messages
- * @return Number of messages transferred on success, error code on failure
+ * @brief  Execute I2C transfer using HAL library (sequential, combined)
+ * @param  adap Adapter pointer
+ * @param  msgs Messages array
+ * @param  num Number of messages
+ * @retval Number of messages transferred on success, error code on failure
  */
 static int stm32_i2c_master_xfer(struct i2c_adapter *adap, struct i2c_msg *msgs, uint16_t num)
 {
@@ -269,7 +263,9 @@ static int stm32_i2c_master_xfer(struct i2c_adapter *adap, struct i2c_msg *msgs,
 }
 
 /**
- * @brief Prepare I2C1 for bus recovery: De-Init I2C, then init SCL/SDA as GPIO output OD (High)
+ * @brief  Prepare I2C1 for bus recovery: De-Init I2C, then init SCL/SDA as GPIO output OD (High)
+ * @param  adap
+ * @retval None
  */
 static void stm32_i2c_prepare_recovery(struct i2c_adapter *adap)
 {
@@ -284,7 +280,9 @@ static void stm32_i2c_prepare_recovery(struct i2c_adapter *adap)
 }
 
 /**
- * @brief Unprepare I2C1 after recovery: Re-Init I2C (pins back to AF_OD, peripheral configured)
+ * @brief  Unprepare I2C1 after recovery: Re-Init I2C (pins back to AF_OD, peripheral configured)
+ * @param  adap
+ * @retval None
  */
 static void stm32_i2c_unprepare_recovery(struct i2c_adapter *adap)
 {
@@ -355,8 +353,9 @@ static struct i2c_bus_recovery_info stm32_i2c_recovery[I2C_INDEX_MAX] = {
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 初始化STM32 I2C BSP驱动并注册适配器
- * @return 0成功，负值表示错误码
+ * @brief  初始化STM32 I2C BSP驱动并注册适配器
+ * @param  None
+ * @retval 0成功，负值表示错误码
  */
 int bsp_i2c_init(void)
 {
@@ -429,11 +428,11 @@ int bsp_i2c_init(void)
 }
 
 /**
-  * @brief  I2C error callback.
-  * @param  hi2c Pointer to a I2C_HandleTypeDef structure that contains
-  *                the configuration information for the specified I2C.
-  * @retval None
-  */
+ * @brief  I2C error callback.
+ * @param  hi2c Pointer to a I2C_HandleTypeDef structure that contains
+ * @retval None
+ * @details  the configuration information for the specified I2C.
+ */
 void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
 {
     char *name = "Unknown_I2C";
@@ -491,19 +490,22 @@ void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
     }
 }
 
-
 #ifdef BSP_USING_I2C1
 /**
-  * @brief This function handles I2C1 event interrupt.
-  */
+ * @brief  This function handles I2C1 event interrupt.
+ * @param  None
+ * @retval None
+ */
 void I2C1_EV_IRQHandler(void)
 {
     HAL_I2C_EV_IRQHandler(&stm32_i2c_hw[I2C1_INDEX].hi2c);
 }
 
 /**
-  * @brief This function handles I2C1 error interrupt.
-  */
+ * @brief  This function handles I2C1 error interrupt.
+ * @param  None
+ * @retval None
+ */
 void I2C1_ER_IRQHandler(void)
 {
     HAL_I2C_ER_IRQHandler(&stm32_i2c_hw[I2C1_INDEX].hi2c);
@@ -512,16 +514,20 @@ void I2C1_ER_IRQHandler(void)
 
 #ifdef BSP_USING_I2C2
 /**
-  * @brief This function handles I2C1 event interrupt.
-  */
+ * @brief  This function handles I2C1 event interrupt.
+ * @param  None
+ * @retval None
+ */
 void I2C2_EV_IRQHandler(void)
 {
     HAL_I2C_EV_IRQHandler(&stm32_i2c_hw[I2C1_INDEX].hi2c);
 }
 
 /**
-  * @brief This function handles I2C2 error interrupt.
-  */
+ * @brief  This function handles I2C2 error interrupt.
+ * @param  None
+ * @retval None
+ */
 void I2C2_ER_IRQHandler(void)
 {
     HAL_I2C_ER_IRQHandler(&stm32_i2c_hw[I2C2_INDEX].hi2c);
@@ -529,11 +535,11 @@ void I2C2_ER_IRQHandler(void)
 #endif
 
 /**
-  * @brief  Master Tx Transfer completed callback.
-  * @param  hi2c Pointer to a I2C handle structure that contains
-  *         the configuration information for I2C module.
-  * @retval None
-  */
+ * @brief  Master Tx Transfer completed callback.
+ * @param  hi2c Pointer to a I2C handle structure that contains
+ * @retval None
+ * @details  the configuration information for I2C module.
+ */
 void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
     uint32_t i;
@@ -598,11 +604,11 @@ void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
 }
 
 /**
-  * @brief  Master Rx Transfer completed callback.
-  * @param  hi2c Pointer to a I2C handle structure that contains
-  *         the configuration information for I2C module.
-  * @retval None
-  */
+ * @brief  Master Rx Transfer completed callback.
+ * @param  hi2c Pointer to a I2C handle structure that contains
+ * @retval None
+ * @details  the configuration information for I2C module.
+ */
 void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
     /* Reuse the same logic as Tx complete */

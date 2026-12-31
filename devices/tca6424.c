@@ -1,17 +1,17 @@
 /**
- ******************************************************************************
- * @file        : tca6424.c
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-02-25
- * @brief       : TCA6424 24-bit I2C I/O expander driver implementation (per TCA6424A datasheet)
- * @attention   : None
- ******************************************************************************
- * @history     :
- * V1.0 : 1. Initial version, implements basic TCA6424 features
- *        2. Supports 24-bit I/O port read/write, single-pin operation,
- *           direction and polarity configuration, and cache synchronization
- ******************************************************************************
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : tca6424.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-02-25
+ * @brief     : TCA6424 24-bit I2C I/O expander driver implementation (per TCA6424A datasheet)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Initial version, implements basic TCA6424 features 2. Supports 24-bit I/O port read/write, single-pin operation, direction and polarity configuration, and cache synchronization
+ *
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 
@@ -47,13 +47,13 @@
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief Initialize a TCA6424 device: bind an I2C adapter, configure RST/INT pins, and synchronize device registers to local caches.
- * @param dev Pointer to device structure, must not be NULL.
- * @param addr 7-bit I2C slave address (for example TCA6424_I2C_ADDR_L / TCA6424_I2C_ADDR_H).
- * @param adapter_name Name of the registered I2C adapter.
- * @param rst_pin GPIO pin id of reset pin; use UINT32_MAX if not present.
- * @param int_pin GPIO pin id of interrupt pin; use UINT32_MAX if not present.
- * @return 0 on success; -EINVAL if parameters are invalid; -ENODEV if adapter not found; other negative values on sync failure.
+ * @brief  Initialize a TCA6424 device: bind an I2C adapter, configure RST/INT pins, and synchronize device registers to local caches.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  addr 7-bit I2C slave address (for example TCA6424_I2C_ADDR_L / TCA6424_I2C_ADDR_H).
+ * @param  adapter_name Name of the registered I2C adapter.
+ * @param  rst_pin GPIO pin id of reset pin; use UINT32_MAX if not present.
+ * @param  int_pin GPIO pin id of interrupt pin; use UINT32_MAX if not present.
+ * @retval 0 on success; -EINVAL if parameters are invalid; -ENODEV if adapter not found; other negative values on sync failure.
  */
 int tca6424_init(tca6424_t *dev, uint8_t addr, const char *adapter_name,
                  uint32_t rst_pin, uint32_t int_pin)
@@ -105,8 +105,9 @@ int tca6424_init(tca6424_t *dev, uint8_t addr, const char *adapter_name,
 }
 
 /**
- * @brief Perform a hardware reset of TCA6424 through the RST# pin.
- * @param dev Pointer to device structure; if NULL or rst_pin is UINT32_MAX, the function returns immediately.
+ * @brief  Perform a hardware reset of TCA6424 through the RST# pin.
+ * @param  dev Pointer to device structure; if NULL or rst_pin is UINT32_MAX, the function returns immediately.
+ * @retval None
  */
 void tca6424_reset(tca6424_t *dev)
 {
@@ -127,9 +128,9 @@ void tca6424_reset(tca6424_t *dev)
 }
 
 /**
- * @brief Read input/output/polarity/configuration registers from the device and update local caches.
- * @param dev Pointer to device structure, must not be NULL.
- * @return 0 on success; -EINVAL if dev is NULL; other negative values on I2C read failure.
+ * @brief  Read input/output/polarity/configuration registers from the device and update local caches.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @retval 0 on success; -EINVAL if dev is NULL; other negative values on I2C read failure.
  */
 int tca6424_sync_cache(tca6424_t *dev)
 {
@@ -179,11 +180,11 @@ int tca6424_sync_cache(tca6424_t *dev)
 }
 
 /**
- * @brief Read input register (8 bits) of a given port and update in_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param port Port index 0/1/2.
- * @param val Output pointer for the 8-bit input value of the port.
- * @return 0 on success; -EINVAL on invalid parameters or port >= TCA6424_NUM_PORTS; other negative values on I2C error.
+ * @brief  Read input register (8 bits) of a given port and update in_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  port Port index 0/1/2.
+ * @param  val Output pointer for the 8-bit input value of the port.
+ * @retval 0 on success; -EINVAL on invalid parameters or port >= TCA6424_NUM_PORTS; other negative values on I2C error.
  */
 int tca6424_read_port(tca6424_t *dev, uint8_t port, uint8_t *val)
 {
@@ -209,11 +210,11 @@ int tca6424_read_port(tca6424_t *dev, uint8_t port, uint8_t *val)
 }
 
 /**
- * @brief Write an 8-bit value to the output register of a given port and update out_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param port Port index 0/1/2.
- * @param val 8-bit value to be written to the output register.
- * @return 0 on success; -EINVAL on invalid parameters or port >= TCA6424_NUM_PORTS; other negative values on I2C error.
+ * @brief  Write an 8-bit value to the output register of a given port and update out_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  port Port index 0/1/2.
+ * @param  val 8-bit value to be written to the output register.
+ * @retval 0 on success; -EINVAL on invalid parameters or port >= TCA6424_NUM_PORTS; other negative values on I2C error.
  */
 int tca6424_write_port(tca6424_t *dev, uint8_t port, uint8_t val)
 {
@@ -239,10 +240,10 @@ int tca6424_write_port(tca6424_t *dev, uint8_t port, uint8_t val)
 }
 
 /**
- * @brief Read all 24 input bits at once (Port0 in bits 0–7, Port1 in bits 8–15, Port2 in bits 16–23) and update in_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param val Output 24-bit input state.
- * @return 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
+ * @brief  Read all 24 input bits at once (Port0 in bits 0–7, Port1 in bits 8–15, Port2 in bits 16–23) and update in_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  val Output 24-bit input state.
+ * @retval 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
  */
 int tca6424_read_inputs(tca6424_t *dev, uint32_t *val)
 {
@@ -270,10 +271,10 @@ int tca6424_read_inputs(tca6424_t *dev, uint32_t *val)
 }
 
 /**
- * @brief Write all 24 output bits at once: bits 0–7/8–15/16–23 go to Port0/1/2 respectively, and update out_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param val 24-bit output value.
- * @return 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
+ * @brief  Write all 24 output bits at once: bits 0–7/8–15/16–23 go to Port0/1/2 respectively, and update out_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  val 24-bit output value.
+ * @retval 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
  */
 int tca6424_write_outputs(tca6424_t *dev, uint32_t val)
 {
@@ -303,10 +304,10 @@ int tca6424_write_outputs(tca6424_t *dev, uint32_t val)
 }
 
 /**
- * @brief Read all 24 configuration bits (1=input, 0=output) at once and update cfg_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param cfg Output 24-bit configuration value.
- * @return 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
+ * @brief  Read all 24 configuration bits (1=input, 0=output) at once and update cfg_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  cfg Output 24-bit configuration value.
+ * @retval 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
  */
 int tca6424_read_config(tca6424_t *dev, uint32_t *cfg)
 {
@@ -334,10 +335,10 @@ int tca6424_read_config(tca6424_t *dev, uint32_t *cfg)
 }
 
 /**
- * @brief Write all 24 configuration bits at once and update cfg_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param cfg 24-bit configuration value (1=input, 0=output).
- * @return 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
+ * @brief  Write all 24 configuration bits at once and update cfg_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  cfg 24-bit configuration value (1=input, 0=output).
+ * @retval 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
  */
 int tca6424_write_config(tca6424_t *dev, uint32_t cfg)
 {
@@ -367,10 +368,10 @@ int tca6424_write_config(tca6424_t *dev, uint32_t cfg)
 }
 
 /**
- * @brief Read all 24 polarity-inversion bits at once and update pol_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param pol Output 24-bit polarity value (1=invert that input bit).
- * @return 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
+ * @brief  Read all 24 polarity-inversion bits at once and update pol_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  pol Output 24-bit polarity value (1=invert that input bit).
+ * @retval 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
  */
 int tca6424_read_polarity(tca6424_t *dev, uint32_t *pol)
 {
@@ -398,10 +399,10 @@ int tca6424_read_polarity(tca6424_t *dev, uint32_t *pol)
 }
 
 /**
- * @brief Write all 24 polarity-inversion bits at once and update pol_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param pol 24-bit polarity value (1=invert that input bit).
- * @return 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
+ * @brief  Write all 24 polarity-inversion bits at once and update pol_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  pol 24-bit polarity value (1=invert that input bit).
+ * @retval 0 on success; -EINVAL on invalid parameters; other negative values on I2C error.
  */
 int tca6424_write_polarity(tca6424_t *dev, uint32_t pol)
 {
@@ -431,11 +432,11 @@ int tca6424_write_polarity(tca6424_t *dev, uint32_t pol)
 }
 
 /**
- * @brief Read a single pin level (pin 0–23) by reading its port and extracting the bit.
- * @param dev Pointer to device structure, must not be NULL.
- * @param pin Pin index 0–23.
- * @param level Output 0 or 1.
- * @return 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
+ * @brief  Read a single pin level (pin 0–23) by reading its port and extracting the bit.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  pin Pin index 0–23.
+ * @param  level Output 0 or 1.
+ * @retval 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
  */
 int tca6424_read_pin(tca6424_t *dev, uint8_t pin, uint8_t *level)
 {
@@ -460,11 +461,11 @@ int tca6424_read_pin(tca6424_t *dev, uint8_t pin, uint8_t *level)
 }
 
 /**
- * @brief Write a single pin output level (pin 0–23) by modifying only that bit and writing back the port.
- * @param dev Pointer to device structure, must not be NULL.
- * @param pin Pin index 0–23.
- * @param level 0 or 1.
- * @return 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
+ * @brief  Write a single pin output level (pin 0–23) by modifying only that bit and writing back the port.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  pin Pin index 0–23.
+ * @param  level 0 or 1.
+ * @retval 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
  */
 int tca6424_write_pin(tca6424_t *dev, uint8_t pin, uint8_t level)
 {
@@ -487,11 +488,11 @@ int tca6424_write_pin(tca6424_t *dev, uint8_t pin, uint8_t level)
 }
 
 /**
- * @brief Configure the direction of a single pin (input or output) and update cfg_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param pin Pin index 0–23.
- * @param dir TCA6424_DIR_INPUT (input) or TCA6424_DIR_OUTPUT (output).
- * @return 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
+ * @brief  Configure the direction of a single pin (input or output) and update cfg_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  pin Pin index 0–23.
+ * @param  dir TCA6424_DIR_INPUT (input) or TCA6424_DIR_OUTPUT (output).
+ * @retval 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
  */
 int tca6424_set_direction(tca6424_t *dev, uint8_t pin, tca6424_dir_t dir)
 {
@@ -527,11 +528,11 @@ int tca6424_set_direction(tca6424_t *dev, uint8_t pin, tca6424_dir_t dir)
 }
 
 /**
- * @brief Configure whether the input polarity of a single pin is inverted and update pol_cache.
- * @param dev Pointer to device structure, must not be NULL.
- * @param pin Pin index 0–23.
- * @param invert true to invert that input bit; false for normal polarity.
- * @return 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
+ * @brief  Configure whether the input polarity of a single pin is inverted and update pol_cache.
+ * @param  dev Pointer to device structure, must not be NULL.
+ * @param  pin Pin index 0–23.
+ * @param  invert true to invert that input bit; false for normal polarity.
+ * @retval 0 on success; -EINVAL on invalid parameters or pin >= TCA6424_NUM_PINS; other negative values on I2C error.
  */
 int tca6424_set_polarity(tca6424_t *dev, uint8_t pin, bool invert)
 {

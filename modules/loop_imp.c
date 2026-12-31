@@ -1,18 +1,18 @@
 /**
-    ******************************************************************************
-    * @file        : loop_imp.c
-    * @author      : ZJY
-    * @version     : V1.0
-    * @date        : 2025-01-XX
-    * @brief       : 回路阻抗测量模块实现
-    * @attention   : None
-    ******************************************************************************
-    * @history     :
-    *         V1.0 : 1. 回路阻抗测量序列实现
-    *
-    *
-    ******************************************************************************
-    */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : loop_imp.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : 回路阻抗测量模块实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. 回路阻抗测量序列实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "loop_imp.h"
 #include "spi.h"
@@ -249,10 +249,11 @@ static float ui_filter_quantize(float ohms);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 初始化回路阻抗测量模块
+ * @brief  初始化回路阻抗测量模块
  *        挂接 AD5940 SPI、配置时钟/FIFO/序列器，完成 ADC PGA 与高速 DAC 校准，
  *        生成并执行初始化序列与测量序列，再尝试从 Flash 加载短路/开路校准系数。
- * @return 0 成功，负值或 AD5940 错误码表示失败
+ * @param  None
+ * @retval 0 成功，负值或 AD5940 错误码表示失败
  */
 int32_t loop_imp_init(void)
 {
@@ -387,13 +388,13 @@ int32_t loop_imp_init(void)
 }
 
 /**
- * @brief 控制回路阻抗采集的启停与关闭
+ * @brief  控制回路阻抗采集的启停与关闭
  *        START 按 ImpODR 配置唤醒定时器并开始周期测量；
  *        STOPNOW 立即关闭唤醒定时器；STOPSYNC 仅置停止请求，等本轮 FIFO 处理完再生效；
  *        GETFREQ 把当前激励频率写入 pPara；SHUTDOWN 停测后关闭低功耗环并让 AFE 休眠。
- * @param Command IMPCTRL_* 之一
- * @param pPara GETFREQ 时为 float*，其余命令可为 NULL
- * @return 0 成功，负值为 AD5940 错误码
+ * @param  Command IMPCTRL_* 之一
+ * @param  pPara GETFREQ 时为 float*，其余命令可为 NULL
+ * @retval 0 成功，负值为 AD5940 错误码
  */
 int32_t loop_imp_ctrl(uint32_t Command, void *pPara)
 {
@@ -466,8 +467,9 @@ int32_t loop_imp_ctrl(uint32_t Command, void *pPara)
 
 /* generated code snnipet */
 /**
- * @brief 读取当前回路阻抗激励频率
- * @return 激励频率，单位 Hz
+ * @brief  读取当前回路阻抗激励频率
+ * @param  None
+ * @retval 激励频率，单位 Hz
  */
 float AppIMPGetCurrFreq(void)
 {
@@ -476,9 +478,10 @@ float AppIMPGetCurrFreq(void)
 
 /* Application initialization */
 /**
- * @brief 生成 AD5940 初始化命令序列并写入 SRAM
+ * @brief  生成 AD5940 初始化命令序列并写入 SRAM
  *        配置基准、高速环、开关矩阵、波形发生器与 DSP；有直流偏置时再配置低功耗 DAC。
- * @return AD5940ERR_OK 成功，其它为序列生成失败
+ * @param  None
+ * @retval AD5940ERR_OK 成功，其它为序列生成失败
  */
 static AD5940Err AppIMPSeqCfgGen(void)
 {
@@ -614,12 +617,12 @@ static AD5940Err AppIMPSeqCfgGen(void)
     return AD5940ERR_OK;
 }
 
-
 /**
- * @brief 生成单次回路阻抗测量序列并写入 SRAM
+ * @brief  生成单次回路阻抗测量序列并写入 SRAM
  *        先切到内部校准电阻 RCAL 做 DFT，再切到外部被测阻抗做 DFT，
  *        两次结果进入 FIFO；序列结束让 AFE 休眠，等待下一次唤醒。
- * @return AD5940ERR_OK 成功，其它为序列生成失败
+ * @param  None
+ * @retval AD5940ERR_OK 成功，其它为序列生成失败
  */
 static AD5940Err AppIMPSeqMeasureGen(void)
 {
@@ -697,9 +700,10 @@ static AD5940Err AppIMPSeqMeasureGen(void)
 }
 
 /**
- * @brief 校准 AD5940 ADC PGA 各档的失调与增益
+ * @brief  校准 AD5940 ADC PGA 各档的失调与增益
  *        依次覆盖增益 1、1.5、2、4、9。
- * @return AD5940ERR_OK
+ * @param  None
+ * @retval AD5940ERR_OK
  */
 static AD5940Err AppADCPgaCal(void)
 {
@@ -732,8 +736,9 @@ static AD5940Err AppADCPgaCal(void)
 }
 
 /**
- * @brief 校准 AD5940 高速 DAC 的激励缓冲增益与 DAC 增益
- * @return AD5940ERR_OK
+ * @brief  校准 AD5940 高速 DAC 的激励缓冲增益与 DAC 增益
+ * @param  None
+ * @retval AD5940ERR_OK
  */
 static AD5940Err AppHSDACCal(void)
 {
@@ -792,14 +797,13 @@ static AD5940Err AppHSDACCal(void)
 //   return AD5940ERR_OK;
 //}
 
-
 /* Modify registers when AFE wakeup */
 /**
- * @brief AFE 唤醒后按采集计数或同步停止请求关闭唤醒定时器
+ * @brief  AFE 唤醒后按采集计数或同步停止请求关闭唤醒定时器
  *        NumOfData 为正时，采满指定组数即停；StopRequired 为真时也立即停。
- * @param pData FIFO 数据，本函数不改写内容
- * @param pDataCount 本次读到的字数
- * @return AD5940ERR_OK
+ * @param  pData FIFO 数据，本函数不改写内容
+ * @param  pDataCount 本次读到的字数
+ * @retval AD5940ERR_OK
  */
 int32_t AppIMPRegModify(int32_t * const pData, uint32_t *pDataCount)
 {
@@ -821,10 +825,11 @@ int32_t AppIMPRegModify(int32_t * const pData, uint32_t *pDataCount)
 }
 
 /**
- * @brief 从笛卡尔坐标（实部/虚部）计算极坐标（幅度/相位）
- * @param pCart DFT 直角坐标结果
- * @param pMag 输出幅值
- * @param pPhase 输出相位，单位弧度；虚部取反以匹配 AD5940 约定
+ * @brief  从笛卡尔坐标（实部/虚部）计算极坐标（幅度/相位）
+ * @param  pCart DFT 直角坐标结果
+ * @param  pMag 输出幅值
+ * @param  pPhase 输出相位，单位弧度；虚部取反以匹配 AD5940 约定
+ * @retval None
  */
 static void calc_polar_from_cartesian(const iImpCar_Type *pCart, float *pMag, float *pPhase)
 {
@@ -834,6 +839,11 @@ static void calc_polar_from_cartesian(const iImpCar_Type *pCart, float *pMag, fl
     *pPhase = atan2f(-imag, real);
 }
 
+/**
+ * @brief  PolarToComplex
+ * @param  z
+ * @retval 返回值
+ */
 // 将极坐标转换为直角坐标
 Complex_t PolarToComplex(PolarImpedance_t z)
 {
@@ -844,6 +854,12 @@ Complex_t PolarToComplex(PolarImpedance_t z)
     return c;
 }
 
+/**
+ * @brief  Complex_Sub
+ * @param  a
+ * @param  b
+ * @retval 返回值
+ */
 // 复数减法: A - B
 Complex_t Complex_Sub(Complex_t a, Complex_t b) {
     Complex_t res;
@@ -852,6 +868,12 @@ Complex_t Complex_Sub(Complex_t a, Complex_t b) {
     return res;
 }
 
+/**
+ * @brief  Complex_Mul
+ * @param  a
+ * @param  b
+ * @retval 返回值
+ */
 // 复数乘法: A * B
 Complex_t Complex_Mul(Complex_t a, Complex_t b) {
     Complex_t res;
@@ -860,6 +882,12 @@ Complex_t Complex_Mul(Complex_t a, Complex_t b) {
     return res;
 }
 
+/**
+ * @brief  Complex_Div
+ * @param  a
+ * @param  b
+ * @retval 返回值
+ */
 // 复数除法: A / B
 Complex_t Complex_Div(Complex_t a, Complex_t b) {
     Complex_t res;
@@ -883,8 +911,11 @@ float Complex_Mag(Complex_t c) {
 }
 
 /**
- * @brief 全功能 OSL 阻抗标定解算核心
- * @return 返回包含 R、X、Mag、Phase 的完整结构体
+ * @brief  全功能 OSL 阻抗标定解算核心
+ * @param  meas
+ * @param  short_cal
+ * @param  open_cal
+ * @retval 返回包含 R、X、Mag、Phase 的完整结构体
  */
 CalResult_t Calibrate_Impedance_OSL(PolarImpedance_t meas, PolarImpedance_t short_cal, PolarImpedance_t open_cal) {
     Complex_t Z_m = PolarToComplex(meas);
@@ -913,15 +944,21 @@ CalResult_t Calibrate_Impedance_OSL(PolarImpedance_t meas, PolarImpedance_t shor
 }
 
 /* 四舍五入到 0.1 Ω */
+/**
+ * @brief  loop_filt_quantize
+ * @param  ohms
+ * @retval 返回值
+ */
 static float loop_filt_quantize(float ohms)
 {
     return roundf(ohms * 10.0f) * LOOP_FILT_STEP_OHM;
 }
 
 /**
- * @brief 把最新校正幅值写入该通道最近 4 点环形缓冲
- * @param p_f 该通道滤波状态
- * @param raw_mag 校正后的阻抗幅值，单位 Ω
+ * @brief  把最新校正幅值写入该通道最近 4 点环形缓冲
+ * @param  p_f 该通道滤波状态
+ * @param  raw_mag 校正后的阻抗幅值，单位 Ω
+ * @retval None
  */
 static void loop_filt_push(loop_ui_filter_t *p_f, float raw_mag)
 {
@@ -936,6 +973,11 @@ static void loop_filt_push(loop_ui_filter_t *p_f, float raw_mag)
 }
 
 /* 4 点排序网络，返回中间两点的均值。输入顺序无关 */
+/**
+ * @brief  loop_filt_median4
+ * @param  s
+ * @retval 返回值
+ */
 static float loop_filt_median4(const float *s)
 {
     float a = s[0];
@@ -953,8 +995,9 @@ static float loop_filt_median4(const float *s)
 }
 
 /**
- * @brief 清除显示确认计数，使后续偏离重新累计
- * @param p_f 该通道滤波状态
+ * @brief  清除显示确认计数，使后续偏离重新累计
+ * @param  p_f 该通道滤波状态
+ * @retval None
  */
 static void loop_filt_clear_run(loop_ui_filter_t *p_f)
 {
@@ -963,6 +1006,11 @@ static void loop_filt_clear_run(loop_ui_filter_t *p_f)
 }
 
 /* 最近 4 点构成新的窄簇且整簇离开当前显示，则用簇均值重钉 */
+/**
+ * @brief  loop_filt_try_track
+ * @param  p_f
+ * @retval 返回值
+ */
 static uint8_t loop_filt_try_track(loop_ui_filter_t *p_f)
 {
     float med;
@@ -992,6 +1040,11 @@ static uint8_t loop_filt_try_track(loop_ui_filter_t *p_f)
 }
 
 /* 估计值在显示的同一侧持续偏离，才跟随零点几欧的变化 */
+/**
+ * @brief  loop_filt_confirm
+ * @param  p_f
+ * @retval None
+ */
 static void loop_filt_confirm(loop_ui_filter_t *p_f)
 {
     int8_t side;
@@ -1022,10 +1075,10 @@ static void loop_filt_confirm(loop_ui_filter_t *p_f)
 }
 
 /**
- * @brief 单通道上报滤波
- * @param p_f 该通道的滤波状态，全零表示尚未采样
- * @param raw_mag 校正后的阻抗幅值，已按上报量程饱和 (Ω)
- * @return 上传给上位机的幅值，分辨率 0.1 Ω
+ * @brief  单通道上报滤波
+ * @param  p_f 该通道的滤波状态，全零表示尚未采样
+ * @param  raw_mag 校正后的阻抗幅值，已按上报量程饱和 (Ω)
+ * @retval 上传给上位机的幅值，分辨率 0.1 Ω
  */
 static float loop_ui_filter_apply(loop_ui_filter_t *p_f, float raw_mag)
 {
@@ -1060,14 +1113,14 @@ static float loop_ui_filter_apply(loop_ui_filter_t *p_f, float raw_mag)
 }
 
 /**
- * @brief 处理 AD5940 FIFO 中的 DFT 结果
+ * @brief  处理 AD5940 FIFO 中的 DFT 结果
  *        校准采集中只累加原始极坐标，满 20 点后写入短路或开路系数。
  *        正常测量时用 RCAL 换算幅值/相位，再经短路/开路标定得到幅值；
  *        超过上报上限则钳位，经通道滤波后写入并联值或当前杆对通道。
  *        杆对循环放电测量时，本笔处理完立即切到下一对。
- * @param pData 输入为 DFT 原始字，输出被复用为幅值/相位
- * @param pDataCount 输入为字数，输出为阻抗结果组数；校准分支输出 0
- * @return 0
+ * @param  pData 输入为 DFT 原始字，输出被复用为幅值/相位
+ * @param  pDataCount 输入为字数，输出为阻抗结果组数；校准分支输出 0
+ * @retval 0
  */
 int32_t loop_imp_data_process(int32_t * const pData, uint32_t *pDataCount)
 {
@@ -1180,13 +1233,12 @@ int32_t loop_imp_data_process(int32_t * const pData, uint32_t *pDataCount)
     return 0;
 }
 
-
 /**
- * @brief AD5940 FIFO 阈值中断处理
+ * @brief  AD5940 FIFO 阈值中断处理
  *        唤醒 AFE 后读取 FIFO，必要时按采集计数停测，再交给数据处理。
- * @param pBuff 读 FIFO 与处理结果共用的缓冲
- * @param pCount 输入为缓冲容量，输出为阻抗结果组数
- * @return 0 成功；唤醒失败返回 AD5940ERR_WAKEUP
+ * @param  pBuff 读 FIFO 与处理结果共用的缓冲
+ * @param  pCount 输入为缓冲容量，输出为阻抗结果组数
+ * @retval 0 成功；唤醒失败返回 AD5940ERR_WAKEUP
  */
 int32_t loop_imp_isr(void *pBuff, uint32_t *pCount)
 {
@@ -1223,9 +1275,11 @@ int32_t loop_imp_isr(void *pBuff, uint32_t *pCount)
 }
 
 /**
- * @brief 回路阻抗后台任务
+ * @brief  回路阻抗后台任务
  *        仅在回路测量工作模式下响应 AD5940 中断标志；
  *        ISR 唤醒失败时锁存回路阻抗测量芯片故障。
+ * @param  None
+ * @retval None
  */
 void loop_imp_task(void)
 {
@@ -1245,8 +1299,9 @@ void loop_imp_task(void)
 }
 
 /**
- * @brief 探测 AD5940 芯片 ID 是否合法
- * @return 0 芯片在位，-1 未识别
+ * @brief  探测 AD5940 芯片 ID 是否合法
+ * @param  None
+ * @retval 0 芯片在位，-1 未识别
  */
 int32_t loop_imp_probe(void)
 {
@@ -1260,10 +1315,10 @@ int32_t loop_imp_probe(void)
 }
 
 /**
- * @brief 把回路阻抗钳位到上报量程
+ * @brief  把回路阻抗钳位到上报量程
  *        大于上限或小于 0 时改为上限，避免开路或负值直接上报。
- * @param imp 待钳位的阻抗，单位 Ω
- * @return 钳位后的阻抗
+ * @param  imp 待钳位的阻抗，单位 Ω
+ * @retval 钳位后的阻抗
  */
 static float loop_imp_clamp(float imp)
 {
@@ -1274,9 +1329,10 @@ static float loop_imp_clamp(float imp)
 }
 
 /**
- * @brief 读取并联口径的最新回路阻抗
+ * @brief  读取并联口径的最新回路阻抗
  *        杆对循环放电失能时使用该单值；读出前再做一次上报钳位。
- * @return 钳位后的阻抗幅值，单位 Ω
+ * @param  None
+ * @retval 钳位后的阻抗幅值，单位 Ω
  */
 float loop_imp_get_data(void)
 {
@@ -1284,8 +1340,9 @@ float loop_imp_get_data(void)
 }
 
 /**
- * @brief 进入回路测量并启动采集
+ * @brief  进入回路测量并启动采集
  *        按对扫掠使能时先把位图收窄到第一对并复位轮次；否则恢复预设位图按单值口径采集。
+ * @param  None
  * @retval 0 成功
  * @retval 负值 启动失败
  */
@@ -1316,8 +1373,9 @@ int32_t loop_imp_begin_measure(void)
 }
 
 /**
- * @brief 本次回路测量是否按杆对循环采集杆对回路阻抗
- * @return 1=按对扫掠，0=单值并联口径
+ * @brief  本次回路测量是否按杆对循环采集杆对回路阻抗
+ * @param  None
+ * @retval 1=按对扫掠，0=单值并联口径
  */
 uint8_t loop_imp_pair_cycle_is_active(void)
 {
@@ -1325,9 +1383,10 @@ uint8_t loop_imp_pair_cycle_is_active(void)
 }
 
 /**
- * @brief 是否已完成至少一个完整杆对轮次
+ * @brief  是否已完成至少一个完整杆对轮次
  *        作为 0x36/0x37 上报的就绪门槛。
- * @return 1=已完成至少一轮，0=尚未完成
+ * @param  None
+ * @retval 1=已完成至少一轮，0=尚未完成
  */
 uint8_t loop_imp_round_ready(void)
 {
@@ -1335,9 +1394,10 @@ uint8_t loop_imp_round_ready(void)
 }
 
 /**
- * @brief 已完成的杆对轮次计数
+ * @brief  已完成的杆对轮次计数
  *        供 0x37 判断是否出现新一轮。
- * @return 完成轮次
+ * @param  None
+ * @retval 完成轮次
  */
 uint32_t loop_imp_round_seq(void)
 {
@@ -1345,11 +1405,11 @@ uint32_t loop_imp_round_seq(void)
 }
 
 /**
- * @brief 拷贝各杆对的杆对回路阻抗
+ * @brief  拷贝各杆对的杆对回路阻抗
  *        每个值读出前按上报量程钳位。
- * @param p_out 输出缓冲区
- * @param max_count 缓冲区最多容纳的 float 数
- * @return 实际写入的数量，不超过杆对数；p_out 为空时返回 0
+ * @param  p_out 输出缓冲区
+ * @param  max_count 缓冲区最多容纳的 float 数
+ * @retval 实际写入的数量，不超过杆对数；p_out 为空时返回 0
  */
 uint8_t loop_imp_copy_pair_data(float *p_out, uint8_t max_count)
 {
@@ -1368,10 +1428,10 @@ uint8_t loop_imp_copy_pair_data(float *p_out, uint8_t max_count)
 }
 
 /**
- * @brief 启动回路阻抗校准（短路/开路）
+ * @brief  启动回路阻抗校准（短路/开路）
  *        须已在 0x38 回路校准会话内。切换到回路校准硬件覆盖
  *        （继电器+POL_A 极性+电极位图 0x1FFFFFE），覆盖保持到会话退出。
- * @param cal_value 校准阻值：0x0000=短路，0xFFFF=开路，其余值非法
+ * @param  cal_value 校准阻值：0x0000=短路，0xFFFF=开路，其余值非法
  * @retval 0 成功启动
  * @retval -1 校准进行中（忙）
  * @retval -2 校准阻值非法
@@ -1428,7 +1488,9 @@ int32_t loop_imp_start_calibration(uint16_t cal_value)
 }
 
 /**
- * @brief 获取校准状态
+ * @brief  获取校准状态
+ * @param  None
+ * @retval 返回值
  */
 uint8_t loop_imp_get_calibration_state(void)
 {
@@ -1436,7 +1498,9 @@ uint8_t loop_imp_get_calibration_state(void)
 }
 
 /**
- * @brief 清除校准状态（上层读取 DONE/ERROR 后调用，恢复 IDLE）
+ * @brief  清除校准状态（上层读取 DONE/ERROR 后调用，恢复 IDLE）
+ * @param  None
+ * @retval None
  */
 void loop_imp_clear_calibration_state(void)
 {
@@ -1444,8 +1508,9 @@ void loop_imp_clear_calibration_state(void)
 }
 
 /**
- * @brief 回路测量是否正在运行
- * @return 1=运行中，0=已停止
+ * @brief  回路测量是否正在运行
+ * @param  None
+ * @retval 1=运行中，0=已停止
  */
 uint8_t loop_imp_is_measuring(void)
 {
@@ -1453,8 +1518,9 @@ uint8_t loop_imp_is_measuring(void)
 }
 
 /**
- * @brief 短路与开路校准系数是否均已有效
- * @return 1=两者均有效，0=尚未齐备
+ * @brief  短路与开路校准系数是否均已有效
+ * @param  None
+ * @retval 1=两者均有效，0=尚未齐备
  */
 uint8_t loop_imp_is_pair_calibrated(void)
 {
@@ -1468,7 +1534,9 @@ uint8_t loop_imp_is_pair_calibrated(void)
 }
 
 /**
- * @brief 中止正在进行的回路校准（超时等场景）
+ * @brief  中止正在进行的回路校准（超时等场景）
+ * @param  None
+ * @retval None
  */
 void loop_imp_abort_calibration(void)
 {
@@ -1483,7 +1551,9 @@ void loop_imp_abort_calibration(void)
 }
 
 /**
- * @brief 校准收尾：结束本次采集，保持校准硬件覆盖直到 0x38 退出
+ * @brief  校准收尾：结束本次采集，保持校准硬件覆盖直到 0x38 退出
+ * @param  None
+ * @retval None
  */
 static void loop_imp_calibration_finalize(void)
 {
@@ -1492,9 +1562,11 @@ static void loop_imp_calibration_finalize(void)
 }
 
 /**
- * @brief 校准后台任务（主循环周期调用）
+ * @brief  校准后台任务（主循环周期调用）
  *        在 DONE 时持久化校准系数到 Flash；ERROR 时不改硬件。
  *        硬件覆盖保持到校准会话退出。
+ * @param  None
+ * @retval None
  */
 void loop_imp_calibration_task(void)
 {
@@ -1520,7 +1592,9 @@ void loop_imp_calibration_task(void)
 
 /* Private functions ---------------------------------------------------------*/
 /**
- * @brief 按对扫掠推进：本轮最后一对测完后置轮次完成，回到第一对开始下一轮
+ * @brief  按对扫掠推进：本轮最后一对测完后置轮次完成，回到第一对开始下一轮
+ * @param  None
+ * @retval None
  */
 static void loop_pair_advance(void)
 {
@@ -1541,10 +1615,11 @@ static void loop_pair_advance(void)
 }
 
 /**
- * @brief 把 AD5940 DFT 结果从 18 位补码扩展为 int32_t
+ * @brief  把 AD5940 DFT 结果从 18 位补码扩展为 int32_t
  *        先保留低 18 位；bit17 为符号位时把高位填 1。
- * @param pData DFT 原始缓冲，原地改写
- * @param DataCount 字数
+ * @param  pData DFT 原始缓冲，原地改写
+ * @param  DataCount 字数
+ * @retval None
  */
 static void convert_to_int32(int32_t *pData, uint32_t DataCount)
 {
@@ -1559,7 +1634,8 @@ static void convert_to_int32(int32_t *pData, uint32_t DataCount)
 }
 
 /**
- * @brief 从 Flash 加载阻抗校准系数
+ * @brief  从 Flash 加载阻抗校准系数
+ * @param  None
  * @retval 0 成功
  * @retval -1 失败（魔术码/CRC 不匹配或读失败，沿用编译期默认值）
  */
@@ -1599,7 +1675,8 @@ static int imp_cal_load(void)
 }
 
 /**
- * @brief 保存阻抗校准系数到 Flash（擦除-写入）
+ * @brief  保存阻抗校准系数到 Flash（擦除-写入）
+ * @param  None
  * @retval 0 成功
  * @retval -1 失败
  */

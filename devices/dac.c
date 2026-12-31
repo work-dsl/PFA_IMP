@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : dac.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 202x-xx-xx
-  * @brief       : DAC设备抽象层实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.初始版本
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : dac.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 202x-xx-xx
+ * @brief     : DAC设备抽象层实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.初始版本
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "dac.h"
 #include "errno-base.h"
@@ -38,18 +39,18 @@ static LIST_HEAD(dac_device_list);  /**< DAC设备链表头 */
 /* Private function prototypes -----------------------------------------------*/
 
 /**
- * @brief 检查DAC设备是否有效
- * @param dac DAC设备指针
- * @return true有效，false无效
+ * @brief  检查DAC设备是否有效
+ * @param  dac DAC设备指针
+ * @retval true有效，false无效
  */
 static bool _dac_device_valid(const dac_t *dac);
 
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 查找DAC设备
- * @param name 设备名称
- * @return DAC设备指针，失败返回NULL
+ * @brief  查找DAC设备
+ * @param  name 设备名称
+ * @retval DAC设备指针，失败返回NULL
  */
 dac_t* dac_find(const char *name)
 {
@@ -73,9 +74,9 @@ dac_t* dac_find(const char *name)
 }
 
 /**
- * @brief 打开DAC设备
- * @param number DAC编号（如0表示DAC1，1表示DAC2）
- * @return DAC设备指针，失败返回NULL
+ * @brief  打开DAC设备
+ * @param  number DAC编号（如0表示DAC1，1表示DAC2）
+ * @retval DAC设备指针，失败返回NULL
  */
 dac_t* dac_open(uint32_t number)
 {
@@ -116,8 +117,9 @@ dac_t* dac_open(uint32_t number)
 }
 
 /**
- * @brief 关闭DAC设备
- * @param dac DAC设备指针
+ * @brief  关闭DAC设备
+ * @param  dac DAC设备指针
+ * @retval None
  */
 void dac_close(dac_t *dac)
 {
@@ -144,10 +146,10 @@ void dac_close(dac_t *dac)
 }
 
 /**
- * @brief 启动DAC通道
- * @param dac DAC设备指针
- * @param channel 通道号（从0开始）
- * @return 0成功，<0失败
+ * @brief  启动DAC通道
+ * @param  dac DAC设备指针
+ * @param  channel 通道号（从0开始）
+ * @retval 0成功，<0失败
  */
 int32_t dac_start(dac_t *dac, uint8_t channel)
 {
@@ -174,10 +176,10 @@ int32_t dac_start(dac_t *dac, uint8_t channel)
 }
 
 /**
- * @brief 停止DAC通道
- * @param dac DAC设备指针
- * @param channel 通道号（从0开始）
- * @return 0成功，<0失败
+ * @brief  停止DAC通道
+ * @param  dac DAC设备指针
+ * @param  channel 通道号（从0开始）
+ * @retval 0成功，<0失败
  */
 int32_t dac_stop(dac_t *dac, uint8_t channel)
 {
@@ -204,11 +206,11 @@ int32_t dac_stop(dac_t *dac, uint8_t channel)
 }
 
 /**
- * @brief 设置DAC输出值
- * @param dac DAC设备指针
- * @param channel 通道号（从0开始）
- * @param value 输出值（原始数字值）
- * @return 0成功，<0失败
+ * @brief  设置DAC输出值
+ * @param  dac DAC设备指针
+ * @param  channel 通道号（从0开始）
+ * @param  value 输出值（原始数字值）
+ * @retval 0成功，<0失败
  */
 int32_t dac_set_value(dac_t *dac, uint8_t channel, uint32_t value)
 {
@@ -245,11 +247,11 @@ int32_t dac_set_value(dac_t *dac, uint8_t channel, uint32_t value)
 }
 
 /**
- * @brief 设置DAC输出电压（毫伏）
- * @param dac DAC设备指针
- * @param channel 通道号（从0开始）
- * @param voltage_mv 输出电压（毫伏）
- * @return 0成功，<0失败
+ * @brief  设置DAC输出电压（毫伏）
+ * @param  dac DAC设备指针
+ * @param  channel 通道号（从0开始）
+ * @param  voltage_mv 输出电压（毫伏）
+ * @retval 0成功，<0失败
  */
 int32_t dac_set_voltage(dac_t *dac, uint8_t channel, uint32_t voltage_mv)
 {
@@ -300,12 +302,12 @@ int32_t dac_set_voltage(dac_t *dac, uint8_t channel, uint32_t voltage_mv)
 }
 
 /**
- * @brief 注册DAC设备
- * @param dev DAC设备结构体指针
- * @param name 设备名称
- * @param ops 操作函数指针
- * @param user_data 用户私有数据
- * @return 0成功，<0失败
+ * @brief  注册DAC设备
+ * @param  dev DAC设备结构体指针
+ * @param  name 设备名称
+ * @param  ops 操作函数指针
+ * @param  user_data 用户私有数据
+ * @retval 0成功，<0失败
  */
 int32_t hw_dac_register(dac_t *dev, const char *name, const struct dac_ops *ops, void *user_data)
 {
@@ -373,9 +375,9 @@ int32_t hw_dac_register(dac_t *dev, const char *name, const struct dac_ops *ops,
 
 /* Private functions ---------------------------------------------------------*/
 /**
- * @brief 检查DAC设备是否有效
- * @param dac DAC设备指针
- * @return true有效，false无效
+ * @brief  检查DAC设备是否有效
+ * @param  dac DAC设备指针
+ * @retval true有效，false无效
  */
 static bool _dac_device_valid(const dac_t *dac)
 {

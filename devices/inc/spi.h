@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : spi.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : SPI Driver Framework Header File (Linux Kernel Style)
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1. Complete refactoring with Linux kernel style
-  *                2. Thread-safe design for bare-metal and RTOS
-  *                3. Compiler optimization compatible
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : spi.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : SPI Driver Framework Header File (Linux Kernel Style)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Complete refactoring with Linux kernel style 2. Thread-safe design for bare-metal and RTOS 3. Compiler optimization compatible
+ *
+ *******************************************************************************
+ */
 #ifndef __SPI_H__
 #define __SPI_H__
 
@@ -182,11 +181,11 @@ void spi_message_add_tail(struct spi_transfer *t, struct spi_message *m);
 int spi_sync(struct spi_device *dev, struct spi_message *message);
 
 /**
- * @brief Write data to SPI device
- * @param spi SPI device pointer
- * @param buf Data buffer to write
- * @param len Length of data
- * @return Number of bytes written on success, error code on failure
+ * @brief  Write data to SPI device
+ * @param  spi SPI device pointer
+ * @param  buf Data buffer to write
+ * @param  len Length of data
+ * @retval Number of bytes written on success, error code on failure
  */
 static inline int
 spi_write(struct spi_device *spi, const void *buf, size_t len)
@@ -212,11 +211,11 @@ spi_write(struct spi_device *spi, const void *buf, size_t len)
 }
 
 /**
- * @brief Read data from SPI device
- * @param spi SPI device pointer
- * @param buf Buffer to store read data
- * @param len Length of data to read
- * @return Number of bytes read on success, error code on failure
+ * @brief  Read data from SPI device
+ * @param  spi SPI device pointer
+ * @param  buf Buffer to store read data
+ * @param  len Length of data to read
+ * @retval Number of bytes read on success, error code on failure
  */
 static inline int
 spi_read(struct spi_device *spi, void *buf, size_t len)
@@ -242,13 +241,13 @@ spi_read(struct spi_device *spi, void *buf, size_t len)
 }
 
 /**
- * @brief Write then read operation
- * @param spi SPI device pointer
- * @param txbuf Buffer containing data to write
- * @param txlen Length of data to write
- * @param rxbuf Buffer to store read data
- * @param rxlen Length of data to read
- * @return Number of bytes transferred on success, error code on failure
+ * @brief  Write then read operation
+ * @param  spi SPI device pointer
+ * @param  txbuf Buffer containing data to write
+ * @param  txlen Length of data to write
+ * @param  rxbuf Buffer to store read data
+ * @param  rxlen Length of data to read
+ * @retval Number of bytes transferred on success, error code on failure
  */
 static inline int
 spi_write_then_read(struct spi_device *spi, 
@@ -289,10 +288,10 @@ spi_write_then_read(struct spi_device *spi,
 }
 
 /**
- * @brief Write one byte then read one byte
- * @param spi SPI device pointer
- * @param cmd Command byte to write
- * @return Byte read on success, error code on failure
+ * @brief  Write one byte then read one byte
+ * @param  spi SPI device pointer
+ * @param  cmd Command byte to write
+ * @retval Byte read on success, error code on failure
  */
 static inline int
 spi_w8r8(struct spi_device *spi, uint8_t cmd)
@@ -314,11 +313,11 @@ spi_w8r8(struct spi_device *spi, uint8_t cmd)
 }
 
 /**
- * @brief Write one byte then read two bytes
- * @param spi SPI device pointer
- * @param cmd Command byte to write
- * @param result Pointer to store 16-bit result
- * @return 0 on success, error code on failure
+ * @brief  Write one byte then read two bytes
+ * @param  spi SPI device pointer
+ * @param  cmd Command byte to write
+ * @param  result Pointer to store 16-bit result
+ * @retval 0 on success, error code on failure
  */
 static inline int
 spi_w8r16(struct spi_device *spi, uint8_t cmd, uint16_t *result)

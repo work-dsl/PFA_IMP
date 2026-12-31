@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_spi.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : STM32 SPI BSP驱动实现 (LL库实现)
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1. Complete refactoring with LL library
-  *                2. Support new SPI framework interface
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_spi.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : STM32 SPI BSP驱动实现 (LL库实现)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Complete refactoring with LL library 2. Support new SPI framework interface
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 
 #include "bsp_spi.h"
@@ -118,11 +118,11 @@ static uint32_t stm32_spi_get_pclk_freq(SPI_TypeDef *spi_instance);
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief Calculate SPI prescaler and actual speed
- * @param pclk_freq Peripheral clock frequency
- * @param max_speed_hz Maximum requested speed
- * @param actual_speed Output actual speed
- * @return Prescaler value (LL_SPI_BAUDRATEPRESCALER_xxx)
+ * @brief  Calculate SPI prescaler and actual speed
+ * @param  pclk_freq Peripheral clock frequency
+ * @param  max_speed_hz Maximum requested speed
+ * @param  actual_speed Output actual speed
+ * @retval Prescaler value (LL_SPI_BAUDRATEPRESCALER_xxx)
  */
 static uint32_t stm32_spi_calculate_prescaler(uint32_t pclk_freq, uint32_t max_speed_hz, uint32_t *actual_speed)
 {
@@ -167,9 +167,9 @@ static uint32_t stm32_spi_calculate_prescaler(uint32_t pclk_freq, uint32_t max_s
 }
 
 /**
- * @brief Initialize SPI GPIO pins
- * @param spi_instance SPI peripheral instance
- * @return 0 on success, error code on failure
+ * @brief  Initialize SPI GPIO pins
+ * @param  spi_instance SPI peripheral instance
+ * @retval 0 on success, error code on failure
  */
 static int stm32_spi_gpio_init(SPI_TypeDef *spi_instance)
 {
@@ -252,10 +252,10 @@ static int stm32_spi_gpio_init(SPI_TypeDef *spi_instance)
 }
 
 /**
- * @brief Setup SPI controller (spi_controller_ops implementation)
- * @param ctrl Controller pointer
- * @param dev Device pointer
- * @return 0 on success, error code on failure
+ * @brief  Setup SPI controller (spi_controller_ops implementation)
+ * @param  ctrl Controller pointer
+ * @param  dev Device pointer
+ * @retval 0 on success, error code on failure
  */
 static int stm32_spi_setup(struct spi_controller *ctrl, struct spi_device *dev)
 {
@@ -360,10 +360,11 @@ static int stm32_spi_setup(struct spi_controller *ctrl, struct spi_device *dev)
 }
 
 /**
- * @brief Set chip select state (spi_controller_ops implementation)
- * @param ctrl Controller pointer
- * @param dev Device pointer
- * @param enable 1=activate (pull low), 0=release (pull high)
+ * @brief  Set chip select state (spi_controller_ops implementation)
+ * @param  ctrl Controller pointer
+ * @param  dev Device pointer
+ * @param  enable 1=activate (pull low), 0=release (pull high)
+ * @retval None
  */
 static void stm32_spi_set_cs(struct spi_controller *ctrl, struct spi_device *dev, uint8_t enable)
 {
@@ -383,11 +384,11 @@ static void stm32_spi_set_cs(struct spi_controller *ctrl, struct spi_device *dev
 }
 
 /**
- * @brief Execute single transfer (spi_controller_ops implementation)
- * @param ctrl Controller pointer
- * @param dev Device pointer
- * @param transfer Transfer descriptor pointer
- * @return Number of bytes transferred on success, error code on failure
+ * @brief  Execute single transfer (spi_controller_ops implementation)
+ * @param  ctrl Controller pointer
+ * @param  dev Device pointer
+ * @param  transfer Transfer descriptor pointer
+ * @retval Number of bytes transferred on success, error code on failure
  */
 static ssize_t stm32_spi_transfer_one(struct spi_controller *ctrl,
                                      struct spi_device *dev,
@@ -504,10 +505,10 @@ static const struct spi_controller_ops stm32_spi_ops = {
 };
 
 /**
- * @brief Get peripheral clock frequency for SPI
- * @param spi_instance SPI peripheral instance
- * @return Clock frequency in Hz, 0 on error
- * @note Uses LL library macros for cleaner implementation
+ * @brief  Get peripheral clock frequency for SPI
+ * @param  spi_instance SPI peripheral instance
+ * @retval Clock frequency in Hz, 0 on error
+ * @note  Uses LL library macros for cleaner implementation
  */
 static uint32_t stm32_spi_get_pclk_freq(SPI_TypeDef *spi_instance)
 {
@@ -543,8 +544,9 @@ static uint32_t stm32_spi_get_pclk_freq(SPI_TypeDef *spi_instance)
 }
 
 /**
- * @brief Initialize STM32 SPI BSP driver
- * @return 0 on success, error code on failure
+ * @brief  Initialize STM32 SPI BSP driver
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int bsp_spi_init(void)
 {

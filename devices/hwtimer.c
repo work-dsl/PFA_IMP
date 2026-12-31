@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : hwtimer.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : 硬件定时器驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.添加硬件定时器驱动实现
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : hwtimer.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : 硬件定时器驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.添加硬件定时器驱动实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "hwtimer.h"
 #include "errno-base.h"
@@ -48,25 +48,25 @@ static uint32_t _timer_device_count = 0U;
 
 /* Private function prototypes -----------------------------------------------*/
 /**
- * @brief 查找定时器设备
- * @param timer_id 定时器ID
- * @return 设备指针，未找到返回NULL
+ * @brief  查找定时器设备
+ * @param  timer_id 定时器ID
+ * @retval 设备指针，未找到返回NULL
  */
 static struct hwtimer_device* _find_device(uint32_t timer_id);
 
 /**
- * @brief 创建定时器设备
- * @param timer_id 定时器ID
- * @return 设备指针，失败返回NULL
+ * @brief  创建定时器设备
+ * @param  timer_id 定时器ID
+ * @retval 设备指针，失败返回NULL
  */
 static struct hwtimer_device* _create_device(uint32_t timer_id);
 
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 注册硬件定时器操作接口
- * @param ops 硬件操作函数结构体指针
- * @return 0成功，-EINVAL表示参数无效
+ * @brief  注册硬件定时器操作接口
+ * @param  ops 硬件操作函数结构体指针
+ * @retval 0成功，-EINVAL表示参数无效
  */
 int hwtimer_register(const struct hwtimer_ops *ops)
 {
@@ -85,9 +85,9 @@ int hwtimer_register(const struct hwtimer_ops *ops)
 }
 
 /**
- * @brief 初始化定时器
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  初始化定时器
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 int hwtimer_init(uint32_t timer_id)
 {
@@ -139,9 +139,9 @@ int hwtimer_init(uint32_t timer_id)
 }
 
 /**
- * @brief 反初始化定时器
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  反初始化定时器
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 int hwtimer_deinit(uint32_t timer_id)
 {
@@ -188,10 +188,10 @@ int hwtimer_deinit(uint32_t timer_id)
 }
 
 /**
- * @brief 配置定时器
- * @param timer_id 定时器ID
- * @param config 定时器配置结构体指针
- * @return 0成功，负值表示错误码
+ * @brief  配置定时器
+ * @param  timer_id 定时器ID
+ * @param  config 定时器配置结构体指针
+ * @retval 0成功，负值表示错误码
  */
 int hwtimer_config(uint32_t timer_id, const struct hwtimer_config *config)
 {
@@ -253,9 +253,9 @@ int hwtimer_config(uint32_t timer_id, const struct hwtimer_config *config)
 }
 
 /**
- * @brief 启动定时器
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  启动定时器
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 int hwtimer_start(uint32_t timer_id)
 {
@@ -301,9 +301,9 @@ int hwtimer_start(uint32_t timer_id)
 }
 
 /**
- * @brief 停止定时器
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  停止定时器
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 int hwtimer_stop(uint32_t timer_id)
 {
@@ -343,10 +343,10 @@ int hwtimer_stop(uint32_t timer_id)
 }
 
 /**
- * @brief 设置定时器周期
- * @param timer_id 定时器ID
- * @param period_us 周期（微秒）
- * @return 0成功，负值表示错误码
+ * @brief  设置定时器周期
+ * @param  timer_id 定时器ID
+ * @param  period_us 周期（微秒）
+ * @retval 0成功，负值表示错误码
  */
 int hwtimer_set_period(uint32_t timer_id, uint32_t period_us)
 {
@@ -409,9 +409,9 @@ int hwtimer_set_period(uint32_t timer_id, uint32_t period_us)
 }
 
 /**
- * @brief 获取定时器当前计数值
- * @param timer_id 定时器ID
- * @return 当前计数值，失败返回0
+ * @brief  获取定时器当前计数值
+ * @param  timer_id 定时器ID
+ * @retval 当前计数值，失败返回0
  */
 uint32_t hwtimer_get_count(uint32_t timer_id)
 {
@@ -434,9 +434,9 @@ uint32_t hwtimer_get_count(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器状态
- * @param timer_id 定时器ID
- * @return 定时器状态，失败返回HWTIMER_STATE_STOPPED
+ * @brief  获取定时器状态
+ * @param  timer_id 定时器ID
+ * @retval 定时器状态，失败返回HWTIMER_STATE_STOPPED
  */
 hwtimer_state_t hwtimer_get_state(uint32_t timer_id)
 {
@@ -452,9 +452,9 @@ hwtimer_state_t hwtimer_get_state(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器最大周期值（微秒）
- * @param timer_id 定时器ID
- * @return 最大周期值（微秒），0表示不支持
+ * @brief  获取定时器最大周期值（微秒）
+ * @param  timer_id 定时器ID
+ * @retval 最大周期值（微秒），0表示不支持
  */
 uint32_t hwtimer_get_max_period(uint32_t timer_id)
 {
@@ -472,9 +472,9 @@ uint32_t hwtimer_get_max_period(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器最小周期值（微秒）
- * @param timer_id 定时器ID
- * @return 最小周期值（微秒），0表示不支持
+ * @brief  获取定时器最小周期值（微秒）
+ * @param  timer_id 定时器ID
+ * @retval 最小周期值（微秒），0表示不支持
  */
 uint32_t hwtimer_get_min_period(uint32_t timer_id)
 {
@@ -492,9 +492,9 @@ uint32_t hwtimer_get_min_period(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器分辨率（微秒）
- * @param timer_id 定时器ID
- * @return 分辨率（微秒），0表示不支持
+ * @brief  获取定时器分辨率（微秒）
+ * @param  timer_id 定时器ID
+ * @retval 分辨率（微秒），0表示不支持
  */
 uint32_t hwtimer_get_resolution(uint32_t timer_id)
 {
@@ -512,9 +512,10 @@ uint32_t hwtimer_get_resolution(uint32_t timer_id)
 }
 
 /**
- * @brief 定时器中断回调函数（由硬件层调用）
- * @param timer_id 定时器ID
- * @note 此函数应在硬件定时器中断服务程序中调用
+ * @brief  定时器中断回调函数（由硬件层调用）
+ * @param  timer_id 定时器ID
+ * @retval None
+ * @note  此函数应在硬件定时器中断服务程序中调用
  */
 void hwtimer_irq_callback(uint32_t timer_id)
 {
@@ -542,9 +543,9 @@ void hwtimer_irq_callback(uint32_t timer_id)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 查找定时器设备
- * @param timer_id 定时器ID
- * @return 设备指针，未找到返回NULL
+ * @brief  查找定时器设备
+ * @param  timer_id 定时器ID
+ * @retval 设备指针，未找到返回NULL
  */
 static struct hwtimer_device* _find_device(uint32_t timer_id)
 {
@@ -562,9 +563,9 @@ static struct hwtimer_device* _find_device(uint32_t timer_id)
 }
 
 /**
- * @brief 创建定时器设备
- * @param timer_id 定时器ID
- * @return 设备指针，失败返回NULL
+ * @brief  创建定时器设备
+ * @param  timer_id 定时器ID
+ * @retval 设备指针，失败返回NULL
  */
 static struct hwtimer_device* _create_device(uint32_t timer_id)
 {

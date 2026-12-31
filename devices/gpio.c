@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : gpio.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : GPIO driver implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 实现通用GPIO驱动接口，转发至底层硬件操作集
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : gpio.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : GPIO driver implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 实现通用GPIO驱动接口，转发至底层硬件操作集
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "gpio.h"
 #include "errno-base.h"
@@ -41,11 +41,11 @@ static const struct gpio_ops* _hw_pin;
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief Set GPIO pin mode and pull resistor
- * @param pin_id Pin identifier
- * @param mode Pin mode (INPUT/OUTPUT_PP/OUTPUT_OD)
- * @param pull_resistor Pull resistor configuration
- * @return None
+ * @brief  Set GPIO pin mode and pull resistor
+ * @param  pin_id Pin identifier
+ * @param  mode Pin mode (INPUT/OUTPUT_PP/OUTPUT_OD)
+ * @param  pull_resistor Pull resistor configuration
+ * @retval None
  */
 void gpio_set_mode(uint32_t pin_id, pin_mode_t mode, pin_pull_t pull_resistor)
 {
@@ -55,10 +55,10 @@ void gpio_set_mode(uint32_t pin_id, pin_mode_t mode, pin_pull_t pull_resistor)
 }
 
 /**
- * @brief Write digital value to GPIO pin
- * @param pin_id Pin identifier
- * @param value Digital value to write (0 or 1)
- * @return None
+ * @brief  Write digital value to GPIO pin
+ * @param  pin_id Pin identifier
+ * @param  value Digital value to write (0 or 1)
+ * @retval None
  */
 void gpio_write(uint32_t pin_id, uint8_t value)
 {
@@ -68,9 +68,9 @@ void gpio_write(uint32_t pin_id, uint8_t value)
 }
 
 /**
- * @brief Read digital value from GPIO pin
- * @param pin_id Pin identifier
- * @return Digital value read from the pin (0 or 1)
+ * @brief  Read digital value from GPIO pin
+ * @param  pin_id Pin identifier
+ * @retval Digital value read from the pin (0 or 1)
  */
 uint8_t gpio_read(size_t pin_id)
 {
@@ -80,9 +80,9 @@ uint8_t gpio_read(size_t pin_id)
 }
 
 /**
- * @brief Get GPIO pin identifier from name
- * @param name Pin name (e.g., "PA.0")
- * @return Pin identifier or -EINVAL if name is invalid
+ * @brief  Get GPIO pin identifier from name
+ * @param  name Pin name (e.g., "PA.0")
+ * @retval Pin identifier or -EINVAL if name is invalid
  */
 int gpio_get(const char *name)
 {
@@ -95,12 +95,12 @@ int gpio_get(const char *name)
 }
 
 /**
- * @brief Attach interrupt handler to GPIO pin
- * @param pin_id Pin identifier
- * @param event Interrupt trigger event (RISING/FALLING/RISING_FALLING)
- * @param hdr Interrupt handler function
- * @param args Argument passed to the interrupt handler
- * @return 0 on success, -ENOSYS if operation is not supported
+ * @brief  Attach interrupt handler to GPIO pin
+ * @param  pin_id Pin identifier
+ * @param  event Interrupt trigger event (RISING/FALLING/RISING_FALLING)
+ * @param  hdr Interrupt handler function
+ * @param  args Argument passed to the interrupt handler
+ * @retval 0 on success, -ENOSYS if operation is not supported
  */
 int gpio_attach_irq(uint32_t pin_id, pin_event_t event, void (*hdr)(void *args), void *args)
 {
@@ -114,9 +114,9 @@ int gpio_attach_irq(uint32_t pin_id, pin_event_t event, void (*hdr)(void *args),
 }
 
 /**
- * @brief Detach interrupt handler from GPIO pin
- * @param pin_id Pin identifier
- * @return 0 on success, -ENOSYS if operation is not supported
+ * @brief  Detach interrupt handler from GPIO pin
+ * @param  pin_id Pin identifier
+ * @retval 0 on success, -ENOSYS if operation is not supported
  */
 int gpio_detach_irq(uint32_t pin_id)
 {
@@ -130,10 +130,10 @@ int gpio_detach_irq(uint32_t pin_id)
 }
 
 /**
- * @brief Enable or disable GPIO interrupt
- * @param pin_id Pin identifier
- * @param enabled 1 to enable, 0 to disable
- * @return 0 on success, -ENOSYS if operation is not supported
+ * @brief  Enable or disable GPIO interrupt
+ * @param  pin_id Pin identifier
+ * @param  enabled 1 to enable, 0 to disable
+ * @retval 0 on success, -ENOSYS if operation is not supported
  */
 int gpio_irq_enable(uint32_t pin_id, uint32_t enabled)
 {
@@ -147,9 +147,9 @@ int gpio_irq_enable(uint32_t pin_id, uint32_t enabled)
 }
 
 /**
- * @brief Register GPIO operations
- * @param ops Pointer to the GPIO operations structure
- * @return 0 on success, -EINVAL if ops is NULL
+ * @brief  Register GPIO operations
+ * @param  ops Pointer to the GPIO operations structure
+ * @retval 0 on success, -EINVAL if ops is NULL
  */
 int gpio_register(const struct gpio_ops *ops)
 {

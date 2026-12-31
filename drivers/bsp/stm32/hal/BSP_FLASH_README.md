@@ -66,7 +66,7 @@ devices/
 确保以下路径在编译器的包含路径中：
 ```
 devices/inc/
-utilities/
+utils/
 users/
 drivers/bsp/stm32/hal/
 ```

@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : data_mgmt.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @data        : 2025-12-31
-  * @brief       : 板卡硬件版本与序列号的 Flash 持久化
-  * @attattention: None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.从 Flash 加载板卡信息，无效时写入缺省值
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : data_mgmt.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-31
+ * @brief     : 板卡硬件版本与序列号的 Flash 持久化
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.从 Flash 加载板卡信息，无效时写入缺省值
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "data_mgmt.h"
 #include "mtd.h"
@@ -41,7 +40,9 @@ static int board_info_flush(void);
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief 从 Flash 加载板卡信息；魔术码无效时写入缺省硬件版本与序列号
+ * @brief  从 Flash 加载板卡信息；魔术码无效时写入缺省硬件版本与序列号
+ * @param  None
+ * @retval None
  */
 void data_mgmt_init(void)
 {
@@ -75,8 +76,9 @@ void data_mgmt_init(void)
 }
 
 /**
- * @brief 获取编译期软件版本字符串
- * @return 软件版本字符串指针
+ * @brief  获取编译期软件版本字符串
+ * @param  None
+ * @retval 软件版本字符串指针
  */
 const char* data_mgmt_get_sw_version(void)
 {
@@ -84,8 +86,9 @@ const char* data_mgmt_get_sw_version(void)
 }
 
 /**
- * @brief 获取当前硬件版本字符串
- * @return 硬件版本字符串指针
+ * @brief  获取当前硬件版本字符串
+ * @param  None
+ * @retval 硬件版本字符串指针
  */
 const char* data_mgmt_get_hw_version(void)
 {
@@ -93,10 +96,10 @@ const char* data_mgmt_get_hw_version(void)
 }
 
 /**
- * @brief 写入硬件版本并刷写 Flash
- * @param string 硬件版本字符串
- * @param len 字符串长度
- * @return 0 成功，非 0 失败
+ * @brief  写入硬件版本并刷写 Flash
+ * @param  string 硬件版本字符串
+ * @param  len 字符串长度
+ * @retval 0 成功，非 0 失败
  */
 int data_mgmt_set_hw_version(const char *string, uint16_t len)
 {
@@ -115,8 +118,9 @@ int data_mgmt_set_hw_version(const char *string, uint16_t len)
 }
 
 /**
- * @brief 获取当前序列号字符串
- * @return 序列号字符串指针
+ * @brief  获取当前序列号字符串
+ * @param  None
+ * @retval 序列号字符串指针
  */
 const char* data_mgmt_get_sn_number(void)
 {
@@ -125,10 +129,10 @@ const char* data_mgmt_get_sn_number(void)
 }
 
 /**
- * @brief 写入序列号并刷写 Flash
- * @param string 序列号字符串
- * @param len 字符串长度
- * @return 0 成功，非 0 失败
+ * @brief  写入序列号并刷写 Flash
+ * @param  string 序列号字符串
+ * @param  len 字符串长度
+ * @retval 0 成功，非 0 失败
  */
 int data_mgmt_set_sn_number(const char *string, uint16_t len)
 {
@@ -147,8 +151,9 @@ int data_mgmt_set_sn_number(const char *string, uint16_t len)
 }
 
 /**
- * @brief Erases and writes the entire g_board_info struct to flash.
- * @return 0 on success, non-zero on failure.
+ * @brief  Erases and writes the entire g_board_info struct to flash.
+ * @param  None
+ * @retval 0 on success, non-zero on failure.
  */
 static int board_info_flush(void)
 {

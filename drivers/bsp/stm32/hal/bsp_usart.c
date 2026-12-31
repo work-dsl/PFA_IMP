@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : bsp_usart.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32 USART driver implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_usart.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 USART driver implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_usart.h"
 #include "bsp_conf.h"
@@ -254,10 +254,10 @@ static const serial_ops_t stm_uart_ops = {
 /* Exported functions --------------------------------------------------------*/
 
 /**
-  * @brief  STM32 USART initialization function
-  * @param  port: Pointer to serial device
-  * @retval 0 on success, negative error code on failure
-  */
+ * @brief  STM32 USART initialization function
+ * @param  port Pointer to serial device
+ * @retval 0 on success, negative error code on failure
+ */
 static int stm32_usart_init(serial_t *port)
 {
     struct stm32_uart *stm_uart = (struct stm32_uart *)port->prv_data;
@@ -301,11 +301,11 @@ static int stm32_usart_init(serial_t *port)
 }
 
 /**
-  * @brief  Configure UART parameters
-  * @param  port: Pointer to serial device
-  * @param  cfg: Pointer to configuration structure
-  * @retval 0 on success, negative error code on failure
-  */
+ * @brief  Configure UART parameters
+ * @param  port Pointer to serial device
+ * @param  cfg Pointer to configuration structure
+ * @retval 0 on success, negative error code on failure
+ */
 static int stm32_uart_configure(serial_t *port, struct serial_configure *cfg)
 {
     struct stm32_uart *stm_uart = (struct stm32_uart *)port->prv_data;
@@ -374,6 +374,7 @@ static int stm32_uart_configure(serial_t *port, struct serial_configure *cfg)
 /**
  * @brief  配置串口接收DMA通道并关联到UART句柄
  * @param  uartHandle UART平台驱动上下文
+ * @retval None
  */
 static inline void stm32_uart_rx_dma_config(struct stm32_uart *uartHandle)
 {
@@ -396,6 +397,7 @@ static inline void stm32_uart_rx_dma_config(struct stm32_uart *uartHandle)
 /**
  * @brief  配置串口发送DMA通道并关联到UART句柄
  * @param  uartHandle UART平台驱动上下文
+ * @retval None
  */
 static inline void stm32_uart_tx_dma_config(struct stm32_uart *uartHandle)
 {
@@ -416,9 +418,8 @@ static inline void stm32_uart_tx_dma_config(struct stm32_uart *uartHandle)
 }
 
 /**
- * @brief 配置DMA
- * @param uartHandle: UART句柄
- * @param uart_index: UART索引
+ * @brief  配置DMA
+ * @param  uartHandle UART句柄
  * @retval None
  */
 static void stm32_uart_dma_config(struct stm32_uart *uartHandle)
@@ -679,10 +680,10 @@ static void stm32_uart_dma_config(struct stm32_uart *uartHandle)
 }
 
 /**
-  * @brief  Initialize UART GPIO pins
-  * @param  uartHandle: Pointer to UART handle structure
-  * @retval None
-  */
+ * @brief  Initialize UART GPIO pins
+ * @param  uartHandle Pointer to UART handle structure
+ * @retval None
+ */
 static void stm32_uart_gpio_init(struct stm32_uart *uartHandle)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -1034,12 +1035,12 @@ static bool stm32_uart_tx_is_busy(struct serial *port)
 }
 
 /**
-  * @brief  UART transmit using DMA or interrupt mode
-  * @param  port: Pointer to serial device
-  * @param  buf: Pointer to data buffer
-  * @param  size: Number of bytes to transmit
-  * @retval 0 on success, negative error code on failure
-  */
+ * @brief  UART transmit using DMA or interrupt mode
+ * @param  port Pointer to serial device
+ * @param  buf Pointer to data buffer
+ * @param  size Number of bytes to transmit
+ * @retval 0 on success, negative error code on failure
+ */
 static int stm32_uart_tx(serial_t *port, const void *buf, size_t size)
 {
     struct stm32_uart *stm_uart = (struct stm32_uart *)port->prv_data;
@@ -1069,10 +1070,10 @@ static int stm32_uart_tx(serial_t *port, const void *buf, size_t size)
 }
 
 /**
-  * @brief  Start UART DMA/Interrupt reception
-  * @param  port: Pointer to serial device
-  * @retval 0 on success, negative error code on failure
-  */
+ * @brief  Start UART DMA/Interrupt reception
+ * @param  port Pointer to serial device
+ * @retval 0 on success, negative error code on failure
+ */
 static int stm32_uart_start_rx(serial_t *port)
 {
     struct stm32_uart *stm_uart = (struct stm32_uart *)port->prv_data;
@@ -1105,9 +1106,10 @@ static int stm32_uart_start_rx(serial_t *port)
 }
 
 /**
-  * @brief  Initialize STM32 USART hardware
-  * @retval 0 on success, negative error code on failure
-  */
+ * @brief  Initialize STM32 USART hardware
+ * @param  None
+ * @retval 0 on success, negative error code on failure
+ */
 int bsp_uart_init(void)
 {
     int ret = 0;
@@ -1209,10 +1211,10 @@ int bsp_uart_init(void)
 
 /* HAL Callback Functions ----------------------------------------------------*/
 /**
-  * @brief  Tx Transfer completed callback
-  * @param  huart: Pointer to UART handle
-  * @retval None
-  */
+ * @brief  Tx Transfer completed callback
+ * @param  huart Pointer to UART handle
+ * @retval None
+ */
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
     struct stm32_uart *stm_uart = container_of(huart, struct stm32_uart, huart);
@@ -1223,11 +1225,11 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 }
 
 /**
-  * @brief  Reception Event Callback for DMA mode
-  * @param  huart: UART handle
-  * @param  Size: Number of data available in application reception buffer
-  * @retval None
-  */
+ * @brief  Reception Event Callback for DMA mode
+ * @param  huart UART handle
+ * @param  Size Number of data available in application reception buffer
+ * @retval None
+ */
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
     struct stm32_uart *stm_uart = container_of(huart, struct stm32_uart, huart);
@@ -1277,10 +1279,10 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 
 /**
-  * @brief  UART error callback.
-  * @param  huart UART handle.
-  * @retval None
-  */
+ * @brief  UART error callback.
+ * @param  huart UART handle.
+ * @retval None
+ */
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     struct stm32_uart *stm_uart = container_of(huart, struct stm32_uart, huart);
@@ -1293,9 +1295,10 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 }
 
 /**
-  * @brief  在任务上下文打印中断锁存的 UART 错误
-  * @retval None
-  */
+ * @brief  在任务上下文打印中断锁存的 UART 错误
+ * @param  None
+ * @retval None
+ */
 void bsp_uart_poll(void)
 {
     uint8_t i;
@@ -1313,20 +1316,32 @@ void bsp_uart_poll(void)
 
 /* Interrupt Service Routines -----------------------------------------------*/
 #if defined(BSP_USING_UART1)
-    /** @brief USART1中断服务函数 */
+    /**
+ * @brief  USART1中断服务函数
+ * @param  None
+ * @retval None
+ */
     void USART1_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART1_INDEX].huart);
     }
 #if defined(BSP_UART1_RX_USING_DMA)
-    /** @brief UART1接收DMA中断服务函数 */
+    /**
+ * @brief  UART1接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART1_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART1_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART1_RX_USING_DMA
 #if defined(BSP_UART1_TX_USING_DMA)
-    /** @brief UART1发送DMA中断服务函数 */
+    /**
+ * @brief  UART1发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART1_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART1_INDEX].hdma_uart_tx);
@@ -1334,22 +1349,33 @@ void bsp_uart_poll(void)
 #endif // BSP_UART1_TX_USING_DMA
 #endif // BSP_USING_UART1
 
-
 #if defined(BSP_USING_UART2)
-    /** @brief USART2中断服务函数 */
+    /**
+ * @brief  USART2中断服务函数
+ * @param  None
+ * @retval None
+ */
     void USART2_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART2_INDEX].huart);
     }
 #if defined(BSP_UART2_RX_USING_DMA)
-    /** @brief UART2接收DMA中断服务函数 */
+    /**
+ * @brief  UART2接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART2_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART2_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART2_RX_USING_DMA
 #if defined(BSP_UART2_TX_USING_DMA)
-    /** @brief UART2发送DMA中断服务函数 */
+    /**
+ * @brief  UART2发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART2_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART2_INDEX].hdma_uart_tx);
@@ -1358,20 +1384,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART2
 
 #if defined(BSP_USING_UART3)
-    /** @brief USART3中断服务函数 */
+    /**
+ * @brief  USART3中断服务函数
+ * @param  None
+ * @retval None
+ */
     void USART3_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART3_INDEX].huart);
     }
 #if defined(BSP_UART3_RX_USING_DMA)
-    /** @brief UART3接收DMA中断服务函数 */
+    /**
+ * @brief  UART3接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART3_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART3_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART3_RX_USING_DMA
 #if defined(BSP_UART3_TX_USING_DMA)
-    /** @brief UART3发送DMA中断服务函数 */
+    /**
+ * @brief  UART3发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART3_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART3_INDEX].hdma_uart_tx);
@@ -1380,20 +1418,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART3
 
 #if defined(BSP_USING_UART4)
-    /** @brief UART4中断服务函数 */
+    /**
+ * @brief  UART4中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART4_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART4_INDEX].huart);
     }
 #if defined(BSP_UART4_RX_USING_DMA)
-    /** @brief UART4接收DMA中断服务函数 */
+    /**
+ * @brief  UART4接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART4_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART4_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART4_RX_USING_DMA
 #if defined(BSP_UART4_TX_USING_DMA)
-    /** @brief UART4发送DMA中断服务函数 */
+    /**
+ * @brief  UART4发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART4_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART4_INDEX].hdma_uart_tx);
@@ -1402,20 +1452,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART4
 
 #if defined(BSP_USING_UART5)
-    /** @brief UART5中断服务函数 */
+    /**
+ * @brief  UART5中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART5_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART5_INDEX].huart);
     }
 #if defined(BSP_UART5_RX_USING_DMA)
-    /** @brief UART5接收DMA中断服务函数 */
+    /**
+ * @brief  UART5接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART5_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART5_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART5_RX_USING_DMA
 #if defined(BSP_UART5_TX_USING_DMA)
-    /** @brief UART5发送DMA中断服务函数 */
+    /**
+ * @brief  UART5发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART5_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART5_INDEX].hdma_uart_tx);
@@ -1424,20 +1486,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART5
 
 #if defined(BSP_USING_UART6)
-    /** @brief USART6中断服务函数 */
+    /**
+ * @brief  USART6中断服务函数
+ * @param  None
+ * @retval None
+ */
     void USART6_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART6_INDEX].huart);
     }
 #if defined(BSP_UART6_RX_USING_DMA)
-    /** @brief UART6接收DMA中断服务函数 */
+    /**
+ * @brief  UART6接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART6_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART6_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART6_RX_USING_DMA
 #if defined(BSP_UART6_TX_USING_DMA)
-    /** @brief UART6发送DMA中断服务函数 */
+    /**
+ * @brief  UART6发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART6_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART6_INDEX].hdma_uart_tx);
@@ -1446,20 +1520,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART6
 
 #if defined(BSP_USING_UART7)
-    /** @brief UART7中断服务函数 */
+    /**
+ * @brief  UART7中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART7_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART7_INDEX].huart);
     }
 #if defined(BSP_UART7_RX_USING_DMA)
-    /** @brief UART7接收DMA中断服务函数 */
+    /**
+ * @brief  UART7接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART7_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART7_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART7_RX_USING_DMA
 #if defined(BSP_UART7_TX_USING_DMA)
-    /** @brief UART7发送DMA中断服务函数 */
+    /**
+ * @brief  UART7发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART7_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART7_INDEX].hdma_uart_tx);
@@ -1468,20 +1554,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART7
 
 #if defined(BSP_USING_UART8)
-    /** @brief UART8中断服务函数 */
+    /**
+ * @brief  UART8中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART8_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[UART8_INDEX].huart);
     }
 #if defined(BSP_UART8_RX_USING_DMA)
-    /** @brief UART8接收DMA中断服务函数 */
+    /**
+ * @brief  UART8接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART8_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART8_INDEX].hdma_uart_rx);
     }
 #endif // BSP_UART8_RX_USING_DMA
 #if defined(BSP_UART8_TX_USING_DMA)
-    /** @brief UART8发送DMA中断服务函数 */
+    /**
+ * @brief  UART8发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void UART8_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[UART8_INDEX].hdma_uart_tx);
@@ -1490,20 +1588,32 @@ void bsp_uart_poll(void)
 #endif // BSP_USING_UART8
 
 #if defined(BSP_USING_LPUART1)
-    /** @brief LPUART1中断服务函数 */
+    /**
+ * @brief  LPUART1中断服务函数
+ * @param  None
+ * @retval None
+ */
     void LPUART1_IRQHandler(void)
     {
         HAL_UART_IRQHandler(&stm_uart_drv[LPUART1_INDEX].huart);
     }
 #if defined(BSP_LPUART1_RX_USING_DMA)
-    /** @brief LPUART1接收DMA中断服务函数 */
+    /**
+ * @brief  LPUART1接收DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void LPUART1_DMA_RX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[LPUART1_INDEX].hdma_uart_rx);
     }
 #endif // BSP_LPUART1_RX_USING_DMA
 #if defined(BSP_LPUART1_TX_USING_DMA)
-    /** @brief LPUART1发送DMA中断服务函数 */
+    /**
+ * @brief  LPUART1发送DMA中断服务函数
+ * @param  None
+ * @retval None
+ */
     void LPUART1_DMA_TX_IRQHandler(void)
     {
         HAL_DMA_IRQHandler(&stm_uart_drv[LPUART1_INDEX].hdma_uart_tx);

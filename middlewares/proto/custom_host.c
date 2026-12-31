@@ -1,29 +1,19 @@
 /**
-  ******************************************************************************
-  * @file        : custom_host.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2026-01-30
-  * @brief       : 自定义协议主机实现
-  * @details     本文件实现了custom_host.h中定义的主机功能。
-  *              职责：
- *              - 初始化协议解析器
- *              - 等待握手时以 1 Hz 主动下发 0x01，并接受从机握手上报
- *              - 发送命令并处理应答
- *              - 处理从机主动上传数据
- *              - 超时重传机制
-  * @attention   使用前需要先调用 host_init() 进行初始化
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现主机初始化、命令发送、应答处理功能
- *                2.支持被动接收从机握手请求并响应
- *                3.支持超时重传机制（500ms超时，3次重传）
- *                4.支持异步回调机制
- *         V1.1 : 1.等待握手状态下以 1 Hz 主动下发 0x01，
- *                主机复位后可重建从机已握完手的会话
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : custom_host.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-01-30
+ * @brief     : 自定义协议主机实现
+ * @attention : 使用前需要先调用 host_init() 进行初始化
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现主机初始化、命令发送、应答处理功能 2.支持被动接收从机握手请求并响应 3.支持超时重传机制（500ms超时，3次重传） 4.支持异步回调机制
+ *       V1.1 : 1.等待握手状态下以 1 Hz 主动下发 0x01， 主机复位后可重建从机已握完手的会话
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "custom_host.h"
@@ -168,11 +158,11 @@ static uint32_t host_elapsed_ms(uint32_t start_tick);
 extern uint32_t HAL_GetTick(void);
 
 /**
- * @brief 初始化主机实例
- * @param serial_name 串口设备名称
- * @param board_addr 从机板卡地址
- * @param upload_cb 从机主动上传数据回调函数
- * @return 主机实例句柄，失败返回NULL
+ * @brief  初始化主机实例
+ * @param  serial_name 串口设备名称
+ * @param  board_addr 从机板卡地址
+ * @param  upload_cb 从机主动上传数据回调函数
+ * @retval 主机实例句柄，失败返回NULL
  */
 host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload_callback_t upload_cb)
 {
@@ -282,8 +272,9 @@ host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload
 }
 
 /**
- * @brief 轮询主机协议解析器
- * @param host 主机实例句柄
+ * @brief  轮询主机协议解析器
+ * @param  host 主机实例句柄
+ * @retval None
  */
 void host_task(host_handle_t host)
 {
@@ -350,12 +341,12 @@ void host_task(host_handle_t host)
 }
 
 /**
- * @brief 发送命令（异步）
- * @param host 主机实例句柄
- * @param cmd 命令码
- * @param data 数据载荷指针
- * @param data_len 数据载荷长度
- * @param callback 命令应答回调函数
+ * @brief  发送命令（异步）
+ * @param  host 主机实例句柄
+ * @param  cmd 命令码
+ * @param  data 数据载荷指针
+ * @param  data_len 数据载荷长度
+ * @param  callback 命令应答回调函数
  * @retval 0 成功
  * @retval -1 失败
  */
@@ -405,9 +396,9 @@ int host_send_cmd(host_handle_t host, uint8_t cmd, const uint8_t *data, uint16_t
 }
 
 /**
- * @brief 获取主机当前状态
- * @param host 主机实例句柄
- * @return 当前主机状态
+ * @brief  获取主机当前状态
+ * @param  host 主机实例句柄
+ * @retval 当前主机状态
  */
 host_state_t host_get_state(host_handle_t host)
 {
@@ -421,8 +412,9 @@ host_state_t host_get_state(host_handle_t host)
 }
 
 /**
- * @brief 重置主机状态
- * @param host 主机实例句柄
+ * @brief  重置主机状态
+ * @param  host 主机实例句柄
+ * @retval None
  */
 void host_reset(host_handle_t host)
 {
@@ -458,9 +450,9 @@ void host_reset(host_handle_t host)
 }
 
 /**
- * @brief 获取从机信息
- * @param host 主机实例句柄
- * @param info 从机信息结构体指针（输出）
+ * @brief  获取从机信息
+ * @param  host 主机实例句柄
+ * @param  info 从机信息结构体指针（输出）
  * @retval 0 成功
  * @retval -1 失败（参数无效或信息未查询）
  */
@@ -481,7 +473,10 @@ int host_get_slave_info(host_handle_t host, slave_info_t *info)
 }
 
 /**
- * @brief 设置从机异常复位回调
+ * @brief  设置从机异常复位回调
+ * @param  host
+ * @param  cb
+ * @retval None
  */
 void host_set_slave_reset_callback(host_handle_t host, host_slave_reset_callback_t cb)
 {
@@ -493,7 +488,10 @@ void host_set_slave_reset_callback(host_handle_t host, host_slave_reset_callback
 }
 
 /**
- * @brief 设置主机进入 ACTIVE 回调
+ * @brief  设置主机进入 ACTIVE 回调
+ * @param  host
+ * @param  cb
+ * @retval None
  */
 void host_set_active_callback(host_handle_t host, host_active_callback_t cb)
 {
@@ -505,9 +503,10 @@ void host_set_active_callback(host_handle_t host, host_active_callback_t cb)
 }
 
 /**
- * @brief 设置贴靠阻抗采集板通信丢失回调
- * @param host 主机实例句柄
- * @param cb 回调函数（可为 NULL）
+ * @brief  设置贴靠阻抗采集板通信丢失回调
+ * @param  host 主机实例句柄
+ * @param  cb 回调函数（可为 NULL）
+ * @retval None
  */
 void host_set_liveness_lost_callback(host_handle_t host, host_liveness_lost_callback_t cb)
 {
@@ -521,9 +520,10 @@ void host_set_liveness_lost_callback(host_handle_t host, host_liveness_lost_call
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 协议解析器错误回调函数
- * @param inst 协议解析器实例指针
- * @param err 错误码
+ * @brief  协议解析器错误回调函数
+ * @param  inst 协议解析器实例指针
+ * @param  err 错误码
+ * @retval None
  */
 static void host_proto_error_callback(void *inst, proto_err_t err)
 {
@@ -534,10 +534,11 @@ static void host_proto_error_callback(void *inst, proto_err_t err)
 }
 
 /**
- * @brief 处理接收到的帧
- * @param host 主机实例指针
- * @param frame 接收到的payload数据（已去除帧头、校验码、帧尾）
- * @param len payload长度
+ * @brief  处理接收到的帧
+ * @param  host 主机实例指针
+ * @param  frame 接收到的payload数据（已去除帧头、校验码、帧尾）
+ * @param  len payload长度
+ * @retval None
  */
 static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t len)
 {
@@ -698,8 +699,9 @@ static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t
 }
 
 /**
- * @brief 清空命令队列
- * @param host 主机实例指针
+ * @brief  清空命令队列
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_clear_cmd_queue(host_inst_t *host)
 {
@@ -711,8 +713,9 @@ static void host_clear_cmd_queue(host_inst_t *host)
 }
 
 /**
- * @brief 进入 ACTIVE 状态并通知应用层
- * @param host 主机实例指针
+ * @brief  进入 ACTIVE 状态并通知应用层
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_enter_active(host_inst_t *host)
 {
@@ -732,10 +735,11 @@ static void host_enter_active(host_inst_t *host)
 }
 
 /**
- * @brief 处理从机异常复位（ACTIVE/QUERY 态收到空载荷握手）
- * @param host 主机实例指针
- * @param frame 接收到的帧数据
- * @param len 帧长度
+ * @brief  处理从机异常复位（ACTIVE/QUERY 态收到空载荷握手）
+ * @param  host 主机实例指针
+ * @param  frame 接收到的帧数据
+ * @param  len 帧长度
+ * @retval None
  */
 static void host_handle_slave_reset(host_inst_t *host, const uint8_t *frame, uint16_t len)
 {
@@ -763,9 +767,9 @@ static void host_handle_slave_reset(host_inst_t *host, const uint8_t *frame, uin
 }
 
 /**
- * @brief tick 经过的毫秒数（处理回绕）
- * @param start_tick 起始 tick
- * @return 经过的毫秒数
+ * @brief  tick 经过的毫秒数（处理回绕）
+ * @param  start_tick 起始 tick
+ * @retval 经过的毫秒数
  */
 static uint32_t host_elapsed_ms(uint32_t start_tick)
 {
@@ -782,8 +786,9 @@ static uint32_t host_elapsed_ms(uint32_t start_tick)
 }
 
 /**
- * @brief 刷新从机活性时间戳
- * @param host 主机实例指针
+ * @brief  刷新从机活性时间戳
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_touch_liveness(host_inst_t *host)
 {
@@ -793,8 +798,9 @@ static void host_touch_liveness(host_inst_t *host)
 }
 
 /**
- * @brief QUERY/ACTIVE 下超过 3 s 无有效帧则判定通信丢失
- * @param host 主机实例指针
+ * @brief  QUERY/ACTIVE 下超过 3 s 无有效帧则判定通信丢失
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_check_liveness(host_inst_t *host)
 {
@@ -823,8 +829,9 @@ static void host_check_liveness(host_inst_t *host)
 }
 
 /**
- * @brief 下发 0x01 并进入握手待应答
- * @param host 主机实例指针
+ * @brief  下发 0x01 并进入握手待应答
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_begin_handshake(host_inst_t *host)
 {
@@ -837,9 +844,11 @@ static void host_begin_handshake(host_inst_t *host)
 }
 
 /**
- * @brief 等待握手状态下按 1 Hz 主动下发 0x01
- * @details 从机若在本机复位前已握完手，不再周期上报 0x01。
- *          只等从机帧无法重建会话。
+ * @brief  等待握手状态下按 1 Hz 主动下发 0x01
+ * @param  host
+ * @retval None
+ * @details  从机若在本机复位前已握完手，不再周期上报 0x01。
+ * 只等从机帧无法重建会话。
  */
 static void host_try_proactive_handshake(host_inst_t *host)
 {
@@ -858,10 +867,11 @@ static void host_try_proactive_handshake(host_inst_t *host)
 }
 
 /**
- * @brief 处理从机握手请求
- * @param host 主机实例指针
- * @param frame 接收到的帧数据
- * @param len 帧长度
+ * @brief  处理从机握手请求
+ * @param  host 主机实例指针
+ * @param  frame 接收到的帧数据
+ * @param  len 帧长度
+ * @retval None
  */
 static void host_process_handshake_request(host_inst_t *host, const uint8_t *frame, uint16_t len)
 {
@@ -873,10 +883,11 @@ static void host_process_handshake_request(host_inst_t *host, const uint8_t *fra
 }
 
 /**
- * @brief 处理从机握手应答
- * @param host 主机实例指针
- * @param frame 接收到的帧数据
- * @param len 帧长度
+ * @brief  处理从机握手应答
+ * @param  host 主机实例指针
+ * @param  frame 接收到的帧数据
+ * @param  len 帧长度
+ * @retval None
  */
 static void host_process_handshake_response(host_inst_t *host, const uint8_t *frame, uint16_t len)
 {
@@ -907,8 +918,9 @@ static void host_process_handshake_response(host_inst_t *host, const uint8_t *fr
 }
 
 /**
- * @brief 发送握手命令（响应从机请求）
- * @param host 主机实例指针
+ * @brief  发送握手命令（响应从机请求）
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_send_handshake_cmd(host_inst_t *host)
 {
@@ -933,11 +945,11 @@ static void host_send_handshake_cmd(host_inst_t *host)
 }
 
 /**
- * @brief 发送命令帧
- * @param host 主机实例指针
- * @param cmd 命令码
- * @param data 数据载荷指针
- * @param data_len 数据载荷长度
+ * @brief  发送命令帧
+ * @param  host 主机实例指针
+ * @param  cmd 命令码
+ * @param  data 数据载荷指针
+ * @param  data_len 数据载荷长度
  * @retval 0 成功
  * @retval -1 失败
  */
@@ -970,8 +982,9 @@ static int host_send_cmd_frame(host_inst_t *host, uint8_t cmd, const uint8_t *da
 }
 
 /**
- * @brief 检查超时
- * @param host 主机实例指针
+ * @brief  检查超时
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_check_timeout(host_inst_t *host)
 {
@@ -1040,8 +1053,9 @@ static void host_check_timeout(host_inst_t *host)
 }
 
 /**
- * @brief 发送待发送的命令
- * @param host 主机实例指针
+ * @brief  发送待发送的命令
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_send_pending_cmd(host_inst_t *host)
 {
@@ -1061,9 +1075,9 @@ static void host_send_pending_cmd(host_inst_t *host)
 }
 
 /**
- * @brief 命令入队
- * @param queue 命令队列指针
- * @param req 命令请求指针
+ * @brief  命令入队
+ * @param  queue 命令队列指针
+ * @param  req 命令请求指针
  * @retval 0 成功
  * @retval -1 失败（队列满）
  */
@@ -1086,9 +1100,9 @@ static int host_cmd_queue_enqueue(cmd_queue_t *queue, const cmd_request_t *req)
 }
 
 /**
- * @brief 命令出队
- * @param queue 命令队列指针
- * @param req 命令请求指针（输出）
+ * @brief  命令出队
+ * @param  queue 命令队列指针
+ * @param  req 命令请求指针（输出）
  * @retval 0 成功
  * @retval -1 失败（队列空）
  */
@@ -1110,8 +1124,8 @@ static int host_cmd_queue_dequeue(cmd_queue_t *queue, cmd_request_t *req)
 }
 
 /**
- * @brief 检查队列是否满
- * @param queue 命令队列指针
+ * @brief  检查队列是否满
+ * @param  queue 命令队列指针
  * @retval 0 未满
  * @retval 1 已满
  */
@@ -1125,8 +1139,8 @@ static int host_cmd_queue_is_full(const cmd_queue_t *queue)
 }
 
 /**
- * @brief 检查队列是否空
- * @param queue 命令队列指针
+ * @brief  检查队列是否空
+ * @param  queue 命令队列指针
  * @retval 0 非空
  * @retval 1 空
  */
@@ -1140,8 +1154,9 @@ static int host_cmd_queue_is_empty(const cmd_queue_t *queue)
 }
 
 /**
- * @brief 处理从机信息查询
- * @param host 主机实例指针
+ * @brief  处理从机信息查询
+ * @param  host 主机实例指针
+ * @retval None
  */
 static void host_process_query_info(host_inst_t *host)
 {
@@ -1226,7 +1241,12 @@ static void host_process_query_info(host_inst_t *host)
 }
 
 /**
- * @brief 查询命令回调函数包装器（用于传递给host_send_cmd）
+ * @brief  查询命令回调函数包装器（用于传递给host_send_cmd）
+ * @param  cmd
+ * @param  ack
+ * @param  data
+ * @param  len
+ * @retval None
  */
 static void host_query_callback(uint8_t cmd, uint8_t ack, const uint8_t *data, uint16_t len)
 {
@@ -1239,12 +1259,13 @@ static void host_query_callback(uint8_t cmd, uint8_t ack, const uint8_t *data, u
 }
 
 /**
- * @brief 查询命令回调函数（内部处理）
- * @param host 主机实例指针
- * @param cmd 命令码
- * @param ack 应答码
- * @param data 应答数据指针
- * @param len 应答数据长度
+ * @brief  查询命令回调函数（内部处理）
+ * @param  host 主机实例指针
+ * @param  cmd 命令码
+ * @param  ack 应答码
+ * @param  data 应答数据指针
+ * @param  len 应答数据长度
+ * @retval None
  */
 static void host_query_callback_internal(host_inst_t *host, uint8_t cmd, uint8_t ack, 
                                          const uint8_t *data, uint16_t len)

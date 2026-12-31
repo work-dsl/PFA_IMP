@@ -1,15 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : cmd_handler.h
-  * @brief       : 命令处理服务接口
-  * @details     本文件定义了命令处理服务的接口函数。
-  *              职责：
-  *              - 接收协议层传来的命令
-  *              - 调用对应的业务模块处理命令
-  *              - 构建响应数据
-  * @attention   使用前需要先调用 cmd_handler_init() 进行初始化
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : cmd_handler.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-12-31
+ * @brief     : 命令处理服务接口
+ * @attention : 使用前需要先调用 cmd_handler_init() 进行初始化
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 #ifndef CMD_HANDLER_H
 #define CMD_HANDLER_H
@@ -82,11 +85,6 @@ void cmd_handle_ctrl_imp_cal(const uint8_t *payload, uint16_t len, cmd_result_t 
 void cmd_handle_get_imp_cal_result(const uint8_t *payload, uint16_t len, cmd_result_t *result);
 void cmd_handle_get_imp_cal_status(const uint8_t *payload, uint16_t len, cmd_result_t *result);
 
-/**
- * @brief 校准命令后台轮询任务（主循环周期调用）
- *        检测回路/贴靠/中性电极校准完成或超时，主动上传 0x54
- *        （回路 20s / 贴靠 30s / 中性电极 1s）
- */
 void cmd_handler_calibration_task(void);
 void cmd_handler_on_host_reshake(void);
 
@@ -95,10 +93,6 @@ uint8_t cmd_cal_is_busy(void);
 uint8_t cmd_loop_sample_ready(void);
 uint8_t cmd_contact_sample_ready(void);
 
-/**
- * @brief 设置阻抗数据主动上传使能
- * @param enable 1=使能，0=禁用
- */
 void cmd_set_loop_imp_upload_enable(uint8_t enable);
 
 #ifdef __cplusplus

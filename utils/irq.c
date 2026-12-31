@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : irq.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-01
-  * @brief       : 中断开关与临界区实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 中断开关与临界区实现
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : irq.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-01
+ * @brief     : 中断开关与临界区实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 中断开关与临界区实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "irq.h"
 
@@ -28,9 +30,10 @@ volatile uint32_t interrupt_nest = 0;
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief This function will be invoked by BSP, when enter interrupt service routine
- *
- * @note Please don't invoke this routine in application
+ * @brief  This function will be invoked by BSP, when enter interrupt service routine
+ * @param  None
+ * @retval None
+ * @note  Please don't invoke this routine in application
  *
  * @see interrupt_leave
  */
@@ -40,9 +43,10 @@ void interrupt_enter(void)
 }
 
 /**
- * @brief This function will be invoked by BSP, when leave interrupt service routine
- *
- * @note Please don't invoke this routine in application
+ * @brief  This function will be invoked by BSP, when leave interrupt service routine
+ * @param  None
+ * @retval None
+ * @note  Please don't invoke this routine in application
  *
  * @see interrupt_enter
  */
@@ -52,12 +56,11 @@ void interrupt_leave(void)
 }
 
 /**
- * @brief This function will return the nest of interrupt.
- *
- * User application can invoke this function to get whether current
- * context is interrupt context.
- *
- * @return the number of nested interrupts.
+ * @brief  This function will return the nest of interrupt.
+ *        User application can invoke this function to get whether current
+ *        context is interrupt context.
+ * @param  None
+ * @retval the number of nested interrupts.
  */
 uint8_t interrupt_get_nest(void)
 {

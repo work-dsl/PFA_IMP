@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : serial.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-27
-  * @brief       : Generic serial port driver implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Enhanced error handling and improved structure
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : serial.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-27
+ * @brief     : Generic serial port driver implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Enhanced error handling and improved structure
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "serial.h"
 #include "errno-base.h"
@@ -35,11 +36,11 @@ static void start_transfer(serial_t *port);
 /* Exported functions --------------------------------------------------------*/
 
 /**
-  * @brief  Find serial device by name
-  * @param  name: name of serial device
-  * @retval pointer to serial device
-  *         NULL if not found
-  */
+ * @brief  Find serial device by name
+ * @param  name name of serial device
+ * @retval pointer to serial device
+ * @details  NULL if not found
+ */
 serial_t* serial_find(const char *name)
 {
     serial_t *dev = NULL;
@@ -63,12 +64,12 @@ serial_t* serial_find(const char *name)
 }
 
 /**
-  * @brief  Initialize serial port
-  * @param  port: pointer to serial device
-  * @retval 0 on success
-  *         -EINVAL invalid parameter
-  *         -EIO I/O error
-  */
+ * @brief  Initialize serial port
+ * @param  port pointer to serial device
+ * @retval 0 on success
+ * @details  -EINVAL invalid parameter
+ * -EIO I/O error
+ */
 int serial_open(serial_t *port)
 {
     int ret = 0;
@@ -113,23 +114,23 @@ int serial_open(serial_t *port)
 }
 
 /**
-  * @brief  关闭串口设备
-  * @param  port: 串口设备指针
-  * @retval None
-  * @note   当前为空实现，预留关闭与资源释放入口
-  */
+ * @brief  关闭串口设备
+ * @param  port 串口设备指针
+ * @retval None
+ * @note  当前为空实现，预留关闭与资源释放入口
+ */
 void serial_close(serial_t *port)
 {
     
 }
 
 /**
-  * @brief  Control serial port parameters
-  * @param  port: pointer to serial device
-  * @param  cmd: control command
-  * @param  arg: control argument
-  * @retval 0 on success, negative error code on failure
-  */
+ * @brief  Control serial port parameters
+ * @param  port pointer to serial device
+ * @param  cmd control command
+ * @param  arg control argument
+ * @retval 0 on success, negative error code on failure
+ */
 int serial_control(serial_t *port, int cmd, void *arg)
 {
     int ret = 0;
@@ -181,13 +182,13 @@ int serial_control(serial_t *port, int cmd, void *arg)
 }
 
 /**
-  * @brief  Read data from serial port
-  * @param  port: pointer to serial device
-  * @param  buffer: pointer to buffer
-  * @param  size: size of buffer
-  * @retval number of bytes read
-  *         -EINVAL invalid parameter
-  */
+ * @brief  Read data from serial port
+ * @param  port pointer to serial device
+ * @param  buffer pointer to buffer
+ * @param  size size of buffer
+ * @retval number of bytes read
+ * @details  -EINVAL invalid parameter
+ */
 ssize_t serial_read(serial_t *port, void *buffer, size_t size)
 {
     ssize_t ret = 0;
@@ -203,10 +204,10 @@ ssize_t serial_read(serial_t *port, void *buffer, size_t size)
 }
 
 /**
-  * @brief  Start transfer operation
-  * @param  port: pointer to serial device
-  * @retval None
-  */
+ * @brief  Start transfer operation
+ * @param  port pointer to serial device
+ * @retval None
+ */
 static void start_transfer(serial_t *port)
 {
     if (!port || !port->ops || !port->ops->send) {
@@ -228,14 +229,14 @@ static void start_transfer(serial_t *port)
 }
 
 /**
-  * @brief  Write data to serial port
-  * @param  port: pointer to serial device
-  * @param  buffer: pointer to buffer
-  * @param  size: size of buffer
-  * @retval number of bytes written
-  *         -EINVAL invalid parameter
-  *         -EIO I/O error
-  */
+ * @brief  Write data to serial port
+ * @param  port pointer to serial device
+ * @param  buffer pointer to buffer
+ * @param  size size of buffer
+ * @retval number of bytes written
+ * @details  -EINVAL invalid parameter
+ * -EIO I/O error
+ */
 ssize_t serial_write(serial_t *port, const void *buffer, size_t size)
 {
     ssize_t ret = 0;
@@ -259,10 +260,10 @@ ssize_t serial_write(serial_t *port, const void *buffer, size_t size)
 }
 
 /**
-  * @brief  Serial transmit complete callback (called from hardware driver)
-  * @param  port: pointer to serial device
-  * @retval None
-  */
+ * @brief  Serial transmit complete callback (called from hardware driver)
+ * @param  port pointer to serial device
+ * @retval None
+ */
 void hw_serial_tx_done_isr(serial_t *port)
 {
     if (!port)
@@ -279,12 +280,12 @@ void hw_serial_tx_done_isr(serial_t *port)
 }
 
 /**
-  * @brief  Serial receive complete callback (called from hardware driver)
-  * @param  port: pointer to serial device
-  * @param  buf: pointer to received data buffer
-  * @param  size: size of received data
-  * @retval None
-  */
+ * @brief  Serial receive complete callback (called from hardware driver)
+ * @param  port pointer to serial device
+ * @param  buf pointer to received data buffer
+ * @param  size size of received data
+ * @retval None
+ */
 void hw_serial_rx_done_isr(serial_t *port, const uint8_t *buf, uint16_t size)
 {
     if (!port || !buf || size == 0)
@@ -297,12 +298,12 @@ void hw_serial_rx_done_isr(serial_t *port, const uint8_t *buf, uint16_t size)
 }
 
 /**
-  * @brief  Register serial device (called by hardware driver)
-  * @param  port: pointer to serial device
-  * @param  name: name of serial device
-  * @retval 0 on success
-  *         -EINVAL invalid parameter
-  */
+ * @brief  Register serial device (called by hardware driver)
+ * @param  port pointer to serial device
+ * @param  name name of serial device
+ * @retval 0 on success
+ * @details  -EINVAL invalid parameter
+ */
 int hw_serial_register(serial_t *port, const char *name)
 {
     if (port == NULL || name == NULL) {
@@ -323,6 +324,5 @@ int hw_serial_register(serial_t *port, const char *name)
     
     return 0;
 }
-
 
 /* Private functions ---------------------------------------------------------*/

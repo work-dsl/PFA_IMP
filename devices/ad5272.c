@@ -1,17 +1,17 @@
 /**
- ******************************************************************************
- * @file : ad5272.c
- * @author : ZJY
- * @version : V1.0
- * @date : 2025-01-XX
- * @brief : AD5272数字变阻器I2C驱动实现
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : ad5272.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : AD5272数字变阻器I2C驱动实现
  * @attention : None
- ******************************************************************************
- * @history :
- * V1.0 : 1.初始版本，实现AD5272基本功能
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.初始版本，实现AD5272基本功能
  *
- *
- ******************************************************************************
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 #include "ad5272.h"
@@ -46,11 +46,11 @@ static int ad5272_read_control(ad5272_dev_t *dev, uint8_t *ctrl_value);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 初始化AD5272设备
- * @param dev 设备结构体指针
- * @param i2c_addr I2C设备地址（7位地址）
- * @param adapter_name I2C适配器名称
- * @return 0成功，负数错误码
+ * @brief  初始化AD5272设备
+ * @param  dev 设备结构体指针
+ * @param  i2c_addr I2C设备地址（7位地址）
+ * @param  adapter_name I2C适配器名称
+ * @retval 0成功，负数错误码
  */
 int ad5272_init(ad5272_dev_t *dev, uint8_t i2c_addr, const char *adapter_name)
 {
@@ -95,9 +95,9 @@ int ad5272_init(ad5272_dev_t *dev, uint8_t i2c_addr, const char *adapter_name)
 }
 
 /**
- * @brief 反初始化AD5272设备
- * @param dev 设备结构体指针
- * @return 0成功，负数错误码
+ * @brief  反初始化AD5272设备
+ * @param  dev 设备结构体指针
+ * @retval 0成功，负数错误码
  */
 int ad5272_deinit(ad5272_dev_t *dev)
 {
@@ -122,8 +122,10 @@ int ad5272_deinit(ad5272_dev_t *dev)
 }
 
 /**
- * @brief Command 0: NOP (No Operation) [cite: 129]
- * 通常用于唤醒 I2C 接口或占位
+ * @brief  Command 0: NOP (No Operation) [cite: 129]
+ *        通常用于唤醒 I2C 接口或占位
+ * @param  dev
+ * @retval 返回值
  */
 int ad5272_NOP(ad5272_dev_t *dev)
 {
@@ -131,9 +133,12 @@ int ad5272_NOP(ad5272_dev_t *dev)
 }
 
 /**
- * @brief Command 1: Write RDAC [cite: 129]
- * 写入电阻值代码 (0-1023)
- * 注意: 需要先通过 Cmd 7 设置 C1=1 解锁
+ * @brief  Command 1: Write RDAC [cite: 129]
+ *        写入电阻值代码 (0-1023)
+ *        注意: 需要先通过 Cmd 7 设置 C1=1 解锁
+ * @param  dev
+ * @param  code
+ * @retval 返回值
  */
 int ad5272_set_RDAC(ad5272_dev_t *dev, uint16_t code)
 {
@@ -141,8 +146,11 @@ int ad5272_set_RDAC(ad5272_dev_t *dev, uint16_t code)
 }
 
 /**
- * @brief Command 2: Read RDAC [cite: 129]
- * 读取当前 RDAC 寄存器的值
+ * @brief  Command 2: Read RDAC [cite: 129]
+ *        读取当前 RDAC 寄存器的值
+ * @param  dev
+ * @param  code
+ * @retval 返回值
  */
 int ad5272_get_RDAC(ad5272_dev_t *dev, uint16_t *code)
 {
@@ -155,9 +163,11 @@ int ad5272_get_RDAC(ad5272_dev_t *dev, uint16_t *code)
 }
 
 /**
- * @brief Command 3: Store Wiper to 50-TP [cite: 129]
- * 将当前 RDAC 值烧录到 50-TP 存储器中
- * 注意: 耗时约 350ms，且需先通过 Cmd 7 设置 C0=1
+ * @brief  Command 3: Store Wiper to 50-TP [cite: 129]
+ *        将当前 RDAC 值烧录到 50-TP 存储器中
+ *        注意: 耗时约 350ms，且需先通过 Cmd 7 设置 C0=1
+ * @param  dev
+ * @retval 返回值
  */
 int ad5272_store_50TP(ad5272_dev_t *dev)
 {
@@ -165,8 +175,10 @@ int ad5272_store_50TP(ad5272_dev_t *dev)
 }
 
 /**
- * @brief Command 4: Software Reset [cite: 129]
- * 将 RDAC 刷新为最近一次 50-TP 存储的值
+ * @brief  Command 4: Software Reset [cite: 129]
+ *        将 RDAC 刷新为最近一次 50-TP 存储的值
+ * @param  dev
+ * @retval 返回值
  */
 int ad5272_software_reset(ad5272_dev_t *dev)
 {
@@ -174,9 +186,13 @@ int ad5272_software_reset(ad5272_dev_t *dev)
 }
 
 /**
- * @brief Command 5: Read 50-TP Memory [cite: 129]
- * 读取指定地址 (0x00 - 0x32) 的 50-TP 内容
- * Table 15 定义了内存映射 [cite: 179]
+ * @brief  Command 5: Read 50-TP Memory [cite: 129]
+ *        读取指定地址 (0x00 - 0x32) 的 50-TP 内容
+ *        Table 15 定义了内存映射 [cite: 179]
+ * @param  dev
+ * @param  mem_addr
+ * @param  val
+ * @retval 返回值
  */
 int ad5272_read_50TP(ad5272_dev_t *dev, uint8_t mem_addr, uint16_t *val)
 {
@@ -185,8 +201,11 @@ int ad5272_read_50TP(ad5272_dev_t *dev, uint8_t mem_addr, uint16_t *val)
 }
 
 /**
- * @brief Command 6: Read Last Memory Address [cite: 129]
- * 读取最后一次编程的 50-TP 地址，用于判断剩余编程次数
+ * @brief  Command 6: Read Last Memory Address [cite: 129]
+ *        读取最后一次编程的 50-TP 地址，用于判断剩余编程次数
+ * @param  dev
+ * @param  addr
+ * @retval 返回值
  */
 int ad5272_get_last_addr(ad5272_dev_t *dev, uint8_t *addr)
 {
@@ -199,9 +218,12 @@ int ad5272_get_last_addr(ad5272_dev_t *dev, uint8_t *addr)
 }
 
 /**
- * @brief Command 7: Write Control Register [cite: 129]
- * 设置控制位 (C0, C1, C2)
- * config: 使用 CTRL_* 宏进行按位或
+ * @brief  Command 7: Write Control Register [cite: 129]
+ *        设置控制位 (C0, C1, C2)
+ *        config: 使用 CTRL_* 宏进行按位或
+ * @param  dev
+ * @param  config
+ * @retval 返回值
  */
 int ad5272_set_control_reg(ad5272_dev_t *dev, uint8_t config)
 {
@@ -210,8 +232,11 @@ int ad5272_set_control_reg(ad5272_dev_t *dev, uint8_t config)
 }
 
 /**
- * @brief Command 8: Read Control Register [cite: 132]
- * 读取当前控制寄存器状态 (包括 C3 成功标志位)
+ * @brief  Command 8: Read Control Register [cite: 132]
+ *        读取当前控制寄存器状态 (包括 C3 成功标志位)
+ * @param  dev
+ * @param  config
+ * @retval 返回值
  */
 int ad5272_get_control_reg(ad5272_dev_t *dev, uint8_t *config)
 {
@@ -224,9 +249,12 @@ int ad5272_get_control_reg(ad5272_dev_t *dev, uint8_t *config)
 }
 
 /**
- * @brief Command 9: Software Shutdown [cite: 132]
- * enable = true: 进入关断模式 (Terminal A 断开)
- * enable = false: 退出关断模式
+ * @brief  Command 9: Software Shutdown [cite: 132]
+ *        enable = true: 进入关断模式 (Terminal A 断开)
+ *        enable = false: 退出关断模式
+ * @param  dev
+ * @param  enable
+ * @retval 返回值
  */
 int ad5272_set_shutdown(ad5272_dev_t *dev, bool enable)
 {
@@ -237,11 +265,11 @@ int ad5272_set_shutdown(ad5272_dev_t *dev, bool enable)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 发送命令（内部函数）
- * @param dev 设备结构体指针
- * @param cmd 命令
- * @param data 数据值（10位）
- * @return 0成功，负数错误码
+ * @brief  发送命令（内部函数）
+ * @param  dev 设备结构体指针
+ * @param  cmd 命令
+ * @param  data 数据值（10位）
+ * @retval 0成功，负数错误码
  */
 static int ad5272_write_cmd(ad5272_dev_t *dev, uint8_t cmd, uint16_t data)
 {
@@ -267,14 +295,13 @@ static int ad5272_write_cmd(ad5272_dev_t *dev, uint8_t cmd, uint16_t data)
     return 0;
 }
 
-
 /**
- * @brief 读取AD5272寄存器（内部函数）
- * @param dev 设备结构体指针
- * @param cmd 读命令
- * @param param 命令附带参数
- * @param result 读出的16位结果
- * @return 0成功，负数错误码
+ * @brief  读取AD5272寄存器（内部函数）
+ * @param  dev 设备结构体指针
+ * @param  cmd 读命令
+ * @param  param 命令附带参数
+ * @param  result 读出的16位结果
+ * @retval 0成功，负数错误码
  */
 static int ad5272_read_reg(ad5272_dev_t *dev, uint8_t cmd, uint16_t param, uint16_t *result)
 {

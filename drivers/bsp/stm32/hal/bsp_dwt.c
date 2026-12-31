@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_dwt.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @data        : 2025-10-16
-  * @brief       : STM32 DWT driver implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_dwt.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 DWT driver implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_dwt.h"
 #include "bsp_conf.h"
@@ -36,6 +36,7 @@ static volatile uint32_t g_dwt_last_cyccnt = 0;
 /* Exported functions --------------------------------------------------------*/
 /**
  * @brief  初始化DWT周期计数器
+ * @param  None
  * @retval 0成功，-1表示当前内核（Cortex-M0/M0+）不支持DWT
  */
 int32_t bsp_dwt_init(void)
@@ -63,7 +64,9 @@ uint32_t bsp_dwt_get_tick(void)
 
 /**
  * @brief  检测CYCCNT溢出并累加高32位，供64位计时使用
- * @note   应在周期任务或SysTick中调用，避免两次调用间隔超过一次溢出周期
+ * @param  None
+ * @retval None
+ * @note  应在周期任务或SysTick中调用，避免两次调用间隔超过一次溢出周期
  */
 void bsp_dwt_update_overflow_counter(void)
 {
@@ -81,6 +84,7 @@ void bsp_dwt_update_overflow_counter(void)
 
 /**
  * @brief  读取自DWT启动以来的运行时间
+ * @param  None
  * @retval 运行时间，单位秒
  */
 double bsp_dwt_get_seconds(void)
@@ -111,6 +115,7 @@ double bsp_dwt_get_seconds(void)
 /**
  * @brief  基于DWT周期计数的微秒忙等待延时
  * @param  time_us 延时时间，单位微秒
+ * @retval None
  */
 void bsp_dwt_delay_us(uint32_t time_us)
 {
@@ -126,6 +131,7 @@ void bsp_dwt_delay_us(uint32_t time_us)
 /**
  * @brief  基于DWT周期计数的毫秒忙等待延时
  * @param  time_ms 延时时间，单位毫秒
+ * @retval None
  */
 void bsp_dwt_delay_ms(uint32_t time_ms)
 {

@@ -1,16 +1,18 @@
 /**
-    ******************************************************************************
-    * @file        : ad5940.h
-    * @author      : ZJY
-    * @version     : V1.0
-    * @date        : 2025-01-XX
-    * @brief       : AD5940库函数头文件
-    * @attention   : None
-    ******************************************************************************
-    * @history     :
-    *         V1.0 : 1. AD5940库函数头文件
-    ******************************************************************************
-    */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : ad5940.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : AD5940库函数头文件
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. AD5940库函数头文件
+ *
+ *******************************************************************************
+ */
 #ifndef __AD5940_H__
 #define __AD5940_H__
 
@@ -170,7 +172,6 @@ extern "C" {
     ------------------------------------------------------------------------------------------------------------------------- */
 #define BITP_AGPIO_GP0TGL_TGL                 0            /*  Toggle the Output */
 #define BITM_AGPIO_GP0TGL_TGL                0x000000FF    /*  Toggle the Output */
-
 
 /* ============================================================================================================================
                 
@@ -577,7 +578,6 @@ extern "C" {
 #define BITP_WUPTMR_SEQ3SLEEPH_SLEEPTIME3     0            /*  Sequence 3 Active Period */
 #define BITM_WUPTMR_SEQ3SLEEPH_SLEEPTIME3    0x0000000F    /*  Sequence 3 Active Period */
 
-
 /* ============================================================================================================================
                 Always On Register
     ============================================================================================================================ */
@@ -873,7 +873,6 @@ extern "C" {
 #define BITP_AGPT0_INTEN_INTEN                0            /*  Interrupt Enable */
 #define BITM_AGPT0_INTEN_INTEN               (_ADI_MSK_3(0x00000001,0x00000001U, uint16_t  ))    /*  Interrupt Enable */
 
-
 /* ============================================================================================================================
                 General Purpose Timer
     ============================================================================================================================ */
@@ -992,7 +991,6 @@ extern "C" {
 #define BITP_AGPT1_INTEN1_INTEN               0            /*  Interrupt Enable */
 #define BITM_AGPT1_INTEN1_INTEN              (_ADI_MSK_3(0x00000001,0x00000001U, uint16_t  ))    /*  Interrupt Enable */
 
-
 /* ============================================================================================================================
                 CRC Accelerator
     ============================================================================================================================ */
@@ -1080,7 +1078,6 @@ extern "C" {
     ------------------------------------------------------------------------------------------------------------------------- */
 #define BITP_AFECRC_INTSTA_CRC_ERR_ST         0            /*  CRC Error Interrupt Status Bit */
 #define BITM_AFECRC_INTSTA_CRC_ERR_ST        (_ADI_MSK_3(0x00000001,0x00000001UL, uint32_t  ))    /*  CRC Error Interrupt Status Bit */
-
 
 /* ============================================================================================================================
                 
@@ -2574,7 +2571,6 @@ extern "C" {
 #define BITM_AFE_ADCBUFCON_AMPDIS            0x000001F0    /*  Disable OpAmp. */
 #define BITM_AFE_ADCBUFCON_CHOPDIS           0x0000000F    /*  Disable Chop */
 
-
 /* ============================================================================================================================
                 Interrupt Controller Register Map
     ============================================================================================================================ */
@@ -3236,7 +3232,6 @@ extern "C" {
 
 /** @} Switch_Matrix_Block_Const */
 
-
 /**
 * @defgroup Waveform_Generator_Block_Const
 * @{
@@ -3290,7 +3285,6 @@ extern "C" {
 #define HSTIABIAS_VZERO0            1   /**< From LPDAC0 Vzero0 output */
 #define HSTIABIAS_VZERO1            2   /**< From LPDAC1 Vzero1 output. Only available on ADuCM355. */
 /** @} */
-
 
 /* HSTIA Internal RTIA selection */
 
@@ -3347,7 +3341,6 @@ extern "C" {
 #define HSTIAPWRMOE_LP              0     /**< HSTIA in LP mode */
 #define HSTIAPWRMOE_HP              1     /**< HSTIA in HP mode */
 /** @} */
-
 
 /** @} HSTIA_Block_Const */
 /**
@@ -3415,7 +3408,6 @@ extern "C" {
 #define LPDACVBIAS_6BIT             1   /**< Connect Vbias to 6bit LPDAC output */
 #define LPDACVBIAS_12BIT            0   /**< Connect Vbias to 12bit LPDAC output */
 /** @} */
-
 
 /**
 * @defgroup LPDACREF_Const
@@ -3822,7 +3814,6 @@ extern "C" {
 #define SEQMEMSIZE_6KB              3     /**< All 6kB for Sequencer. Build in 32Bytes memory can be used for data FIFO */
 /** @} */
 
-
 /* Mode of GPIO detecting used for triggering sequence */
 /**
 * @defgroup SEQPINTRIGMODE_Const
@@ -3980,7 +3971,6 @@ extern "C" {
 //#define DATATYPE_MEAN
 /** @} */
 
-
 /**
 * @defgroup SLPKEY_Const
 * @{
@@ -4135,7 +4125,6 @@ extern "C" {
 //#define ADCCLKSRC_LFOSC             2     /**< Do not use */
 #define ADCCLKSRC_EXT               3     /**< External clock from GPIO. Set ADC clock divider to get the clock you want */
 /** @} */
-
 
 /**
 * @defgroup ADCCLKDIV_Const
@@ -4793,7 +4782,6 @@ void __AD5940_SetDExRTIA(uint32_t DExPin, uint32_t DeRtia, uint32_t DeRload);
 /* 4. Low_Power_Loop Functions*/
 void      AD5940_LPLoopCfgS(LPLoopCfg_Type *pLpLoopCfg);
 void      AD5940_LPDACCfgS(LPDACCfg_Type *pLpDacCfg);
-//void      AD5940_LPDACWriteS(uint16_t Data12Bit, uint8_t Data6Bit);
 void      AD5940_LPDAC0WriteS(uint16_t Data12Bit, uint8_t Data6Bit);
 void      AD5940_LPDAC1WriteS(uint16_t Data12Bit, uint8_t Data6Bit);
 void      AD5940_LPAMPCfgS(LPAmpCfg_Type *pLpAmpCfg);
@@ -4936,7 +4924,6 @@ uint32_t  AD5940_MCUResourceInit(void *pCfg);
 /**
 * @} Library_Interface
 */
-
 
 /**
     * @} AD5940_Library

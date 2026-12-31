@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : spi_test.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : SPI test implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1. SPI framework test
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : spi_test.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : SPI test implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. SPI framework test
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "spi_test.h"
 #include "spi.h"
@@ -62,6 +62,11 @@ static struct spi_device my_spi_device = {
 /* Exported functions --------------------------------------------------------*/
 
 /* Private functions ---------------------------------------------------------*/
+/**
+ * @brief  Initialize SPI test
+ * @param  None
+ * @retval 0 on success, error code on failure
+ */
 int spi_test_init(void)
 {
     int ret;
@@ -75,6 +80,11 @@ int spi_test_init(void)
     return 0;
 }
 
+/**
+ * @brief  SPI test task (periodic test)
+ * @param  None
+ * @retval None
+ */
 void spi_test_task(void)
 {
     uint8_t tx_data[] = {AD5940_SPICMD_SETADDR, 0x04, 0x00};

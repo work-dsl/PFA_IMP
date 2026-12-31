@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : leds.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-01
-  * @brief       : LED设备头文件
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现LED设备框架
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : leds.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-01
+ * @brief     : LED设备头文件
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现LED设备框架
+ *
+ *******************************************************************************
+ */
 #ifndef __LEDS_H__
 #define __LEDS_H__
 
@@ -109,6 +111,11 @@ struct led_classdev {
 /* Exported variable prototypes ----------------------------------------------*/
 
 /* Exported function prototypes ----------------------------------------------*/
+/**
+ * @brief  获取 led_get_brightness
+ * @param  led_cdev
+ * @retval 返回值
+ */
 static inline int led_get_brightness(struct led_classdev *led_cdev)
 {
 	return led_cdev->brightness;
@@ -134,15 +141,6 @@ void led_stop_software_blink(struct led_classdev *led_cdev);
 void led_set_brightness_nopm(struct led_classdev *led_cdev, unsigned int value);
 void led_set_brightness_nosleep(struct led_classdev *led_cdev, unsigned int value);
                
-/**
- * led_update_brightness - update LED brightness
- * @led_cdev: the LED to query
- *
- * Get an LED's current brightness and update led_cdev->brightness
- * member with the obtained value.
- *
- * Returns: 0 on success or negative error value on failure
- */
 int led_update_brightness(struct led_classdev *led_cdev);
 
 /* LED设备注册和管理的统一接口 */

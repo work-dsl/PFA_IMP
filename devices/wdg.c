@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : wdg.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : 看门狗驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.添加看门狗驱动实现
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : wdg.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : 看门狗驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.添加看门狗驱动实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "wdg.h"
 #include "errno-base.h"
@@ -26,7 +26,6 @@
 
 /* Private define ------------------------------------------------------------*/
 
-
 /* Private macro -------------------------------------------------------------*/
 
 /* Private variables ---------------------------------------------------------*/
@@ -38,9 +37,9 @@ static LIST_HEAD(wdg_list);
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief 注册看门狗设备
- * @param wdg 看门狗设备指针
- * @return 0成功，负值表示错误码
+ * @brief  注册看门狗设备
+ * @param  wdg 看门狗设备指针
+ * @retval 0成功，负值表示错误码
  */
 int wdg_register_device(struct wdg_device *wdg)
 {
@@ -71,9 +70,9 @@ int wdg_register_device(struct wdg_device *wdg)
 }
 
 /**
- * @brief 按名称查找已注册的看门狗设备
- * @param name 看门狗名称
- * @return 找到返回设备指针，否则返回NULL
+ * @brief  按名称查找已注册的看门狗设备
+ * @param  name 看门狗名称
+ * @retval 找到返回设备指针，否则返回NULL
  */
 struct wdg_device *wdg_find(const char *name)
 {
@@ -95,9 +94,9 @@ struct wdg_device *wdg_find(const char *name)
 }
 
 /**
- * @brief 启动看门狗
- * @param wdg 看门狗设备指针
- * @return 0成功，负值表示错误码
+ * @brief  启动看门狗
+ * @param  wdg 看门狗设备指针
+ * @retval 0成功，负值表示错误码
  */
 int wdg_start(struct wdg_device *wdg)
 {
@@ -124,9 +123,9 @@ int wdg_start(struct wdg_device *wdg)
 }
 
 /**
- * @brief 停止看门狗
- * @param wdg 看门狗设备指针
- * @return 0成功，负值表示错误码
+ * @brief  停止看门狗
+ * @param  wdg 看门狗设备指针
+ * @retval 0成功，负值表示错误码
  */
 int wdg_stop(struct wdg_device *wdg)
 {
@@ -153,9 +152,9 @@ int wdg_stop(struct wdg_device *wdg)
 }
 
 /**
- * @brief 喂狗（刷新看门狗）
- * @param wdg 看门狗设备指针
- * @return 0成功，负值表示错误码
+ * @brief  喂狗（刷新看门狗）
+ * @param  wdg 看门狗设备指针
+ * @retval 0成功，负值表示错误码
  */
 int wdg_feed(struct wdg_device *wdg)
 {
@@ -175,10 +174,10 @@ int wdg_feed(struct wdg_device *wdg)
 }
 
 /**
- * @brief 设置看门狗超时时间
- * @param wdg 看门狗设备指针
- * @param timeout 超时时间
- * @return 0成功，负值表示错误码
+ * @brief  设置看门狗超时时间
+ * @param  wdg 看门狗设备指针
+ * @param  timeout 超时时间
+ * @retval 0成功，负值表示错误码
  */
 int wdg_set_timeout(struct wdg_device *wdg, uint32_t timeout)
 {
@@ -203,10 +202,10 @@ int wdg_set_timeout(struct wdg_device *wdg, uint32_t timeout)
 }
 
 /**
- * @brief 设置看门狗预超时时间
- * @param wdg 看门狗设备指针
- * @param timeout_ms 预超时时间（毫秒）
- * @return 0成功，负值表示错误码
+ * @brief  设置看门狗预超时时间
+ * @param  wdg 看门狗设备指针
+ * @param  timeout_ms 预超时时间（毫秒）
+ * @retval 0成功，负值表示错误码
  */
 int wdg_set_pretimeout(struct wdg_device *wdg, uint32_t timeout_ms)
 {
@@ -222,9 +221,10 @@ int wdg_set_pretimeout(struct wdg_device *wdg, uint32_t timeout_ms)
 }
 
 /**
- * @brief 获取看门狗超时时间
- * @param wdg 看门狗设备指针
- * @return 超时时间（秒），失败返回负错误码
+ * @brief  获取看门狗超时时间
+ * @param  wdg 看门狗设备指针
+ * @param  timeout
+ * @retval 超时时间（秒），失败返回负错误码
  */
 int wdg_get_timeout(struct wdg_device *wdg, uint32_t *timeout)
 {
@@ -238,10 +238,10 @@ int wdg_get_timeout(struct wdg_device *wdg, uint32_t *timeout)
 }
 
 /**
- * @brief 获取看门狗状态
- * @param wdg 看门狗设备指针
- * @param state 输出当前状态（见 WDOG_* 位定义）
- * @return 0成功，负值表示错误码
+ * @brief  获取看门狗状态
+ * @param  wdg 看门狗设备指针
+ * @param  state 输出当前状态（见 WDOG_* 位定义）
+ * @retval 0成功，负值表示错误码
  */
 int wdg_get_state(const struct wdg_device *wdg, uint32_t *state)
 {

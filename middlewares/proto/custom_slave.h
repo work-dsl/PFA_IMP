@@ -1,12 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : custom_slave.h
-  * @brief       : 自定义协议从机接口
-  * @details     本文件定义了自定义协议从机的接口函数。
-  *              从机负责接收主机命令、处理命令并回送响应。
-  * @attention   使用前需要先调用 slave_proto_init() 进行初始化
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : custom_slave.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-12-31
+ * @brief     : 自定义协议从机接口
+ * @attention : 使用前需要先调用 slave_proto_init() 进行初始化
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 #ifndef CUSTOM_SLAVE_H
 #define CUSTOM_SLAVE_H
@@ -86,16 +92,6 @@ void slave_enter_error_state(void);
 void slave_leave_error_state(void);
 int slave_send_upload_frame(uint8_t cmd, const uint8_t *data, uint16_t data_len);
 
-/**
- * @brief 异步发送应答帧（用于耗时命令完成后的最终应答）
- * @param cmd 命令码
- * @param ack_code 应答码
- * @param data 应答数据指针（可为NULL）
- * @param data_len 应答数据长度
- * @retval 0 成功
- * @retval -1 失败
- * @details 供命令处理层在后台任务中补发应答帧。
- */
 int slave_send_response_async(uint8_t cmd, uint8_t ack_code,
                               const uint8_t *data, uint16_t data_len);
 

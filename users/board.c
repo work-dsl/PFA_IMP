@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : board.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @data        : 2025-12-16
-  * @brief       : 板级初始化：时钟、调试口与片上外设
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.完成时钟、RTT 日志与 BSP 外设初始化
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : board.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-16
+ * @brief     : 板级初始化：时钟、调试口与片上外设
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.完成时钟、RTT 日志与 BSP 外设初始化
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "board.h"
 
@@ -45,8 +44,10 @@ static void rtt_output_handler(const char *msg, size_t len);
 
 /* Exported functions --------------------------------------------------------*/
 /**
-  * @brief 初始化 HAL、系统时钟、调试日志与板级外设
-  */
+ * @brief  初始化 HAL、系统时钟、调试日志与板级外设
+ * @param  None
+ * @retval None
+ */
 void board_init(void)
 { 
     /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
@@ -92,9 +93,10 @@ void board_init(void)
 }
 
 /**
-  * @brief System Clock Configuration
-  * @retval None
-  */
+ * @brief  System Clock Configuration
+ * @param  None
+ * @retval None
+ */
 void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
@@ -139,8 +141,10 @@ void SystemClock_Config(void)
   }
 }
 /**
-  * Initializes the Global MSP.
-  */
+ * @brief  Initializes the Global MSP.
+ * @param  None
+ * @retval None
+ */
 void HAL_MspInit(void)
 {
 #if defined(STM32F1)
@@ -162,9 +166,10 @@ void HAL_MspInit(void)
 }
 
 /**
-  * @brief  This function is executed in case of error occurrence.
-  * @retval None
-  */
+ * @brief  This function is executed in case of error occurrence.
+ * @param  None
+ * @retval None
+ */
 void Error_Handler(void)
 {
     /* User can add his own implementation to report the HAL error return state */
@@ -175,7 +180,10 @@ void Error_Handler(void)
 }
 
 /**
- * RTT输出处理器
+ * @brief  RTT输出处理器
+ * @param  msg
+ * @param  len
+ * @retval None
  */
 static void rtt_output_handler(const char *msg, size_t len)
 {
@@ -183,11 +191,12 @@ static void rtt_output_handler(const char *msg, size_t len)
 }
 
 /**
-  Put a character to the stderr
-
-  \param[in]   ch  Character to output
-  \return          The character written, or -1 on write error.
-*/
+ * @brief  Put a character to the stderr
+ * @param  ch
+ * @retval 返回值
+ * \param[in]   ch  Character to output
+ * \return          The character written, or -1 on write error.
+ */
 int stderr_putchar (int ch)
 {
     SEGGER_RTT_PutChar(0, ch);
@@ -195,11 +204,12 @@ int stderr_putchar (int ch)
 }
 
 /**
-  Put a character to the stdout
-
-  \param[in]   ch  Character to output
-  \return          The character written, or -1 on write error.
-*/
+ * @brief  Put a character to the stdout
+ * @param  ch
+ * @retval 返回值
+ * \param[in]   ch  Character to output
+ * \return          The character written, or -1 on write error.
+ */
 int stdout_putchar (int ch)
 {
     SEGGER_RTT_PutChar(0, ch);
@@ -207,5 +217,4 @@ int stdout_putchar (int ch)
 }
 
 /* Private functions ---------------------------------------------------------*/
-
 

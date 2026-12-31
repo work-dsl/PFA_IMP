@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : mtd_core.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-11-03
-  * @brief       : MTD抽象层核心实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 整合精简版和完整版功能，支持宏配置
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : mtd_core.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-11-03
+ * @brief     : MTD抽象层核心实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 整合精简版和完整版功能，支持宏配置
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "mtd.h"
 #include "errno-base.h"
@@ -37,12 +38,12 @@
 
 #if MTD_SUPPORT_OOB
 /**
-  * @brief  检查OOB操作的参数合法性
-  * @param  mtd MTD设备信息
-  * @param  offs 起始偏移地址
-  * @param  ops OOB操作参数
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  检查OOB操作的参数合法性
+ * @param  mtd MTD设备信息
+ * @param  offs 起始偏移地址
+ * @param  ops OOB操作参数
+ * @retval 0=成功, 负数=错误码
+ */
 static int mtd_check_oob_ops(struct mtd_info *mtd, mtd_addr_t offs, struct mtd_oob_ops *ops)
 {
     if (!ops->datbuf)
@@ -73,12 +74,12 @@ static int mtd_check_oob_ops(struct mtd_info *mtd, mtd_addr_t offs, struct mtd_o
 }
 
 /**
-  * @brief  标准OOB读操作
-  * @param  mtd MTD设备信息
-  * @param  from 起始地址
-  * @param  ops OOB操作参数
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  标准OOB读操作
+ * @param  mtd MTD设备信息
+ * @param  from 起始地址
+ * @param  ops OOB操作参数
+ * @retval 0=成功, 负数=错误码
+ */
 static int mtd_read_oob_std(struct mtd_info *mtd, mtd_addr_t from, struct mtd_oob_ops *ops)
 {
     int ret;
@@ -102,12 +103,12 @@ static int mtd_read_oob_std(struct mtd_info *mtd, mtd_addr_t from, struct mtd_oo
 }
 
 /**
-  * @brief  标准OOB写操作
-  * @param  mtd MTD设备信息
-  * @param  to 目标地址
-  * @param  ops OOB操作参数
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  标准OOB写操作
+ * @param  mtd MTD设备信息
+ * @param  to 目标地址
+ * @param  ops OOB操作参数
+ * @retval 0=成功, 负数=错误码
+ */
 static int mtd_write_oob_std(struct mtd_info *mtd, mtd_addr_t to, struct mtd_oob_ops *ops)
 {
     int ret;
@@ -133,12 +134,12 @@ static int mtd_write_oob_std(struct mtd_info *mtd, mtd_addr_t to, struct mtd_oob
 
 #if MTD_SUPPORT_ECC_STATS && MTD_SUPPORT_PARTITION
 /**
-  * @brief  更新ECC统计信息
-  * @param  mtd MTD设备信息
-  * @param  master 主设备信息
-  * @param  old_stats 旧的ECC统计信息
-  * @retval None
-  */
+ * @brief  更新ECC统计信息
+ * @param  mtd MTD设备信息
+ * @param  master 主设备信息
+ * @param  old_stats 旧的ECC统计信息
+ * @retval None
+ */
 static void mtd_update_ecc_stats(struct mtd_info *mtd, struct mtd_info *master,
                                  const struct mtd_ecc_stats *old_stats)
 {
@@ -160,11 +161,11 @@ static void mtd_update_ecc_stats(struct mtd_info *mtd, struct mtd_info *master,
 #endif
 
 /**
-  * @brief  擦除MTD设备
-  * @param  mtd MTD设备信息
-  * @param  instr 擦除信息
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  擦除MTD设备
+ * @param  mtd MTD设备信息
+ * @param  instr 擦除信息
+ * @retval 0=成功, 负数=错误码
+ */
 int mtd_erase(struct mtd_info *mtd, struct erase_info *instr)
 {
     if (!mtd || !instr) {
@@ -213,14 +214,14 @@ int mtd_erase(struct mtd_info *mtd, struct erase_info *instr)
 }
 
 /**
-  * @brief  从MTD设备读取数据
-  * @param  mtd MTD设备信息
-  * @param  from 起始地址
-  * @param  len 读取长度
-  * @param  retlen 实际读取长度
-  * @param  buf 数据缓冲区
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  从MTD设备读取数据
+ * @param  mtd MTD设备信息
+ * @param  from 起始地址
+ * @param  len 读取长度
+ * @param  retlen 实际读取长度
+ * @param  buf 数据缓冲区
+ * @retval 0=成功, 负数=错误码
+ */
 int mtd_read(struct mtd_info *mtd, mtd_addr_t from, size_t len, size_t *retlen, uint8_t *buf)
 {
     if (!mtd || !retlen || !buf) {
@@ -257,14 +258,14 @@ int mtd_read(struct mtd_info *mtd, mtd_addr_t from, size_t len, size_t *retlen, 
 }
 
 /**
-  * @brief  向MTD设备写入数据
-  * @param  mtd MTD设备信息
-  * @param  to 目标地址
-  * @param  len 写入长度
-  * @param  retlen 实际写入长度
-  * @param  buf 数据缓冲区
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  向MTD设备写入数据
+ * @param  mtd MTD设备信息
+ * @param  to 目标地址
+ * @param  len 写入长度
+ * @param  retlen 实际写入长度
+ * @param  buf 数据缓冲区
+ * @retval 0=成功, 负数=错误码
+ */
 int mtd_write(struct mtd_info *mtd, mtd_addr_t to, size_t len, size_t *retlen, const uint8_t *buf)
 {
     if (!mtd || !retlen || !buf) {
@@ -302,12 +303,12 @@ int mtd_write(struct mtd_info *mtd, mtd_addr_t to, size_t len, size_t *retlen, c
 
 #if MTD_SUPPORT_OOB
 /**
-  * @brief  从MTD设备读取数据和OOB
-  * @param  mtd MTD设备信息
-  * @param  from 起始地址
-  * @param  ops OOB操作参数
-  * @retval 0=成功, 负数=错误码, 正数=最大bit翻转数
-  */
+ * @brief  从MTD设备读取数据和OOB
+ * @param  mtd MTD设备信息
+ * @param  from 起始地址
+ * @param  ops OOB操作参数
+ * @retval 0=成功, 负数=错误码, 正数=最大bit翻转数
+ */
 int mtd_read_oob(struct mtd_info *mtd, mtd_addr_t from, struct mtd_oob_ops *ops)
 {
     if (!mtd || !ops) {
@@ -365,12 +366,12 @@ int mtd_read_oob(struct mtd_info *mtd, mtd_addr_t from, struct mtd_oob_ops *ops)
 }
 
 /**
-  * @brief  向MTD设备写入数据和OOB
-  * @param  mtd MTD设备信息
-  * @param  to 目标地址
-  * @param  ops OOB操作参数
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  向MTD设备写入数据和OOB
+ * @param  mtd MTD设备信息
+ * @param  to 目标地址
+ * @param  ops OOB操作参数
+ * @retval 0=成功, 负数=错误码
+ */
 int mtd_write_oob(struct mtd_info *mtd, mtd_addr_t to, struct mtd_oob_ops *ops)
 {
     if (!mtd || !ops) {

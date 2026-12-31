@@ -1,20 +1,20 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_iwdg.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-21
-  * @brief       : STM32 IWDG driver implementation
-  * @attention   : 目前并未实现任何并发保护，在多线程下存在数据竞争和列表被并发
-  *                修改的风险，因此需在“单线程访问每个设备 + 注册阶段单线程”的约
-  *                束下，才能满足多线程环境下的安全使用。
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现STM32 IWDG看门狗驱动
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_iwdg.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-21
+ * @brief     : STM32 IWDG driver implementation
+ * @attention : 目前并未实现任何并发保护，在多线程下存在数据竞争和列表被并发
+ *                   修改的风险，因此需在“单线程访问每个设备 + 注册阶段单线程”的约
+ *                   束下，才能满足多线程环境下的安全使用。
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现STM32 IWDG看门狗驱动
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_iwdg.h"
 #include "bsp_conf.h"
@@ -48,7 +48,7 @@ static IWDG_HandleTypeDef hiwdg;
 /**
  * @brief  按设备超时时间计算分频与重装载值并启动IWDG
  * @param  wdg 看门狗设备指针
- * @return 0成功，负值表示错误码
+ * @retval 0成功，负值表示错误码
  */
 static int stm32_iwdg_start(struct wdg_device *wdg)
 {
@@ -78,7 +78,7 @@ static int stm32_iwdg_start(struct wdg_device *wdg)
 /**
  * @brief  刷新IWDG计数器
  * @param  wdg 看门狗设备指针
- * @return 0成功
+ * @retval 0成功
  */
 static int stm32_iwdg_feed(struct wdg_device *wdg)
 {
@@ -89,7 +89,7 @@ static int stm32_iwdg_feed(struct wdg_device *wdg)
 /**
  * @brief  读取IWDG硬件运行状态
  * @param  wdg 看门狗设备指针
- * @return 运行中返回 WDOG_HW_RUNNING，否则返回0
+ * @retval 运行中返回 WDOG_HW_RUNNING，否则返回0
  */
 static uint32_t stm32_iwdg_status(struct wdg_device *wdg)
 {
@@ -102,8 +102,8 @@ static uint32_t stm32_iwdg_status(struct wdg_device *wdg)
  * @brief  更新超时时间并重新配置IWDG
  * @param  wdg 看门狗设备指针
  * @param  timeout 超时时间，单位秒
- * @return 0成功，负值表示错误码
- * @note   IWDG启动后无法停止，失败时恢复原超时值
+ * @retval 0成功，负值表示错误码
+ * @note  IWDG启动后无法停止，失败时恢复原超时值
  */
 static int stm32_iwdg_set_timeout(struct wdg_device *wdg, uint32_t timeout)
 {
@@ -147,8 +147,9 @@ static struct wdg_device stm32_iwdg = {
 };
 
 /**
- * @brief 初始化STM32 IWDG驱动
- * @return 0成功，负值表示错误码
+ * @brief  初始化STM32 IWDG驱动
+ * @param  None
+ * @retval 0成功，负值表示错误码
  */
 int bsp_iwdg_init(void)
 {

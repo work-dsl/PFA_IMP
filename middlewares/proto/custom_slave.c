@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : custom_slave.c
-  * @brief       : 自定义协议从机实现
-  * @details     本文件实现了custom_slave.h中定义的从机功能。
-  *              职责：
-  *              - 初始化协议解析器
-  *              - 过滤设备地址
-  *              - 处理握手和系统控制命令
-  *              - 将业务命令分发给服务层
-  * @attention   使用前需要先调用 slave_proto_init() 进行初始化
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : custom_slave.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-12-31
+ * @brief     : 自定义协议从机实现
+ * @attention : 使用前需要先调用 slave_proto_init() 进行初始化
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "custom_slave.h"
@@ -68,10 +70,11 @@ static void slave_send_response_frame(uint8_t cmd, const cmd_result_t *result);
 extern uint32_t HAL_GetTick(void);
 
 /**
- * @brief 初始化从机协议解析器
+ * @brief  初始化从机协议解析器
+ * @param  None
  * @retval 0 成功
  * @retval <0 失败（错误码）
- * @details 初始化串口设备、协议解析器和相关回调函数
+ * @details  初始化串口设备、协议解析器和相关回调函数
  */
 int slave_proto_init(void)
 {
@@ -121,10 +124,12 @@ int slave_proto_init(void)
 }
 
 /**
- * @brief 轮询从机协议解析器
- * @details 从串口FIFO中读取数据并送入协议解析器处理。
- *          从帧队列中读取完整帧并处理。
- *          建议在主循环或任务中定期调用此函数。
+ * @brief  轮询从机协议解析器
+ * @param  None
+ * @retval None
+ * @details  从串口FIFO中读取数据并送入协议解析器处理。
+ * 从帧队列中读取完整帧并处理。
+ * 建议在主循环或任务中定期调用此函数。
  */
 void slave_proto_task(void)
 {
@@ -166,10 +171,11 @@ void slave_proto_task(void)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 协议解析器错误回调函数
- * @param inst 协议解析器实例指针（void *类型，需转换为proto_t *）
- * @param err 错误码（proto_err_t）
- * @details 当协议解析器检测到帧解析错误时调用此函数，发送错误应答帧
+ * @brief  协议解析器错误回调函数
+ * @param  inst 协议解析器实例指针（void *类型，需转换为proto_t *）
+ * @param  err 错误码（proto_err_t）
+ * @retval None
+ * @details  当协议解析器检测到帧解析错误时调用此函数，发送错误应答帧
  */
 static void slave_proto_error_callback(void *inst, proto_err_t err)
 {
@@ -180,10 +186,11 @@ static void slave_proto_error_callback(void *inst, proto_err_t err)
 }
 
 /**
- * @brief 处理接收到的帧
- * @param frame 接收到的payload数据（已去除帧头、校验码、帧尾）
- * @param len payload长度
- * @details 解析帧内容，过滤产品地址和模块地址，并根据命令码分发处理
+ * @brief  处理接收到的帧
+ * @param  frame 接收到的payload数据（已去除帧头、校验码、帧尾）
+ * @param  len payload长度
+ * @retval None
+ * @details  解析帧内容，过滤产品地址和模块地址，并根据命令码分发处理
  */
 void slave_process_frame(const uint8_t *frame, uint16_t len)
 {
@@ -414,14 +421,13 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
     }
 }
 
-
 /**
- * @brief 从机专用的命令帧构建函数（用于握手等命令帧）
- * @param out 输出缓冲区指针
- * @param out_size 输出缓冲区大小
- * @param cmd 命令码
- * @param data 数据载荷指针（可为NULL）
- * @param data_len 数据载荷长度
+ * @brief  从机专用的命令帧构建函数（用于握手等命令帧）
+ * @param  out 输出缓冲区指针
+ * @param  out_size 输出缓冲区大小
+ * @param  cmd 命令码
+ * @param  data 数据载荷指针（可为NULL）
+ * @param  data_len 数据载荷长度
  * @retval >=0 构建的帧长度（字节数）
  * @retval -1 失败（缓冲区太小或参数无效）
  */
@@ -437,13 +443,13 @@ static inline int slave_build_frame(uint8_t *out, uint16_t out_size,
 }
 
 /**
- * @brief 从机专用的应答帧构建函数
- * @param out 输出缓冲区指针
- * @param out_size 输出缓冲区大小
- * @param cmd 命令码
- * @param ack 应答码
- * @param data 数据载荷指针（可为NULL）
- * @param data_len 数据载荷长度
+ * @brief  从机专用的应答帧构建函数
+ * @param  out 输出缓冲区指针
+ * @param  out_size 输出缓冲区大小
+ * @param  cmd 命令码
+ * @param  ack 应答码
+ * @param  data 数据载荷指针（可为NULL）
+ * @param  data_len 数据载荷长度
  * @retval >=0 构建的帧长度（字节数）
  * @retval -1 失败（缓冲区太小或参数无效）
  */
@@ -461,10 +467,11 @@ static inline int slave_build_response_frame(uint8_t *out, uint16_t out_size,
 }
 
 /**
- * @brief 构建并发送应答帧
- * @param cmd 命令码
- * @param result 命令处理结果
- * @details 根据命令处理结果构建应答帧并发送
+ * @brief  构建并发送应答帧
+ * @param  cmd 命令码
+ * @param  result 命令处理结果
+ * @retval None
+ * @details  根据命令处理结果构建应答帧并发送
  */
 static void slave_send_response_frame(uint8_t cmd, const cmd_result_t *result)
 {
@@ -489,11 +496,11 @@ static void slave_send_response_frame(uint8_t cmd, const cmd_result_t *result)
 }
 
 /**
- * @brief 异步发送应答帧（供耗时命令完成后发送最终应答）
- * @param cmd 命令码
- * @param ack_code 应答码
- * @param data 应答数据指针（可为NULL）
- * @param data_len 应答数据长度
+ * @brief  异步发送应答帧（供耗时命令完成后发送最终应答）
+ * @param  cmd 命令码
+ * @param  ack_code 应答码
+ * @param  data 应答数据指针（可为NULL）
+ * @param  data_len 应答数据长度
  * @retval 0 成功
  * @retval -1 失败
  */
@@ -514,8 +521,10 @@ int slave_send_response_async(uint8_t cmd, uint8_t ack_code,
 }
 
 /**
- * @brief 广播握手请求
- * @details 发送握手请求，等待主机响应
+ * @brief  广播握手请求
+ * @param  None
+ * @retval None
+ * @details  发送握手请求，等待主机响应
  */
 static void slave_broadcast_handshake_request(void)
 {
@@ -539,8 +548,10 @@ static void slave_broadcast_handshake_request(void)
 }
 
 /**
- * @brief 处理握手流程
- * @details 在等待握手状态下，周期性广播握手请求
+ * @brief  处理握手流程
+ * @param  None
+ * @retval None
+ * @details  在等待握手状态下，周期性广播握手请求
  */
 static void slave_process_handshake(void)
 {
@@ -569,9 +580,9 @@ static void slave_process_handshake(void)
 }
 
 /**
- * @brief ERROR 状态下允许的命令：握手、只读查询、复位、故障查询
- * @param cmd 命令码
- * @return 1=允许，0=拒绝
+ * @brief  ERROR 状态下允许的命令：握手、只读查询、复位、故障查询
+ * @param  cmd 命令码
+ * @retval 1=允许，0=拒绝
  */
 static uint8_t slave_cmd_allowed_in_error(uint8_t cmd)
 {
@@ -607,7 +618,9 @@ static uint8_t slave_cmd_allowed_in_error(uint8_t cmd)
 }
 
 /**
- * @brief 已握手后周期发送空载荷 0x10
+ * @brief  已握手后周期发送空载荷 0x10
+ * @param  None
+ * @retval None
  */
 static void slave_process_heartbeat(void)
 {
@@ -637,9 +650,10 @@ static void slave_process_heartbeat(void)
 }
 
 /**
- * @brief 命令处理服务的响应回调函数
- * @param cmd 命令码
- * @param result 命令处理结果
+ * @brief  命令处理服务的响应回调函数
+ * @param  cmd 命令码
+ * @param  result 命令处理结果
+ * @retval None
  */
 static void slave_cmd_response_callback(uint8_t cmd, const cmd_result_t *result)
 {
@@ -664,8 +678,9 @@ static void slave_cmd_response_callback(uint8_t cmd, const cmd_result_t *result)
 }
 
 /**
- * @brief 获取从机当前状态
- * @return 当前从机状态
+ * @brief  获取从机当前状态
+ * @param  None
+ * @retval 当前从机状态
  */
 slave_state_t slave_get_state(void)
 {
@@ -673,7 +688,9 @@ slave_state_t slave_get_state(void)
 }
 
 /**
- * @brief 进入 ERROR 状态（WAIT_HANDSHAKE 时不切换，以免打断握手）
+ * @brief  进入 ERROR 状态（WAIT_HANDSHAKE 时不切换，以免打断握手）
+ * @param  None
+ * @retval None
  */
 void slave_enter_error_state(void)
 {
@@ -687,8 +704,10 @@ void slave_enter_error_state(void)
 }
 
 /**
- * @brief 通信丢失恢复后离开 ERROR
- * @note 仅从 ERROR 回到 ACTIVE。尚未与中控握手时保持等待握手。
+ * @brief  通信丢失恢复后离开 ERROR
+ * @param  None
+ * @retval None
+ * @note  仅从 ERROR 回到 ACTIVE。尚未与中控握手时保持等待握手。
  */
 void slave_leave_error_state(void)
 {
@@ -699,10 +718,10 @@ void slave_leave_error_state(void)
 }
 
 /**
- * @brief 发送主动上传帧（从机->上位机，无需应答）
- * @param cmd 命令码
- * @param data 数据载荷指针
- * @param data_len 数据载荷长度
+ * @brief  发送主动上传帧（从机->上位机，无需应答）
+ * @param  cmd 命令码
+ * @param  data 数据载荷指针
+ * @param  data_len 数据载荷长度
  * @retval 0 成功
  * @retval -1 失败
  */

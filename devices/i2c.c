@@ -1,19 +1,17 @@
 /**
- ******************************************************************************
- * @file        : i2c.c
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-02-25
- * @brief       : I2C Driver Framework Implementation (Linux Kernel Style)
- * @attention   : None
- ******************************************************************************
- * @history     :
- *         V1.0 : 1. Complete I2C driver framework with Linux kernel style
- *                2. Thread-safe design for bare-metal and RTOS
- *                3. Compiler optimization compatible
- *                4. Support 7-bit and 10-bit addressing
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : i2c.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-02-25
+ * @brief     : I2C Driver Framework Implementation (Linux Kernel Style)
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Complete I2C driver framework with Linux kernel style 2. Thread-safe design for bare-metal and RTOS 3. Compiler optimization compatible 4. Support 7-bit and 10-bit addressing
  *
- ******************************************************************************
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 #include "i2c.h"
@@ -40,7 +38,6 @@ static LIST_HEAD(i2c_adapter_list);  /* Adapter list head */
 
 /* Private variables ---------------------------------------------------------*/
 
-
 /* Exported variables -------------------------------------------------------*/
 
 /* Private function prototypes -----------------------------------------------*/
@@ -48,9 +45,9 @@ static LIST_HEAD(i2c_adapter_list);  /* Adapter list head */
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief Register an I2C adapter into the framework.
- * @param adap Pointer to a fully initialized i2c_adapter_t, including name, algo and bus_recovery_info.
- * @return 0 on success; -EINVAL if parameters are invalid (missing name, algo or recovery info). On success the adapter is added to the global adapter list.
+ * @brief  Register an I2C adapter into the framework.
+ * @param  adap Pointer to a fully initialized i2c_adapter_t, including name, algo and bus_recovery_info.
+ * @retval 0 on success; -EINVAL if parameters are invalid (missing name, algo or recovery info). On success the adapter is added to the global adapter list.
  */
 int i2c_register_adapter(i2c_adapter_t *adap)
 {
@@ -83,9 +80,9 @@ int i2c_register_adapter(i2c_adapter_t *adap)
 }
 
 /**
- * @brief Find a registered I2C adapter by name.
- * @param name Adapter name, must match adap->name used at registration.
- * @return Pointer to i2c_adapter_t if found; NULL if not found or name is NULL.
+ * @brief  Find a registered I2C adapter by name.
+ * @param  name Adapter name, must match adap->name used at registration.
+ * @retval Pointer to i2c_adapter_t if found; NULL if not found or name is NULL.
  */
 i2c_adapter_t* i2c_find_adapter(const char *name)
 {
@@ -112,11 +109,11 @@ i2c_adapter_t* i2c_find_adapter(const char *name)
 extern uint32_t HAL_GetTick(void);
 
 /**
- * @brief Perform an I2C transfer sequence on the given adapter (with retry and bus recovery support).
- * @param adap I2C adapter to use.
- * @param msgs Array of messages, each containing slave address, direction, length and buffer.
- * @param num Number of messages in the array.
- * @return On success, returns the number of messages transferred; on failure, negative errno (for example -EINVAL, -EIO). On arbitration loss, bus recovery and retry are attempted automatically.
+ * @brief  Perform an I2C transfer sequence on the given adapter (with retry and bus recovery support).
+ * @param  adap I2C adapter to use.
+ * @param  msgs Array of messages, each containing slave address, direction, length and buffer.
+ * @param  num Number of messages in the array.
+ * @retval On success, returns the number of messages transferred; on failure, negative errno (for example -EINVAL, -EIO). On arbitration loss, bus recovery and retry are attempted automatically.
  */
 int i2c_transfer(i2c_adapter_t *adap, i2c_msg_t *msgs, uint16_t num)
 {
@@ -153,12 +150,12 @@ int i2c_transfer(i2c_adapter_t *adap, i2c_msg_t *msgs, uint16_t num)
 }
 
 /**
- * @brief Perform a single-buffer I2C transfer (one message) with given flags.
- * @param client I2C client (adapter + address).
- * @param buf Data buffer; for write, holds data to send; for read, holds received data.
- * @param count Number of bytes to transfer.
- * @param flags Message flags, for example I2C_M_RD for read.
- * @return count on success; negative errno on failure.
+ * @brief  Perform a single-buffer I2C transfer (one message) with given flags.
+ * @param  client I2C client (adapter + address).
+ * @param  buf Data buffer; for write, holds data to send; for read, holds received data.
+ * @param  count Number of bytes to transfer.
+ * @param  flags Message flags, for example I2C_M_RD for read.
+ * @retval count on success; negative errno on failure.
  */
 int i2c_transfer_buffer_flags(const struct i2c_client *client, uint8_t *buf,
                               uint16_t count, uint16_t flags)
@@ -180,14 +177,13 @@ int i2c_transfer_buffer_flags(const struct i2c_client *client, uint8_t *buf,
 	return (ret == 1) ? count : ret;
 }
 
-
 #define RECOVERY_NDELAY		(5U)
 #define RECOVERY_CLK_CNT	(9U)
 
 /**
- * @brief Perform I2C bus recovery on SDA/SCL (clock pulses + STOP condition check).
- * @param adap Adapter whose bus_recovery_info provides SDA/SCL pins and prepare/unprepare callbacks.
- * @return 0 on successful recovery; -EBUSY if SCL is stuck low or SDA cannot be released.
+ * @brief  Perform I2C bus recovery on SDA/SCL (clock pulses + STOP condition check).
+ * @param  adap Adapter whose bus_recovery_info provides SDA/SCL pins and prepare/unprepare callbacks.
+ * @retval 0 on successful recovery; -EBUSY if SCL is stuck low or SDA cannot be released.
  */
 int i2c_recovery_bus(struct i2c_adapter *adap)
 {
@@ -250,13 +246,13 @@ int i2c_recovery_bus(struct i2c_adapter *adap)
 }
 
 /**
- * @brief Read data from an I2C device register.
- * @param client I2C client (adapter + 7-bit addr).
- * @param reg Register address (8- or 16-bit according to reg_size).
- * @param reg_size Register address size in bytes: 1 or 2 (16-bit is MSB first on wire).
- * @param buf Buffer to store read data.
- * @param count Number of bytes to read.
- * @return On success: count; on failure: negative errno (e.g. -EINVAL, -EIO).
+ * @brief  Read data from an I2C device register.
+ * @param  client I2C client (adapter + 7-bit addr).
+ * @param  reg Register address (8- or 16-bit according to reg_size).
+ * @param  reg_size Register address size in bytes: 1 or 2 (16-bit is MSB first on wire).
+ * @param  buf Buffer to store read data.
+ * @param  count Number of bytes to read.
+ * @retval On success: count; on failure: negative errno (e.g. -EINVAL, -EIO).
  */
 int i2c_read_reg(const struct i2c_client *client, uint16_t reg, uint16_t reg_size,
                  uint8_t *buf, uint16_t count)
@@ -300,13 +296,13 @@ int i2c_read_reg(const struct i2c_client *client, uint16_t reg, uint16_t reg_siz
 }
 
 /**
- * @brief Write data to an I2C device register (two messages: reg then data).
- * @param client I2C client (adapter + 7-bit addr).
- * @param reg Register address (8- or 16-bit according to reg_size).
- * @param reg_size Register address size in bytes: 1 or 2 (16-bit is MSB first on wire).
- * @param buf Data to write; may be NULL only if count is 0.
- * @param count Number of data bytes to write.
- * @return On success: count (or 0 if count is 0); on failure: negative errno.
+ * @brief  Write data to an I2C device register (two messages: reg then data).
+ * @param  client I2C client (adapter + 7-bit addr).
+ * @param  reg Register address (8- or 16-bit according to reg_size).
+ * @param  reg_size Register address size in bytes: 1 or 2 (16-bit is MSB first on wire).
+ * @param  buf Data to write; may be NULL only if count is 0.
+ * @param  count Number of data bytes to write.
+ * @retval On success: count (or 0 if count is 0); on failure: negative errno.
  */
 int i2c_write_reg(const struct i2c_client *client, uint16_t reg, uint16_t reg_size,
                   uint8_t *buf, uint16_t count)

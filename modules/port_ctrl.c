@@ -1,20 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : port_ctrl.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-XX
-  * @brief       : 端口控制模块实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1. 实现端口模式控制
-  *                2. 实现导管选择控制
-  *                3. 实现电极位图控制
-  *                4. 重构：分离约束检查与硬件控制
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : port_ctrl.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : 端口控制模块实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. 实现端口模式控制 2. 实现导管选择控制 3. 实现电极位图控制 4. 重构：分离约束检查与硬件控制
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 
 #include "port_ctrl.h"
@@ -34,7 +32,6 @@
 #include "log.h"
 
 /* Private typedef -----------------------------------------------------------*/
-
 
 /* Private define ------------------------------------------------------------*/
 #define PORT_BIT(n)                 (1u << (n))  /**< 电极位图第 n 位掩码 */
@@ -106,8 +103,6 @@ static const uint8_t s_pair_spline[PORT_PAIR_COUNT][2] = {
 
 /* Exported variables  -------------------------------------------------------*/
 
-
-
 /* Private function prototypes -----------------------------------------------*/
 
 static int __set_cath_polarity(void);
@@ -120,8 +115,9 @@ static uint32_t __pair_bitmap(uint8_t pair_idx);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 探测电极端口扩展芯片是否可访问
- * @return 0 成功，负数表示错误码
+ * @brief  探测电极端口扩展芯片是否可访问
+ * @param  None
+ * @retval 0 成功，负数表示错误码
  */
 int port_ctrl_probe(void)
 {
@@ -134,11 +130,12 @@ int port_ctrl_probe(void)
 }
 
 /**
- * @brief 初始化端口控制模块
+ * @brief  初始化端口控制模块
  *        配置模式/极性/自检/顶电极 GPIO，默认全部关闭；
  *        再初始化 TCA6424，预置输出全关并配置为输出。
  *        TCA6424 失败时锁存电极端口扩展芯片故障。
- * @return 0 成功，负数表示错误码
+ * @param  None
+ * @retval 0 成功，负数表示错误码
  */
 int port_ctrl_init(void)
 {
@@ -199,12 +196,12 @@ int port_ctrl_init(void)
 }
 
 /**
- * @brief 选择导管类型和极性
- * @param catheter 导管结构体
- * @return 0成功，负数表示错误码
- * @note 此函数保存导管信息；顶电极/杆极性 GPIO 由 port_ctrl_set_mode 按工作模式决定。
- *       负极板继电器不由工作模式改写，跟随导管极性（POL_B 导通）。
- *       CATH_POL_B 时开启负极板贴靠检测并保持，其它极性关闭检测。
+ * @brief  选择导管类型和极性
+ * @param  catheter 导管结构体
+ * @retval 0成功，负数表示错误码
+ * @note  此函数保存导管信息；顶电极/杆极性 GPIO 由 port_ctrl_set_mode 按工作模式决定。
+ * 负极板继电器不由工作模式改写，跟随导管极性（POL_B 导通）。
+ * CATH_POL_B 时开启负极板贴靠检测并保持，其它极性关闭检测。
  */
 int port_ctrl_select_catheter(port_cath_t catheter)
 {
@@ -274,11 +271,11 @@ int port_ctrl_select_catheter(port_cath_t catheter)
 }
 
 /**
- * @brief 设置端口工作模式
- * @param mode 工作模式
- * @return 0成功，负数表示错误码
- * @note 在标测模式和贴靠检测模式下，顶电极极性与杆极性 GPIO 强制断开。
- *       负极板继电器不在本函数改写，由导管极性决定。
+ * @brief  设置端口工作模式
+ * @param  mode 工作模式
+ * @retval 0成功，负数表示错误码
+ * @note  在标测模式和贴靠检测模式下，顶电极极性与杆极性 GPIO 强制断开。
+ * 负极板继电器不在本函数改写，由导管极性决定。
  */
 int port_ctrl_set_mode(port_mode_t mode)
 {
@@ -368,19 +365,19 @@ int port_ctrl_set_mode(port_mode_t mode)
 }
 
 /**
- * @brief 控制电极位图（进行约束检查）
- * @param pole_elec_bitmap 电极位图
- *        bit0: 顶(网)电极，使用 GPIO 控制
- *        bit1-bit4: 1杆1电极~1杆4电极，映射到TCA6424 P00-P03 (bit0-3)
- *        bit5-bit8: 3杆1电极~3杆4电极，映射到TCA6424 P04-P07 (bit4-7)
- *        bit9-bit12: 5杆1电极~5杆4电极，映射到TCA6424 P10-P13 (bit8-11)
- *        bit13-bit16: 2杆1电极~2杆4电极，映射到TCA6424 P14-P17 (bit12-15)
- *        bit17-bit20: 4杆1电极~4杆4电极，映射到TCA6424 P20-P23 (bit16-19)
- *        bit21-bit24: 6杆1电极~6杆4电极，映射到TCA6424 P24-P27 (bit20-23)
- * @return 0成功，-EINVAL表示参数不符合约束
- * @note 须先选择导管和放电拓扑，位图校验通过后才保存预设值。
- *       在回路阻抗模式和消融模式下，约束检查通过后还会实际应用到硬件。
- *       在其他模式下，仅保存预设值，不控制硬件。
+ * @brief  控制电极位图（进行约束检查）
+ * @param  pole_elec_bitmap 电极位图
+ * @retval 0成功，-EINVAL表示参数不符合约束
+ * @details  bit0: 顶(网)电极，使用 GPIO 控制
+ * bit1-bit4: 1杆1电极~1杆4电极，映射到TCA6424 P00-P03 (bit0-3)
+ * bit5-bit8: 3杆1电极~3杆4电极，映射到TCA6424 P04-P07 (bit4-7)
+ * bit9-bit12: 5杆1电极~5杆4电极，映射到TCA6424 P10-P13 (bit8-11)
+ * bit13-bit16: 2杆1电极~2杆4电极，映射到TCA6424 P14-P17 (bit12-15)
+ * bit17-bit20: 4杆1电极~4杆4电极，映射到TCA6424 P20-P23 (bit16-19)
+ * bit21-bit24: 6杆1电极~6杆4电极，映射到TCA6424 P24-P27 (bit20-23)
+ * @note  须先选择导管和放电拓扑，位图校验通过后才保存预设值。
+ * 在回路阻抗模式和消融模式下，约束检查通过后还会实际应用到硬件。
+ * 在其他模式下，仅保存预设值，不控制硬件。
  */
 int port_ctrl_elec(uint32_t pole_elec_bitmap)
 {
@@ -424,8 +421,9 @@ int port_ctrl_elec(uint32_t pole_elec_bitmap)
 }
 
 /**
- * @brief 获取当前导管信息
- * @return 当前导管信息结构体指针
+ * @brief  获取当前导管信息
+ * @param  None
+ * @retval 当前导管信息结构体指针
  */
 const port_cath_t *port_ctrl_get_catheter(void)
 {
@@ -433,8 +431,9 @@ const port_cath_t *port_ctrl_get_catheter(void)
 }
 
 /**
- * @brief 获取当前工作模式
- * @return 当前工作模式
+ * @brief  获取当前工作模式
+ * @param  None
+ * @retval 当前工作模式
  */
 port_mode_t port_ctrl_get_mode(void)
 {
@@ -442,9 +441,10 @@ port_mode_t port_ctrl_get_mode(void)
 }
 
 /**
- * @brief 控制自检继电器
+ * @brief  控制自检继电器
  *        低电平导通、高电平断开。本命令不改写负极板贴靠检测开关。
- * @param value 非 0=导通，0=断开
+ * @param  value 非 0=导通，0=断开
+ * @retval None
  */
 void port_ctrl_self_check_relay(uint8_t value)
 {
@@ -456,9 +456,10 @@ void port_ctrl_self_check_relay(uint8_t value)
 }
 
 /**
- * @brief 读取预设电极位图
+ * @brief  读取预设电极位图
  *        返回的是上位机写入的预设值，不是杆对循环放电测量时的临时收窄位图。
- * @return 预设电极位图
+ * @param  None
+ * @retval 预设电极位图
  */
 uint32_t port_ctrl_get_elec_bitmap(void)
 {
@@ -466,10 +467,11 @@ uint32_t port_ctrl_get_elec_bitmap(void)
 }
 
 /**
- * @brief 获取当前导管类型的合法全通位图
+ * @brief  获取当前导管类型的合法全通位图
  *        PVI 一代/二代：6 杆 × 电极 1~3；局灶：6 杆 × 电极 1~2。
  *        顶电极 bit0 恒为 0。
- * @return 位图；导管类型非法时返回 0
+ * @param  None
+ * @retval 位图；导管类型非法时返回 0
  */
 uint32_t port_ctrl_get_legal_all_on_bitmap(void)
 {
@@ -488,8 +490,9 @@ uint32_t port_ctrl_get_legal_all_on_bitmap(void)
 }
 
 /**
- * @brief 查询杆对循环放电是否使能
- * @return 1=使能，0=失能
+ * @brief  查询杆对循环放电是否使能
+ * @param  None
+ * @retval 1=使能，0=失能
  */
 uint8_t port_ctrl_pair_cycle_is_enabled(void)
 {
@@ -497,10 +500,10 @@ uint8_t port_ctrl_pair_cycle_is_enabled(void)
 }
 
 /**
- * @brief 使能或失能杆对循环放电
+ * @brief  使能或失能杆对循环放电
  *        使能须同时满足：导管类型合法、放电拓扑为奇杆对偶杆（CATH_POL_A）、
  *        预设电极位图等于该导管类型的合法全通值。失能不校验，并取消临时收窄。
- * @param enable 非 0=使能，0=失能
+ * @param  enable 非 0=使能，0=失能
  * @retval 0 成功
  * @retval -EINVAL 使能条件不满足
  */
@@ -536,10 +539,10 @@ int port_ctrl_set_pair_cycle(uint8_t enable)
 }
 
 /**
- * @brief 把电极位图临时收窄到指定杆对，用于采集该对的杆对回路阻抗
+ * @brief  把电极位图临时收窄到指定杆对，用于采集该对的杆对回路阻抗
  *        仅在回路测量下由硬件应用路径生效；两根杆的全部合法电极导通，
  *        其余杆与顶电极断开。不改写预设位图。
- * @param pair_idx 0~5，依次对应 1-2、2-3、3-4、4-5、5-6、6-1
+ * @param  pair_idx 0~5，依次对应 1-2、2-3、3-4、4-5、5-6、6-1
  * @retval 0 成功
  * @retval -EINVAL 未使能或下标非法
  */
@@ -564,8 +567,9 @@ int port_ctrl_pair_cycle_apply_pair(uint8_t pair_idx)
 }
 
 /**
- * @brief 取消杆对临时收窄，按预设电极位图恢复硬件
- * @return 0 成功，负数表示写硬件失败
+ * @brief  取消杆对临时收窄，按预设电极位图恢复硬件
+ * @param  None
+ * @retval 0 成功，负数表示写硬件失败
  */
 int port_ctrl_pair_cycle_restore(void)
 {
@@ -576,12 +580,12 @@ int port_ctrl_pair_cycle_restore(void)
 }
 
 /**
- * @brief 进入校准会话并保存当前导管、工作模式与预设电极位图
+ * @brief  进入校准会话并保存当前导管、工作模式与预设电极位图
  *        回路阻抗采集校准切到回路测量；贴靠阻抗采集校准切到贴靠测量；
  *        中性电极检测校准临时切到 PVI 二代 + CATH_POL_B，以导通负极板并开启检测。
  *        放电准备下拒绝进入。同类型重复进入视为成功，不同类型返回忙。
  *        切换失败则回滚快照。
- * @param kind 校准类型：IMP_CAL_KIND_LOOP / CONTACT / NEGPAD
+ * @param  kind 校准类型：IMP_CAL_KIND_LOOP / CONTACT / NEGPAD
  * @retval 0 成功
  * @retval -EINVAL 校准类型非法
  * @retval -EPERM 当前为放电准备
@@ -643,9 +647,10 @@ int port_ctrl_enter_imp_cal_session(uint8_t kind)
 }
 
 /**
- * @brief 退出校准会话并恢复进入前的导管、工作模式与预设电极位图
+ * @brief  退出校准会话并恢复进入前的导管、工作模式与预设电极位图
  *        同时清除回路校准硬件覆盖标志。未处于会话时直接成功。
- * @return 0 成功，负数表示恢复过程失败
+ * @param  None
+ * @retval 0 成功，负数表示恢复过程失败
  */
 int port_ctrl_exit_imp_cal_session(void)
 {
@@ -674,8 +679,9 @@ int port_ctrl_exit_imp_cal_session(void)
 }
 
 /**
- * @brief 查询校准会话是否处于活动状态
- * @return true=会话进行中，false=无会话
+ * @brief  查询校准会话是否处于活动状态
+ * @param  None
+ * @retval true=会话进行中，false=无会话
  */
 bool port_ctrl_is_imp_cal_session_active(void)
 {
@@ -683,8 +689,9 @@ bool port_ctrl_is_imp_cal_session_active(void)
 }
 
 /**
- * @brief 读取当前校准会话的校准类型
- * @return 会话进行中返回 IMP_CAL_KIND_*，否则返回 IMP_CAL_KIND_NONE
+ * @brief  读取当前校准会话的校准类型
+ * @param  None
+ * @retval 会话进行中返回 IMP_CAL_KIND_*，否则返回 IMP_CAL_KIND_NONE
  */
 uint8_t port_ctrl_get_imp_cal_kind(void)
 {
@@ -697,8 +704,10 @@ uint8_t port_ctrl_get_imp_cal_kind(void)
 }
 
 /**
- * @brief 强制断开负极板继电器
+ * @brief  强制断开负极板继电器
  *        供进入安全态时调用，避免 CATH_POL_B 下负极板仍保持导通。
+ * @param  None
+ * @retval None
  */
 void port_ctrl_disconnect_neg_pad(void)
 {
@@ -706,10 +715,12 @@ void port_ctrl_disconnect_neg_pad(void)
 }
 
 /**
- * @brief 进入回路阻抗校准硬件状态
+ * @brief  进入回路阻抗校准硬件状态
  *        模式继电器切回路(0,0,1) + 极性 GPIO 强制 CATH_POL_A 参考极性
  *        + 工作模式置 LOOP_IMP + 强制电极位图 0x1FFFFFE 绕过约束写硬件。
  *        覆盖保持到 0x38 退出；0x3A 结束不恢复快照。
+ * @param  None
+ * @retval 返回值
  */
 int port_ctrl_enter_loop_calibration(void)
 {
@@ -761,7 +772,9 @@ int port_ctrl_enter_loop_calibration(void)
 }
 
 /**
- * @brief 退出回路阻抗校准硬件覆盖（不恢复会话前快照，快照由 0x38 退出恢复）
+ * @brief  退出回路阻抗校准硬件覆盖（不恢复会话前快照，快照由 0x38 退出恢复）
+ * @param  p_prev_mode
+ * @retval 返回值
  */
 int port_ctrl_exit_loop_calibration(port_mode_t *p_prev_mode)
 {
@@ -777,9 +790,9 @@ int port_ctrl_exit_loop_calibration(port_mode_t *p_prev_mode)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 计算某个杆对对应的电极位图（两根杆的合法电极全通，其余杆与顶电极断开）
- * @param pair_idx 0~5
- * @return 位图；导管类型非法时返回 0
+ * @brief  计算某个杆对对应的电极位图（两根杆的合法电极全通，其余杆与顶电极断开）
+ * @param  pair_idx 0~5
+ * @retval 位图；导管类型非法时返回 0
  */
 static uint32_t __pair_bitmap(uint8_t pair_idx)
 {
@@ -806,6 +819,11 @@ static uint32_t __pair_bitmap(uint8_t pair_idx)
 }
 
 /* 切换导管时修正预设，显式写位图时用同一规则检查并拒绝冲突。 */
+/**
+ * @brief  __constrain_bitmap
+ * @param  bitmap
+ * @retval 返回值
+ */
 static uint32_t __constrain_bitmap(uint32_t bitmap)
 {
     if (g_current_catheter.type == CATH_TYPE_FOCAL) {
@@ -826,11 +844,11 @@ static uint32_t __constrain_bitmap(uint32_t bitmap)
 }
 
 /**
- * @brief 应用电极位图到硬件
- * @param bitmap 电极位图
- * @return 0成功，负数表示错误码
- * @note 在标测模式和贴靠模式下，强制位图为0。
- *       在回路阻抗模式和消融模式下，应用预设参数。
+ * @brief  应用电极位图到硬件
+ * @param  bitmap 电极位图
+ * @retval 0成功，负数表示错误码
+ * @note  在标测模式和贴靠模式下，强制位图为0。
+ * 在回路阻抗模式和消融模式下，应用预设参数。
  */
 static int __apply_elec_bitmap_to_hardware(uint32_t bitmap)
 {
@@ -892,9 +910,11 @@ static int __apply_elec_bitmap_to_hardware(uint32_t bitmap)
 }
 
 /**
- * @brief 按导管极性改写负极板继电器
+ * @brief  按导管极性改写负极板继电器
  *        CATH_POL_B 时导通，其它极性断开。工作模式不改写该继电器。
  *        回路校准硬件覆盖期间保持校准参考极性（负极板断开），本函数直接返回。
+ * @param  None
+ * @retval None
  */
 static void port_ctrl_apply_neg_pad_relay(void)
 {
@@ -910,12 +930,13 @@ static void port_ctrl_apply_neg_pad_relay(void)
 }
 
 /**
- * @brief 设置极性选择继电器GPIO
- * @return 0成功，负数表示错误码
- * @note 低电平是开，高电平是关
- *       负极板继电器：断开=1（高电平），导通=0（低电平）
- *       顶(网)电极极性：负=1（高电平），正=0（低电平）
- *       1-3-5电杆极性：正=0（低电平），负=1（高电平）
+ * @brief  设置极性选择继电器GPIO
+ * @param  None
+ * @retval 0成功，负数表示错误码
+ * @note  低电平是开，高电平是关
+ * 负极板继电器：断开=1（高电平），导通=0（低电平）
+ * 顶(网)电极极性：负=1（高电平），正=0（低电平）
+ * 1-3-5电杆极性：正=0（低电平），负=1（高电平）
  */
 static int __set_cath_polarity(void)
 {
@@ -967,12 +988,13 @@ static int __set_cath_polarity(void)
 }
 
 /**
- * @brief 设置模式继电器GPIO
- * @param ecg_map ECG_MAP_RELAY_PIN_ID 状态
- * @param contact_imp CONTACT_IMP_RELAY_PIN_ID 状态（如果启用）
- * @param loop_imp LOOP_IMP_RELAY_PIN_ID 状态
- * @note 已处于贴靠模式且本次仍为开启时，不再下发检测启动（0x32）。
- *       贴靠板把 0x32 启动当作重新采集，会复位格泽尔并上报一段 0。
+ * @brief  设置模式继电器GPIO
+ * @param  ecg_map ECG_MAP_RELAY_PIN_ID 状态
+ * @param  contact_imp CONTACT_IMP_RELAY_PIN_ID 状态（如果启用）
+ * @param  loop_imp LOOP_IMP_RELAY_PIN_ID 状态
+ * @retval None
+ * @note  已处于贴靠模式且本次仍为开启时，不再下发检测启动（0x32）。
+ * 贴靠板把 0x32 启动当作重新采集，会复位格泽尔并上报一段 0。
  */
 static void port_ctrl_set_mode_relays(uint8_t ecg_map, uint8_t contact_imp, uint8_t loop_imp)
 {

@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : kmutex.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-27
-  * @brief       : 通用互斥锁抽象层接口
-  * @attention   : 支持裸机和多种RTOS
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.初始版本,支持裸机、FreeRTOS、RT-Thread
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : kmutex.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-27
+ * @brief     : 通用互斥锁抽象层接口
+ * @attention : 支持裸机和多种RTOS
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.初始版本,支持裸机、FreeRTOS、RT-Thread
+ *
+ *******************************************************************************
+ */
 #ifndef __KMUTEX_H__
 #define __KMUTEX_H__
 
@@ -97,49 +99,16 @@ typedef struct {
  * @{
  */
 
-/**
- * @brief 创建互斥锁
- * @param mutex 互斥锁指针
- * @return 0 成功, 负数表示错误码
- * @note 裸机环境下无需创建,返回0
- */
 int kmutex_create(kmutex_t *mutex);
 
-/**
- * @brief 删除互斥锁
- * @param mutex 互斥锁指针
- * @return 0 成功, 负数表示错误码
- */
 int kmutex_delete(kmutex_t *mutex);
 
-/**
- * @brief 获取互斥锁(阻塞)
- * @param mutex 互斥锁指针
- * @return 0 成功, 负数表示错误码
- * @note 裸机环境下退化为关中断
- */
 int kmutex_lock(kmutex_t *mutex);
 
-/**
- * @brief 尝试获取互斥锁(非阻塞)
- * @param mutex 互斥锁指针
- * @return 0 成功, 负数表示错误码
- */
 int kmutex_trylock(kmutex_t *mutex);
 
-/**
- * @brief 获取互斥锁(超时)
- * @param mutex 互斥锁指针
- * @param timeout_ms 超时时间(毫秒), 0表示立即返回, -1表示永久等待
- * @return 0 成功, 负数表示错误码
- */
 int kmutex_lock_timeout(kmutex_t *mutex, int32_t timeout_ms);
 
-/**
- * @brief 释放互斥锁
- * @param mutex 互斥锁指针
- * @return 0 成功, 负数表示错误码
- */
 int kmutex_unlock(kmutex_t *mutex);
 
 /** @} */
@@ -150,36 +119,14 @@ int kmutex_unlock(kmutex_t *mutex);
  * @{
  */
 
-/**
- * @brief 关中断并保存状态
- * @return 中断状态
- * @note 适用于裸机和RTOS环境
- */
 irq_lock_t irq_lock(void);
 
-/**
- * @brief 恢复中断状态
- * @param level 之前保存的中断状态
- */
 void irq_unlock(irq_lock_t level);
 
-/**
- * @brief 进入临界区
- * @return 中断状态
- * @note 在RTOS中可能使用调度器锁
- */
 irq_lock_t critical_enter(void);
 
-/**
- * @brief 退出临界区
- * @param level 之前保存的状态
- */
 void critical_exit(irq_lock_t level);
 
-/**
- * @brief 检查当前是否在中断上下文
- * @return true 在中断上下文, false 不在
- */
 bool in_interrupt(void);
 
 /** @} */
@@ -190,30 +137,12 @@ bool in_interrupt(void);
  * @{
  */
 
-/**
- * @brief 初始化自旋锁
- * @param lock 自旋锁指针
- */
 void spinlock_init(spinlock_t *lock);
 
-/**
- * @brief 获取自旋锁(关中断)
- * @param lock 自旋锁指针
- * @note 会关中断并忙等待
- */
 void spinlock_lock(spinlock_t *lock);
 
-/**
- * @brief 尝试获取自旋锁
- * @param lock 自旋锁指针
- * @return true 成功, false 失败
- */
 bool spinlock_trylock(spinlock_t *lock);
 
-/**
- * @brief 释放自旋锁(恢复中断)
- * @param lock 自旋锁指针
- */
 void spinlock_unlock(spinlock_t *lock);
 
 /** @} */

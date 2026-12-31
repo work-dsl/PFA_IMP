@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : led_gpio.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-xx-xx
-  * @brief       : GPIO LED驱动头文件
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现基于GPIO的LED驱动后端
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : led_gpio.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-xx-xx
+ * @brief     : GPIO LED驱动头文件
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现基于GPIO的LED驱动后端
+ *
+ *******************************************************************************
+ */
 #ifndef __LED_GPIO_H__
 #define __LED_GPIO_H__
 
@@ -72,52 +74,14 @@ struct gpio_led_config {
 
 /* Exported function prototypes ----------------------------------------------*/
 
-/**
- * @brief  注册静态分配的GPIO LED设备到LED核心框架
- * @param  gpio_led: 静态分配的GPIO LED设备指针
- * @retval 成功返回0，失败返回负数错误码
- * @note   设备结构体必须是静态分配的，不会进行内存分配
- *         使用LED核心的统一接口：
- *         - led_set_brightness() 控制LED亮度
- *         - led_blink_set() 设置LED闪烁
- *         - led_find_by_name() 查找LED设备
- */
 int gpio_led_register(struct gpio_led_device *gpio_led);
 
-/**
- * @brief  注销GPIO LED设备
- * @param  gpio_led: GPIO LED设备指针
- * @retval None
- * @note   设备会自动从LED核心框架中注销，但不会释放内存
- */
 void gpio_led_unregister(struct gpio_led_device *gpio_led);
 
-/**
- * @brief  创建并注册一个GPIO LED设备到LED核心框架（动态分配版本）
- * @param  config: GPIO LED配置结构体指针
- * @retval 成功返回LED设备指针，失败返回NULL
- * @note   使用LED核心的统一接口：
- *         - led_set_brightness() 控制LED亮度
- *         - led_blink_set() 设置LED闪烁
- *         - led_find_by_name() 查找LED设备
- * @deprecated 推荐使用静态分配的gpio_led_register()函数
- */
 struct led_classdev *gpio_led_create(const struct gpio_led_config *config);
 
-/**
- * @brief  销毁GPIO LED设备（动态分配版本）
- * @param  led_cdev: LED类设备指针
- * @retval None
- * @note   设备会自动从LED核心框架中注销
- * @deprecated 推荐使用静态分配的gpio_led_unregister()函数
- */
 void gpio_led_destroy(struct led_classdev *led_cdev);
 
-/**
- * @brief  初始化GPIO LED子系统
- * @retval 成功返回0，失败返回负数错误码
- * @note   必须在使用任何GPIO LED设备之前调用
- */
 int gpio_led_init(void);
 
 #ifdef __cplusplus

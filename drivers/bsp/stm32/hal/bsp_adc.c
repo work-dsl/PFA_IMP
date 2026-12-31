@@ -1,4 +1,18 @@
-/* USER CODE BEGIN Header */
+/**
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_adc.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : USER CODE BEGIN Header
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 /**
   ******************************************************************************
   * @file    adc.c
@@ -31,6 +45,8 @@ ADC_HandleTypeDef hadc2; /**< ADC2句柄 */
 
 /**
  * @brief  初始化ADC1：连续转换、模拟看门狗与通道0
+ * @param  None
+ * @retval None
  */
 void MX_ADC1_Init(void)
 {
@@ -91,6 +107,8 @@ void MX_ADC1_Init(void)
 }
 /**
  * @brief  初始化ADC2：连续转换、模拟看门狗与通道1
+ * @param  None
+ * @retval None
  */
 void MX_ADC2_Init(void)
 {
@@ -153,6 +171,7 @@ void MX_ADC2_Init(void)
 /**
  * @brief  ADC底层初始化：时钟、模拟输入引脚与中断
  * @param  adcHandle ADC句柄
+ * @retval None
  */
 void HAL_ADC_MspInit(ADC_HandleTypeDef* adcHandle)
 {
@@ -209,6 +228,7 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef* adcHandle)
 /**
  * @brief  ADC底层反初始化：关闭时钟并复位模拟输入引脚
  * @param  adcHandle ADC句柄
+ * @retval None
  */
 void HAL_ADC_MspDeInit(ADC_HandleTypeDef* adcHandle)
 {
@@ -269,8 +289,10 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* adcHandle)
 
 /* USER CODE BEGIN 1 */
 /**
-  * @brief This function handles ADC1 and ADC2 global interrupts.
-  */
+ * @brief  This function handles ADC1 and ADC2 global interrupts.
+ * @param  None
+ * @retval None
+ */
 void ADC1_2_IRQHandler(void)
 {
   /* USER CODE BEGIN ADC1_2_IRQn 0 */

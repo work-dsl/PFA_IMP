@@ -1,13 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : my_list.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : 双向 / 单向 / 哈希链表实现
-  * @attention   : None
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : my_list.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : 双向 / 单向 / 哈希链表实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 #ifndef __MY_LIST_H
 #define __MY_LIST_H
@@ -55,10 +60,9 @@ struct hlist_node {
 
 /**
  * @brief  Initialize a list_node structure
- * @param  node: list_node structure to be initialized
+ * @param  node list_node structure to be initialized
  * @retval None
- * 
- * Initializes the list_node to point to itself. If it is a list header,
+ * @details  Initializes the list_node to point to itself. If it is a list header,
  * the result is an empty list.
  */
 static inline void list_node_init(list_t *node)
@@ -69,9 +73,9 @@ static inline void list_node_init(list_t *node)
 
 /**
  * @brief  Insert a new_node list_node entry between two known consecutive entries
- * @param  new_node: New node to insert
- * @param  prev: Previous node in list
- * @param  next: Next node in list
+ * @param  new_node New node to insert
+ * @param  prev Previous node in list
+ * @param  next Next node in list
  * @retval None
  */
 static inline void __list_add(list_t *new_node, list_t *prev, list_t *next)
@@ -84,12 +88,11 @@ static inline void __list_add(list_t *new_node, list_t *prev, list_t *next)
 
 /**
  * @brief  Add the node1 after the node2
- * @param  node1: list_node structure to be added
- * @param  node2: list_node structure to add it after
+ * @param  new_node
+ * @param  node
  * @retval None
- * 
- *  head → A → B     ->     head → new → A → B
- *  ↑__________↓             ↑_______________↓
+ * @details  head → A → B     ->     head → new → A → B
+ * ↑__________↓             ↑_______________↓
  */
 static inline void list_add(list_t *new_node, list_t *node)
 {
@@ -98,13 +101,11 @@ static inline void list_add(list_t *new_node, list_t *node)
 
 /**
  * @brief  Add the node1 before the node2
- * @param  node1: New node entry to be added
- * @param  node2: list_node structure to add it before
+ * @param  new_node
+ * @param  node
  * @retval None
- * 
- * 
- *  head → A → B     ->     head → A → B → new
- *  ↑__________↓             ↑_______________↓
+ * @details  head → A → B     ->     head → A → B → new
+ * ↑__________↓             ↑_______________↓
  */
 static inline void list_add_tail(list_t *new_node, list_t *node)
 {
@@ -113,11 +114,10 @@ static inline void list_add_tail(list_t *new_node, list_t *node)
 
 /**
  * @brief  Delete a list entry by making the prev/next entries point to each other
- * @param  prev: Previous node in list
- * @param  next: Next node in list
+ * @param  prev Previous node in list
+ * @param  next Next node in list
  * @retval None
- * 
- * This is only for internal list manipulation where we know
+ * @details  This is only for internal list manipulation where we know
  * the prev/next entries already (is not NULL)!
  */
 static inline void __list_del(list_t *prev, list_t *next)
@@ -126,6 +126,11 @@ static inline void __list_del(list_t *prev, list_t *next)
     prev->next = next;
 }
 
+/**
+ * @brief  __list_del_entry
+ * @param  node
+ * @retval None
+ */
 static inline void __list_del_entry(list_t *node)
 {
 	__list_del(node->prev, node->next);
@@ -133,9 +138,9 @@ static inline void __list_del_entry(list_t *node)
 
 /**
  * @brief  Delete entry from list
- * @param  node: The element to delete from the list
- * 
- * Note: list_empty() on node does not return true after this, the node is
+ * @param  node The element to delete from the list
+ * @retval None
+ * @details  Note: list_empty() on node does not return true after this, the node is
  * in an undefined state.
  */
 static inline void list_del(list_t *node)
@@ -145,6 +150,11 @@ static inline void list_del(list_t *node)
     node->prev = (void*)0xFFFFFFFF;
 }
 
+/**
+ * @brief  初始化 list_del_init
+ * @param  node
+ * @retval None
+ */
 static inline void list_del_init(list_t *node)
 {
     __list_del_entry(node);
@@ -153,11 +163,10 @@ static inline void list_del_init(list_t *node)
 
 /**
  * @brief  Replace old node by new one
- * @param  old_node: The element to be replaced
- * @param  new_node: The new element to insert
+ * @param  old_node The element to be replaced
+ * @param  new_node The new element to insert
  * @retval None
- * 
- * If old_node was empty, it will be overwritten.
+ * @details  If old_node was empty, it will be overwritten.
  */
 static inline void list_replace(list_t *old_node, list_t *new_node)
 {
@@ -167,6 +176,12 @@ static inline void list_replace(list_t *old_node, list_t *new_node)
 	new_node->prev->next = new_node;
 }
 
+/**
+ * @brief  初始化 list_replace_init
+ * @param  old_node
+ * @param  new_node
+ * @retval None
+ */
 static inline void list_replace_init(list_t *old_node, list_t *new_node)
 {
 	list_replace(old_node, new_node);
@@ -175,8 +190,8 @@ static inline void list_replace_init(list_t *old_node, list_t *new_node)
 
 /**
  * @brief  Delete from one list and add as another's head
- * @param  node1: The entry to move
- * @param  node2: The head that will precede our entry
+ * @param  node1 The entry to move
+ * @param  node2 The head that will precede our entry
  * @retval None
  */
 static inline void list_move(list_t *node1, list_t *node2)
@@ -187,8 +202,8 @@ static inline void list_move(list_t *node1, list_t *node2)
 
 /**
  * @brief  Move a list before the specified head position
- * @param  node1: The entry to move
- * @param  node2: The head that will follow our entry
+ * @param  node1 The entry to move
+ * @param  node2 The head that will follow our entry
  * @retval None
  */
 static inline void list_move_tail(list_t *node1, list_t *node2)
@@ -199,8 +214,8 @@ static inline void list_move_tail(list_t *node1, list_t *node2)
 
 /**
  * @brief  Test whether node is the last entry in list head
- * @param  node: The entry to test
- * @param  head: The head of the list
+ * @param  node The entry to test
+ * @param  head The head of the list
  * @retval 1 if true, 0 if false
  */
 static inline int list_is_last(const list_t *node, const list_t *head)
@@ -210,7 +225,7 @@ static inline int list_is_last(const list_t *node, const list_t *head)
 
 /**
  * @brief  Test whether a list is empty
- * @param  head: The list to test
+ * @param  head The list to test
  * @retval 1 if empty, 0 if not empty
  */
 static inline int list_empty(const list_t *head)
@@ -218,7 +233,11 @@ static inline int list_empty(const list_t *head)
 	return head->next == head;
 }
 
-
+/**
+ * @brief  list_empty_careful
+ * @param  head
+ * @retval 返回值
+ */
 static inline int list_empty_careful(const list_t *head)
 {
 	list_t *next = head->next;
@@ -227,7 +246,7 @@ static inline int list_empty_careful(const list_t *head)
 
 /**
  * @brief  Test whether a list has just one entry
- * @param  head: The list to test
+ * @param  head The list to test
  * @retval 1 if singular, 0 if not singular
  */
 static inline int list_is_singular(const list_t *head)
@@ -503,10 +522,10 @@ static inline void INIT_HLIST_NODE(struct hlist_node *h)
 }
 
 /**
- * hlist_unhashed - Has node been removed from list and reinitialized?
- * @h: Node to be checked
- *
- * Not that not all removal functions will leave a node in unhashed
+ * @brief  Has node been removed from list and reinitialized?
+ * @param  h Node to be checked
+ * @retval 返回值
+ * @details  Not that not all removal functions will leave a node in unhashed
  * state.  For example, hlist_nulls_del_init_rcu() does leave the
  * node in unhashed state, but hlist_nulls_del() does not.
  */
@@ -764,15 +783,24 @@ static inline int hlist_unhashed(const struct hlist_node *h)
 //	hlist_for_each(pos, head)
 //		count++;
 
-//	return count;
-//}
-
+/**
+ * @brief  //	return count;
+ * @param  node
+ * @retval None
+ * //}
+ */
 
 static inline void slist_init(slist_t *node)
 {
     node->next = NULL;
 }
 
+/**
+ * @brief  slist_append
+ * @param  l
+ * @param  n
+ * @retval None
+ */
 static inline void slist_append(slist_t *l, slist_t *n)
 {
     struct slist_node *node;
@@ -785,12 +813,23 @@ static inline void slist_append(slist_t *l, slist_t *n)
     n->next = NULL;
 }
 
+/**
+ * @brief  slist_insert
+ * @param  l
+ * @param  n
+ * @retval None
+ */
 static inline void slist_insert(slist_t *l, slist_t *n)
 {
     n->next = l->next;
     l->next = n;
 }
 
+/**
+ * @brief  slist_len
+ * @param  l
+ * @retval 返回值
+ */
 static inline unsigned int slist_len(const slist_t *l)
 {
     unsigned int len = 0;
@@ -804,6 +843,12 @@ static inline unsigned int slist_len(const slist_t *l)
     return len;
 }
 
+/**
+ * @brief  slist_remove
+ * @param  l
+ * @param  n
+ * @retval 返回值
+ */
 static inline slist_t *slist_remove(slist_t *l, slist_t *n)
 {
     /* remove slist head */
@@ -816,11 +861,21 @@ static inline slist_t *slist_remove(slist_t *l, slist_t *n)
     return l;
 }
 
+/**
+ * @brief  slist_first
+ * @param  l
+ * @retval 返回值
+ */
 static inline slist_t *slist_first(slist_t *l)
 {
     return l->next;
 }
 
+/**
+ * @brief  slist_tail
+ * @param  l
+ * @retval 返回值
+ */
 static inline slist_t *slist_tail(slist_t *l)
 {
     while (l->next) l = l->next;
@@ -828,11 +883,21 @@ static inline slist_t *slist_tail(slist_t *l)
     return l;
 }
 
+/**
+ * @brief  slist_next
+ * @param  n
+ * @retval 返回值
+ */
 static inline slist_t *slist_next(slist_t *n)
 {
     return n->next;
 }
 
+/**
+ * @brief  slist_isempty
+ * @param  l
+ * @retval 返回值
+ */
 static inline int slist_isempty(slist_t *l)
 {
     return l->next == NULL;

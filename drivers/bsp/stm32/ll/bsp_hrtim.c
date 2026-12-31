@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_hrtim.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32 HRTIM驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_hrtim.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 HRTIM驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_hrtim.h"
 #include "bsp_conf.h"
@@ -25,22 +25,23 @@
 
 /* Private typedef -----------------------------------------------------------*/
 
-
 /* Private define ------------------------------------------------------------*/
 
-
 /* Private macro -------------------------------------------------------------*/
-
 
 /* Private variables ---------------------------------------------------------*/
 
 /* Exported variables  -------------------------------------------------------*/
 
-
 /* Private function prototypes -----------------------------------------------*/
 static void HRTIM_Fault_Configuration(void);
 
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  初始化 bsp_hrtim_init
+ * @param  None
+ * @retval 返回值
+ */
 int bsp_hrtim_init(void)
 {
     LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -196,9 +197,11 @@ int bsp_hrtim_init(void)
     return 0;
 }
 /**
-  * @brief  配置 HRTIM 故障保护，使用 COMP1 和 COMP3 作为源
-  * @note   需确保 COMP1 和 COMP3 已在其他地方被初始化并使能
-  */
+ * @brief  配置 HRTIM 故障保护，使用 COMP1 和 COMP3 作为源
+ * @param  None
+ * @retval None
+ * @note  需确保 COMP1 和 COMP3 已在其他地方被初始化并使能
+ */
 static void HRTIM_Fault_Configuration(void)
 {
     /* ============================================================ */
@@ -217,7 +220,6 @@ static void HRTIM_Fault_Configuration(void)
     /* 使能 Fault 4 通道 */
     LL_HRTIM_FLT_Enable(HRTIM1, LL_HRTIM_FAULT_4);
 
-
     /* ============================================================ */
     /* 配置 Fault 5 (对应 COMP3)                                     */
     /* ============================================================ */
@@ -227,6 +229,11 @@ static void HRTIM_Fault_Configuration(void)
     LL_HRTIM_FLT_Enable(HRTIM1, LL_HRTIM_FAULT_5);
 }
 
+/**
+ * @brief  tim_arr_from_ms
+ * @param  ms
+ * @retval 返回值
+ */
 uint16_t tim_arr_from_ms(uint32_t ms)
 {
     /* ticks = round(ms * f / 1000)  —— 用 +500 实现对 /1000 的四舍五入 */
@@ -243,13 +250,10 @@ uint16_t tim_arr_from_ms(uint32_t ms)
 }
 
 /**
- * @brief 从微秒值计算定时器ARR值（支持10us精度）
- *
- * @param[in] us 微秒值
- *
- * @return uint16_t 定时器ARR值
- *
- * @details 将微秒值转换为HRTIM定时器的ARR值，支持10us精度
+ * @brief  从微秒值计算定时器ARR值（支持10us精度）
+ * @param  us
+ * @retval uint16_t 定时器ARR值
+ * @details  将微秒值转换为HRTIM定时器的ARR值，支持10us精度
  */
 uint16_t tim_arr_from_us(uint32_t us)
 {

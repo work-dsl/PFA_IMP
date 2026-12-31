@@ -1,13 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_flash_test.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-11-03
-  * @brief       : STM32 internal Flash test code example
-  * @attention   : For testing only, remove in production environment
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_flash_test.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-11-03
+ * @brief     : STM32 internal Flash test code example
+ * @attention : For testing only, remove in production environment
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : Initial version.
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_flash.h"
 #include "mtd.h"
@@ -29,9 +34,10 @@ extern struct mtd_info bsp_flash_info;
 /* Exported functions --------------------------------------------------------*/
 
 /**
-  * @brief  Flash basic read/write test
-  * @retval 0=success, negative=failure
-  */
+ * @brief  Flash basic read/write test
+ * @param  None
+ * @retval 0=success, negative=failure
+ */
 int flash_basic_test(void)
 {
     uint8_t write_buf[TEST_DATA_SIZE];
@@ -136,9 +142,10 @@ int flash_basic_test(void)
 }
 
 /**
-  * @brief  Flash boundary test
-  * @retval 0=success, negative=failure
-  */
+ * @brief  Flash boundary test
+ * @param  None
+ * @retval 0=success, negative=failure
+ */
 int flash_boundary_test(void)
 {
     uint8_t buf[16];
@@ -170,9 +177,10 @@ int flash_boundary_test(void)
 }
 
 /**
-  * @brief  Run all Flash tests
-  * @retval 0=all passed, negative=some test failed
-  */
+ * @brief  Run all Flash tests
+ * @param  None
+ * @retval 0=all passed, negative=some test failed
+ */
 int run_all_flash_tests(void)
 {
     int ret;

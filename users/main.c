@@ -1,23 +1,20 @@
 /**
-  ******************************************************************************
-  * @copyright: Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file     : main.c
-  * @author   : ZJY
-  * @version  : V1.0
-  * @date     : 2025-12-16
-  * @brief    : 回路阻抗采集板应用入口
-  *                  1.初始化板级外设与业务模块
-  *                  2.周期主动上传回路阻抗、贴靠阻抗与负极板贴靠
-  *
-  * @attention: None
-  ******************************************************************************
-  * @history  :
-  *      V1.0 : 1.完成系统初始化与主循环调度
-  *
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : main.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-16
+ * @brief     : 回路阻抗采集板应用入口
+ *                   1.初始化板级外设与业务模块
+ *                   2.周期主动上传回路阻抗、贴靠阻抗与负极板贴靠
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.完成系统初始化与主循环调度
+ *
+ *******************************************************************************
+ */
 /*------------------------------ include --------------------------------------*/
 
 #include "board.h"
@@ -52,8 +49,6 @@
 
 /*------------------------------ typedef definition ---------------------------*/
 
-
-
 /*------------------------------ variables prototypes -------------------------*/
 
 #if (CONTACT_BOARD_STUB == 0)
@@ -70,10 +65,11 @@ static uint32_t g_loop_upload_round = 0U;
 
 #if (CONTACT_BOARD_STUB == 0)
 /**
- * @brief 贴靠阻抗采集板主动上传回调
- * @param cmd 上传命令码
- * @param data 上传载荷
- * @param len 载荷长度
+ * @brief  贴靠阻抗采集板主动上传回调
+ * @param  cmd 上传命令码
+ * @param  data 上传载荷
+ * @param  len 载荷长度
+ * @retval None
  */
 static void upload_callback(uint8_t cmd, const uint8_t *data, uint16_t len)
 {
@@ -86,8 +82,9 @@ static void upload_callback(uint8_t cmd, const uint8_t *data, uint16_t len)
 }
 
 /**
- * @brief 贴靠阻抗采集板异常复位回调（主机已清队列，即将重握手）
- * @param board_addr 从机地址，本回调未使用
+ * @brief  贴靠阻抗采集板异常复位回调（主机已清队列，即将重握手）
+ * @param  board_addr 从机地址，本回调未使用
+ * @retval None
  */
 static void contact_board_reset_callback(uint8_t board_addr)
 {
@@ -96,8 +93,9 @@ static void contact_board_reset_callback(uint8_t board_addr)
 }
 
 /**
- * @brief 贴靠阻抗采集板通信丢失回调，锁存对应故障
- * @param board_addr 从机地址，本回调未使用
+ * @brief  贴靠阻抗采集板通信丢失回调，锁存对应故障
+ * @param  board_addr 从机地址，本回调未使用
+ * @retval None
  */
 static void contact_board_lost_callback(uint8_t board_addr)
 {
@@ -105,8 +103,9 @@ static void contact_board_lost_callback(uint8_t board_addr)
     fault_set(FAULT_CODE_CONTACT_LOST);
 }
 /**
- * @brief 贴靠阻抗采集板主机观测进入就绪
- * @param board_addr 从机地址，本回调未使用
+ * @brief  贴靠阻抗采集板主机观测进入就绪
+ * @param  board_addr 从机地址，本回调未使用
+ * @retval None
  */
 static void contact_host_active_callback(uint8_t board_addr)
 {
@@ -116,8 +115,9 @@ static void contact_host_active_callback(uint8_t board_addr)
 #endif
 
 /**
- * @brief 判断当前是否允许产品主动上传
- * @return 1=允许，0=禁止（上传关闭、从机未就绪、故障或校准进行中）
+ * @brief  判断当前是否允许产品主动上传
+ * @param  None
+ * @retval 1=允许，0=禁止（上传关闭、从机未就绪、故障或校准进行中）
  */
 static uint8_t upload_allowed(void)
 {
@@ -133,9 +133,10 @@ static uint8_t upload_allowed(void)
 }
 
 /**
- * @brief 回路阻抗上传定时回调
- * @param arg 定时器参数，未使用
- * @note 仅在回路测量且采样就绪时发送；杆对循环放电按轮次发六对值
+ * @brief  回路阻抗上传定时回调
+ * @param  arg 定时器参数，未使用
+ * @retval None
+ * @note  仅在回路测量且采样就绪时发送；杆对循环放电按轮次发六对值
  */
 static void loop_imp_upload_timer_callback(void *arg)
 {
@@ -185,9 +186,10 @@ static void loop_imp_upload_timer_callback(void *arg)
 }
 
 /**
- * @brief 贴靠阻抗上传定时回调
- * @param arg 定时器参数，未使用
- * @note 仅在贴靠测量且采样就绪时发送 24 字节载荷
+ * @brief  贴靠阻抗上传定时回调
+ * @param  arg 定时器参数，未使用
+ * @retval None
+ * @note  仅在贴靠测量且采样就绪时发送 24 字节载荷
  */
 static void contact_imp_upload_timer_callback(void *arg)
 {
@@ -213,8 +215,9 @@ static void contact_imp_upload_timer_callback(void *arg)
 }
 
 /**
- * @brief 负极板贴靠上传定时回调
- * @param arg 定时器参数，未使用
+ * @brief  负极板贴靠上传定时回调
+ * @param  arg 定时器参数，未使用
+ * @retval None
  */
 static void neg_pad_upload_timer_callback(void *arg)
 {
@@ -231,7 +234,9 @@ static void neg_pad_upload_timer_callback(void *arg)
 /*------------------------------ application ----------------------------------*/
 
 /**
- * @brief 应用入口：初始化各模块后进入主循环调度
+ * @brief  应用入口：初始化各模块后进入主循环调度
+ * @param  None
+ * @retval 返回值
  */
 int main(void)
 {
@@ -331,8 +336,9 @@ int main(void)
 }
 
 /**
- * @brief ADC 窗口看门狗越界回调，转交负极板贴靠检测
- * @param hadc 触发回调的 ADC 句柄
+ * @brief  ADC 窗口看门狗越界回调，转交负极板贴靠检测
+ * @param  hadc 触发回调的 ADC 句柄
+ * @retval None
  */
 void HAL_ADC_LevelOutOfWindowCallback(ADC_HandleTypeDef* hadc)
 {

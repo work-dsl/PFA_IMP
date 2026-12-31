@@ -1,30 +1,27 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_comp.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-01
-  * @brief       : STM32比较器驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : STM32比较器驱动实现
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_comp.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-01
+ * @brief     : STM32比较器驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : STM32比较器驱动实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_comp.h"
 #include "board.h"
 
 /* Private typedef -----------------------------------------------------------*/
 
-
 /* Private define ------------------------------------------------------------*/
 
-
 /* Private macro -------------------------------------------------------------*/
-
 
 /* Private variables ---------------------------------------------------------*/
 COMP_HandleTypeDef hcomp1;
@@ -32,11 +29,14 @@ COMP_HandleTypeDef hcomp3;
 
 /* Exported variables  -------------------------------------------------------*/
 
-
 /* Private function prototypes -----------------------------------------------*/
 
-
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  MX_COMP1_Init
+ * @param  None
+ * @retval None
+ */
 void MX_COMP1_Init(void)
 {
     hcomp1.Instance = COMP1;
@@ -52,6 +52,11 @@ void MX_COMP1_Init(void)
     }
 }
 
+/**
+ * @brief  MX_COMP3_Init
+ * @param  None
+ * @retval None
+ */
 void MX_COMP3_Init(void)
 {
     hcomp3.Instance = COMP3;
@@ -67,6 +72,11 @@ void MX_COMP3_Init(void)
     }
 }
 
+/**
+ * @brief  HAL_COMP_MspInit
+ * @param  compHandle
+ * @retval None
+ */
 void HAL_COMP_MspInit(COMP_HandleTypeDef* compHandle)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -103,6 +113,11 @@ void HAL_COMP_MspInit(COMP_HandleTypeDef* compHandle)
     }
 }
 
+/**
+ * @brief  HAL_COMP_MspDeInit
+ * @param  compHandle
+ * @retval None
+ */
 void HAL_COMP_MspDeInit(COMP_HandleTypeDef* compHandle)
 {
 
@@ -123,8 +138,10 @@ void HAL_COMP_MspDeInit(COMP_HandleTypeDef* compHandle)
 }
 
 /**
-  * @brief This function handles COMP1, COMP2 and COMP3 interrupts through EXTI lines 21, 22 and 29.
-  */
+ * @brief  This function handles COMP1, COMP2 and COMP3 interrupts through EXTI lines 21, 22 and 29.
+ * @param  None
+ * @retval None
+ */
 void COMP1_2_3_IRQHandler(void)
 {
     HAL_COMP_IRQHandler(&hcomp1);
@@ -132,5 +149,4 @@ void COMP1_2_3_IRQHandler(void)
 }
 
 /* Private functions ---------------------------------------------------------*/
-
 

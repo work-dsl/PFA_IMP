@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : pwm.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @data        : 2025-05-28
-  * @brief       : pwm driver
-  * @attattention: None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.add pwm driver
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : pwm.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-05-28
+ * @brief     : pwm driver
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.add pwm driver
+ *
+ *******************************************************************************
+ */
 #ifndef __PWM_H__
 #define __PWM_H__
 
@@ -165,11 +165,11 @@ int pwm_adjust_config(struct pwm_device *pwm);
 int pwm_register_device(struct pwm_device *pwm);
 
 /**
- * pwm_get_state() - retrieve the current PWM state
- * @pwm: PWM device
- * @state: state to fill with the current PWM state
- *
- * The returned PWM state represents the state that was applied by a previous call to
+ * @brief  retrieve the current PWM state
+ * @param  pwm PWM device
+ * @param  state state to fill with the current PWM state
+ * @retval None
+ * @details  The returned PWM state represents the state that was applied by a previous call to
  * pwm_apply_might_sleep(). Drivers may have to slightly tweak that state before programming it to
  * hardware. If pwm_apply_might_sleep() was never called, this returns either the current hardware
  * state (if supported) or the default settings.
@@ -181,9 +181,9 @@ static inline void pwm_get_state(const struct pwm_device *pwm,
 }
 
 /**
- * @brief 检查PWM设备是否使能
- * @param pwm: PWM设备指针
- * @return true: 已使能; false: 未使能
+ * @brief  检查PWM设备是否使能
+ * @param  pwm PWM设备指针
+ * @retval true: 已使能; false: 未使能
  */
 static inline bool pwm_is_enabled(const struct pwm_device *pwm)
 {
@@ -195,9 +195,9 @@ static inline bool pwm_is_enabled(const struct pwm_device *pwm)
 }
 
 /**
- * @brief 获取PWM周期值（纳秒）
- * @param pwm: PWM设备指针
- * @return 周期值（纳秒）
+ * @brief  获取PWM周期值（纳秒）
+ * @param  pwm PWM设备指针
+ * @retval 周期值（纳秒）
  */
 static inline uint64_t pwm_get_period(const struct pwm_device *pwm)
 {
@@ -209,9 +209,9 @@ static inline uint64_t pwm_get_period(const struct pwm_device *pwm)
 }
 
 /**
- * @brief 获取PWM占空比值（纳秒）
- * @param pwm: PWM设备指针
- * @return 占空比值（纳秒）
+ * @brief  获取PWM占空比值（纳秒）
+ * @param  pwm PWM设备指针
+ * @retval 占空比值（纳秒）
  */
 static inline uint64_t pwm_get_duty_cycle(const struct pwm_device *pwm)
 {
@@ -223,9 +223,9 @@ static inline uint64_t pwm_get_duty_cycle(const struct pwm_device *pwm)
 }
 
 /**
- * @brief 获取PWM极性
- * @param pwm: PWM设备指针
- * @return PWM极性枚举值
+ * @brief  获取PWM极性
+ * @param  pwm PWM设备指针
+ * @retval PWM极性枚举值
  */
 static inline enum pwm_polarity pwm_get_polarity(const struct pwm_device *pwm)
 {
@@ -236,6 +236,12 @@ static inline enum pwm_polarity pwm_get_polarity(const struct pwm_device *pwm)
 	return state.polarity;
 }
 
+/**
+ * @brief  获取 pwm_get_args
+ * @param  pwm
+ * @param  args
+ * @retval None
+ */
 static inline void pwm_get_args(const struct pwm_device *pwm,
 				struct pwm_args *args)
 {
@@ -243,11 +249,11 @@ static inline void pwm_get_args(const struct pwm_device *pwm,
 }
 
 /**
- * pwm_init_state() - prepare a new state to be applied with pwm_apply_might_sleep()
- * @pwm: PWM device
- * @state: state to fill with the prepared PWM state
- *
- * This functions prepares a state that can later be tweaked and applied
+ * @brief  prepare a new state to be applied with pwm_apply_might_sleep()
+ * @param  pwm PWM device
+ * @param  state state to fill with the prepared PWM state
+ * @retval None
+ * @details  This functions prepares a state that can later be tweaked and applied
  * to the PWM device with pwm_apply_might_sleep(). This is a convenient function
  * that first retrieves the current PWM state and the replaces the period
  * and polarity fields with the reference values defined in pwm->args.
@@ -277,11 +283,11 @@ static inline void pwm_init_state(const struct pwm_device *pwm,
 }
 
 /**
- * pwm_get_relative_duty_cycle - 计算相对占空比（四舍五入）
- * @state: PWM 状态
- * @scale: 缩放基准（如 100 表示百分比，top 值表示硬件计数上限）
- *
- * 返回值：0 ~ scale 的整数
+ * @brief  计算相对占空比（四舍五入）
+ * @param  state PWM 状态
+ * @param  scale 缩放基准（如 100 表示百分比，top 值表示硬件计数上限）
+ * @retval 返回值
+ * @details  返回值：0 ~ scale 的整数
  */
 static inline uint32_t pwm_get_relative_duty_cycle(const struct pwm_state *state,
                                                     uint32_t scale)
@@ -295,12 +301,12 @@ static inline uint32_t pwm_get_relative_duty_cycle(const struct pwm_state *state
 }
 
 /**
- * pwm_set_relative_duty_cycle() - Set a relative duty cycle value
- * @state: PWM state to fill
- * @duty_cycle: relative duty cycle value
- * @scale: scale in which @duty_cycle is expressed
- *
- * This functions converts a relative into an absolute duty cycle (expressed
+ * @brief  Set a relative duty cycle value
+ * @param  state PWM state to fill
+ * @param  duty_cycle relative duty cycle value
+ * @param  scale scale in which @duty_cycle is expressed
+ * @retval 返回值
+ * @details  This functions converts a relative into an absolute duty cycle (expressed
  * in nanoseconds), and puts the result in state->duty_cycle.
  *
  * For example if you want to configure a 50% duty cycle, call:
@@ -327,10 +333,10 @@ static inline int pwm_set_relative_duty_cycle(struct pwm_state *state,
 }
 
 /**
- * pwm_enable() - start a PWM output toggling
- * @pwm: PWM device
- *
- * Returns: 0 on success or a negative error code on failure.
+ * @brief  start a PWM output toggling
+ * @param  pwm PWM device
+ * @retval 返回值
+ * @details  Returns: 0 on success or a negative error code on failure.
  */
 static inline int pwm_enable(struct pwm_device *pwm)
 {
@@ -348,8 +354,9 @@ static inline int pwm_enable(struct pwm_device *pwm)
 }
 
 /**
- * pwm_disable() - stop a PWM output toggling
- * @pwm: PWM device
+ * @brief  stop a PWM output toggling
+ * @param  pwm PWM device
+ * @retval None
  */
 static inline void pwm_disable(struct pwm_device *pwm)
 {
@@ -367,16 +374,15 @@ static inline void pwm_disable(struct pwm_device *pwm)
 }
 
 /**
- * pwm_might_sleep() - is pwm_apply_atomic() supported?
- * @pwm: PWM device
- *
- * Returns: false if pwm_apply_atomic() can be called from atomic context.
+ * @brief  is pwm_apply_atomic() supported?
+ * @param  pwm PWM device
+ * @retval 返回值
+ * @details  Returns: false if pwm_apply_atomic() can be called from atomic context.
  */
 static inline bool pwm_might_sleep(struct pwm_device *pwm)
 {
 	return !pwm->chip->atomic;
 }
-
 
 #ifdef __cplusplus
 }

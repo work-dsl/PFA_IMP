@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : serial.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-27
-  * @brief       : Generic serial port driver interface
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Enhanced interface and improved documentation
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : serial.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-27
+ * @brief     : Generic serial port driver interface
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Enhanced interface and improved documentation
+ *
+ *******************************************************************************
+ */
 #ifndef __SERIAL_H__
 #define __SERIAL_H__
 
@@ -139,9 +140,6 @@ typedef struct serial{
 /* Exported variable prototypes ----------------------------------------------*/
 
 /* Exported function prototypes ----------------------------------------------*/
-/**
- * @brief Serial device management functions
- */
 serial_t* serial_find    (const char *name);
 int       serial_open    (serial_t *port);
 void      serial_close   (serial_t *port);
@@ -149,10 +147,6 @@ int       serial_read    (serial_t *port, void *buffer, size_t size);
 int       serial_write   (serial_t *port, const void *buffer, size_t size);
 int       serial_control (serial_t *port, int cmd, void *arg);
 
-
-/**
- * @brief Hardware-specific functions (called by low-level drivers)
- */
 int  hw_serial_register     (serial_t *port, const char *name);
 void hw_serial_rx_done_isr  (serial_t *port, const uint8_t *buf, uint16_t size);
 void hw_serial_tx_done_isr  (serial_t *port);

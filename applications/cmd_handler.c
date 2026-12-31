@@ -1,14 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : cmd_handler.c
-  * @brief       : 命令处理服务实现
-  * @details     本文件实现了cmd_handler.h中定义的命令处理功能。
-  *              职责：
-  *              - 根据命令码分发到具体处理函数
-  *              - 调用业务模块接口
-  *              - 构建统一格式的响应数据
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : cmd_handler.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-12-31
+ * @brief     : 命令处理服务实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "cmd_handler.h"
@@ -138,8 +142,9 @@ static void cmd_cal_restore_measuring(void);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 设置响应回调函数
- * @param cb 回调函数指针
+ * @brief  设置响应回调函数
+ * @param  cb 回调函数指针
+ * @retval None
  */
 void cmd_handler_set_response_callback(cmd_response_cb_t cb)
 {
@@ -147,7 +152,11 @@ void cmd_handler_set_response_callback(cmd_response_cb_t cb)
 }
 
 /**
- * @brief 处理获取软件版本命令
+ * @brief  处理获取软件版本命令
+ * @param  payload
+ * @param  len
+ * @param  result
+ * @retval None
  */
 void cmd_handle_get_software_version(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -167,7 +176,11 @@ void cmd_handle_get_software_version(const uint8_t *payload, uint16_t len, cmd_r
 }
 
 /**
- * @brief 处理设置硬件版本命令
+ * @brief  处理设置硬件版本命令
+ * @param  payload
+ * @param  len
+ * @param  result
+ * @retval None
  */
 void cmd_handle_set_hardware_version(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -194,7 +207,11 @@ void cmd_handle_set_hardware_version(const uint8_t *payload, uint16_t len, cmd_r
 }
 
 /**
- * @brief 处理获取硬件版本命令
+ * @brief  处理获取硬件版本命令
+ * @param  payload
+ * @param  len
+ * @param  result
+ * @retval None
  */
 void cmd_handle_get_hardware_version(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -213,7 +230,11 @@ void cmd_handle_get_hardware_version(const uint8_t *payload, uint16_t len, cmd_r
 }
 
 /**
- * @brief 处理设置序列号命令
+ * @brief  处理设置序列号命令
+ * @param  payload
+ * @param  len
+ * @param  result
+ * @retval None
  */
 void cmd_handle_set_serial_number(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -240,7 +261,11 @@ void cmd_handle_set_serial_number(const uint8_t *payload, uint16_t len, cmd_resu
 }
 
 /**
- * @brief 处理获取序列号命令
+ * @brief  处理获取序列号命令
+ * @param  payload
+ * @param  len
+ * @param  result
+ * @retval None
  */
 void cmd_handle_get_serial_number(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -265,10 +290,11 @@ void cmd_handle_get_serial_number(const uint8_t *payload, uint16_t len, cmd_resu
 }
 
 /**
- * @brief 处理系统复位命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理系统复位命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_soft_reset(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -292,10 +318,11 @@ void cmd_handle_soft_reset(const uint8_t *payload, uint16_t len, cmd_result_t *r
 }
 
 /**
- * @brief 处理系统自检命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理系统自检命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_self_check(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -339,10 +366,11 @@ void cmd_handle_self_check(const uint8_t *payload, uint16_t len, cmd_result_t *r
 }
 
 /**
- * @brief 处理查询自检结果命令
- * @param payload 数据载荷，未使用
- * @param len 数据载荷长度，须为 0
- * @param result 命令处理结果；进行中返回 0x11，否则返回最近一次结果
+ * @brief  处理查询自检结果命令
+ * @param  payload 数据载荷，未使用
+ * @param  len 数据载荷长度，须为 0
+ * @param  result 命令处理结果；进行中返回 0x11，否则返回最近一次结果
+ * @retval None
  */
 void cmd_handle_get_self_check_result(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -371,10 +399,11 @@ void cmd_handle_get_self_check_result(const uint8_t *payload, uint16_t len, cmd_
 }
 
 /**
- * @brief 处理低功耗模式命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理低功耗模式命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_low_power_mode(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -387,10 +416,11 @@ void cmd_handle_low_power_mode(const uint8_t *payload, uint16_t len, cmd_result_
 }
 
 /**
- * @brief 处理在线升级命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理在线升级命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_iap(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -403,10 +433,11 @@ void cmd_handle_iap(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 }
 
 /**
- * @brief 处理查询在线升级结果命令，当前不支持
- * @param payload 数据载荷，未使用
- * @param len 数据载荷长度，未使用
- * @param result 命令处理结果，应答为不支持
+ * @brief  处理查询在线升级结果命令，当前不支持
+ * @param  payload 数据载荷，未使用
+ * @param  len 数据载荷长度，未使用
+ * @param  result 命令处理结果，应答为不支持
+ * @retval None
  */
 void cmd_handle_get_iap_result(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -419,10 +450,11 @@ void cmd_handle_get_iap_result(const uint8_t *payload, uint16_t len, cmd_result_
 }
 
 /**
- * @brief 处理上传模式命令
- * @param payload 数据载荷（1字节：1=开启周期主动上传，0=关闭，仅保留查询）
- * @param len 数据载荷长度
- * @param result 命令处理结果
+ * @brief  处理上传模式命令
+ * @param  payload 数据载荷（1字节：1=开启周期主动上传，0=关闭，仅保留查询）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_upload_mode(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -449,10 +481,11 @@ void cmd_handle_upload_mode(const uint8_t *payload, uint16_t len, cmd_result_t *
 }
 
 /**
- * @brief 处理查询故障状态（0x12）
- * @param payload 数据载荷（无）
- * @param len 数据载荷长度
- * @param result 命令处理结果
+ * @brief  处理查询故障状态（0x12）
+ * @param  payload 数据载荷（无）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_get_fault(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -472,8 +505,9 @@ void cmd_handle_get_fault(const uint8_t *payload, uint16_t len, cmd_result_t *re
 }
 
 /**
- * @brief 获取回路阻抗数据主动上传使能状态
- * @return 1=使能，0=禁用
+ * @brief  获取回路阻抗数据主动上传使能状态
+ * @param  None
+ * @retval 1=使能，0=禁用
  */
 uint8_t cmd_get_loop_imp_upload_enable(void)
 {
@@ -481,8 +515,9 @@ uint8_t cmd_get_loop_imp_upload_enable(void)
 }
 
 /**
- * @brief 查询是否有在途校准
- * @return 1=校准进行中，0=空闲
+ * @brief  查询是否有在途校准
+ * @param  None
+ * @retval 1=校准进行中，0=空闲
  */
 uint8_t cmd_cal_is_busy(void)
 {
@@ -495,9 +530,10 @@ uint8_t cmd_cal_is_busy(void)
 }
 
 /**
- * @brief 查询回路测量采样是否已就绪
- * @return 1=可读取或上传，0=尚未就绪
- * @note 杆对循环放电以完整轮次为门槛；否则进入回路测量后等待固定时间窗
+ * @brief  查询回路测量采样是否已就绪
+ * @param  None
+ * @retval 1=可读取或上传，0=尚未就绪
+ * @note  杆对循环放电以完整轮次为门槛；否则进入回路测量后等待固定时间窗
  */
 uint8_t cmd_loop_sample_ready(void)
 {
@@ -514,8 +550,9 @@ uint8_t cmd_loop_sample_ready(void)
 }
 
 /**
- * @brief 查询贴靠测量采样是否已就绪
- * @return 1=可读取或上传，0=尚未就绪
+ * @brief  查询贴靠测量采样是否已就绪
+ * @param  None
+ * @retval 1=可读取或上传，0=尚未就绪
  */
 uint8_t cmd_contact_sample_ready(void)
 {
@@ -527,7 +564,9 @@ uint8_t cmd_contact_sample_ready(void)
 }
 
 /**
- * @brief 上位机重新握手时中止在途校准与自检，并停止回路测量
+ * @brief  上位机重新握手时中止在途校准与自检，并停止回路测量
+ * @param  None
+ * @retval None
  */
 void cmd_handler_on_host_reshake(void)
 {
@@ -546,8 +585,9 @@ void cmd_handler_on_host_reshake(void)
 }
 
 /**
- * @brief 设置阻抗数据主动上传使能
- * @param enable 1=使能，0=禁用
+ * @brief  设置阻抗数据主动上传使能
+ * @param  enable 1=使能，0=禁用
+ * @retval None
  */
 void cmd_set_loop_imp_upload_enable(uint8_t enable)
 {
@@ -555,10 +595,11 @@ void cmd_set_loop_imp_upload_enable(uint8_t enable)
 }
 
 /**
- * @brief 处理状态上传命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理状态上传命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_status_upload(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -572,12 +613,12 @@ void cmd_handle_status_upload(const uint8_t *payload, uint16_t len, cmd_result_t
     LOG_D("Status upload received (no ACK required)");
 }
 
-
 /**
- * @brief 处理选择导管命令
- * @param payload 数据载荷（2字节）
- * @param len 数据载荷长度
- * @param result 命令处理结果
+ * @brief  处理选择导管命令
+ * @param  payload 数据载荷（2字节）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_select_catheter(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -621,10 +662,11 @@ void cmd_handle_select_catheter(const uint8_t *payload, uint16_t len, cmd_result
 }
 
 /**
- * @brief 处理获取导管信息命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理获取导管信息命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_get_catheter_info(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -655,10 +697,11 @@ void cmd_handle_get_catheter_info(const uint8_t *payload, uint16_t len, cmd_resu
 }
 
 /**
- * @brief 处理设置工作模式命令
- * @param payload 数据载荷（1字节：工作模式）
- * @param len 数据载荷长度
- * @param result 命令处理结果
+ * @brief  处理设置工作模式命令
+ * @param  payload 数据载荷（1字节：工作模式）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_set_work_mode(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -719,10 +762,11 @@ void cmd_handle_set_work_mode(const uint8_t *payload, uint16_t len, cmd_result_t
 }
 
 /**
- * @brief 处理获取工作模式命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理获取工作模式命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_get_work_mode(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -748,10 +792,11 @@ void cmd_handle_get_work_mode(const uint8_t *payload, uint16_t len, cmd_result_t
 }
 
 /**
- * @brief 处理端口控制命令（电极位图控制）
- * @param payload 数据载荷（4字节：电极位图，小端序）
- * @param len 数据载荷长度
- * @param result 命令处理结果
+ * @brief  处理端口控制命令（电极位图控制）
+ * @param  payload 数据载荷（4字节：电极位图，小端序）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_port_ctrl(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -792,10 +837,11 @@ void cmd_handle_port_ctrl(const uint8_t *payload, uint16_t len, cmd_result_t *re
 }
 
 /**
- * @brief 处理查询电极位图命令
- * @param payload 数据载荷，未使用
- * @param len 数据载荷长度，须为 0
- * @param result 命令处理结果，载荷为 4 字节小端电极位图
+ * @brief  处理查询电极位图命令
+ * @param  payload 数据载荷，未使用
+ * @param  len 数据载荷长度，须为 0
+ * @param  result 命令处理结果，载荷为 4 字节小端电极位图
+ * @retval None
  */
 void cmd_handle_get_elec_bitmap(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -819,12 +865,13 @@ void cmd_handle_get_elec_bitmap(const uint8_t *payload, uint16_t len, cmd_result
 }
 
 /**
- * @brief 处理设置杆对循环放电使能命令（0x43）
- * @param payload 数据载荷（1字节：0x00=失能，0x01=使能）
- * @param len 数据载荷长度
- * @param result 命令处理结果
- * @note 仅标测、贴靠测量下可写；回路测量与放电准备下应答 0x12；
- *       使能须满足导管类型合法、拓扑为奇杆对偶杆、位图为合法全通值，否则 0x03。
+ * @brief  处理设置杆对循环放电使能命令（0x43）
+ * @param  payload 数据载荷（1字节：0x00=失能，0x01=使能）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
+ * @note  仅标测、贴靠测量下可写；回路测量与放电准备下应答 0x12；
+ * 使能须满足导管类型合法、拓扑为奇杆对偶杆、位图为合法全通值，否则 0x03。
  */
 void cmd_handle_set_pair_cycle(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -876,12 +923,13 @@ void cmd_handle_set_pair_cycle(const uint8_t *payload, uint16_t len, cmd_result_
 }
 
 /**
- * @brief 处理获取回路阻抗数据命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
- * @note 0x43 使能时返回 6 个杆对的值（下标 0~5 = 1-2、2-3、3-4、4-5、5-6、6-1），
- *       失能时返回 1 个并联值。
+ * @brief  处理获取回路阻抗数据命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
+ * @note  0x43 使能时返回 6 个杆对的值（下标 0~5 = 1-2、2-3、3-4、4-5、5-6、6-1），
+ * 失能时返回 1 个并联值。
  */
 void cmd_handle_get_loop_imp_data(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -921,10 +969,11 @@ void cmd_handle_get_loop_imp_data(const uint8_t *payload, uint16_t len, cmd_resu
 }
 
 /**
- * @brief 处理获取贴靠阻抗数据命令
- * @param payload 数据载荷（未使用）
- * @param len 数据载荷长度（未使用）
- * @param result 命令处理结果
+ * @brief  处理获取贴靠阻抗数据命令
+ * @param  payload 数据载荷（未使用）
+ * @param  len 数据载荷长度（未使用）
+ * @param  result 命令处理结果
+ * @retval None
  */
 void cmd_handle_get_contact_imp_data(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -950,11 +999,12 @@ void cmd_handle_get_contact_imp_data(const uint8_t *payload, uint16_t len, cmd_r
 }
 
 /**
- * @brief 处理自检继电器控制命令
- * @param payload 数据载荷（1 字节：0=断开，1=导通）
- * @param len 数据载荷长度
- * @param result 命令处理结果
- * @note 放电准备下禁止导通；本命令不控制负极板贴靠检测开关
+ * @brief  处理自检继电器控制命令
+ * @param  payload 数据载荷（1 字节：0=断开，1=导通）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
+ * @note  放电准备下禁止导通；本命令不控制负极板贴靠检测开关
  */
 void cmd_handle_ctrl_self_check_relay(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -982,10 +1032,11 @@ void cmd_handle_ctrl_self_check_relay(const uint8_t *payload, uint16_t len, cmd_
 }
 
 /**
- * @brief 处理查询负极板贴靠命令
- * @param payload 数据载荷，未使用
- * @param len 数据载荷长度，须为 0
- * @param result 命令处理结果，载荷为两路负极板贴靠状态
+ * @brief  处理查询负极板贴靠命令
+ * @param  payload 数据载荷，未使用
+ * @param  len 数据载荷长度，须为 0
+ * @param  result 命令处理结果，载荷为两路负极板贴靠状态
+ * @retval None
  */
 void cmd_handle_get_neg_pad_state(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -1010,11 +1061,12 @@ void cmd_handle_get_neg_pad_state(const uint8_t *payload, uint16_t len, cmd_resu
 }
 
 /**
- * @brief 处理校准会话进入/退出命令
- * @param payload 数据载荷（2 字节：控制码 + 校准类型）
- * @param len 数据载荷长度
- * @param result 命令处理结果
- * @note 进入时按校准类型启停回路测量并丢弃旧校准阻抗；退出时恢复进入前测量状态
+ * @brief  处理校准会话进入/退出命令
+ * @param  payload 数据载荷（2 字节：控制码 + 校准类型）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
+ * @note  进入时按校准类型启停回路测量并丢弃旧校准阻抗；退出时恢复进入前测量状态
  */
 void cmd_handle_imp_cal_session(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -1089,11 +1141,12 @@ void cmd_handle_imp_cal_session(const uint8_t *payload, uint16_t len, cmd_result
 }
 
 /**
- * @brief 处理写入校准阻抗命令
- * @param payload 数据载荷（2 字节小端校准阻抗）
- * @param len 数据载荷长度
- * @param result 命令处理结果
- * @note 仅回路阻抗采集校准与贴靠阻抗采集校准需要夹具值；中性电极检测校准不使用本命令
+ * @brief  处理写入校准阻抗命令
+ * @param  payload 数据载荷（2 字节小端校准阻抗）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果
+ * @retval None
+ * @note  仅回路阻抗采集校准与贴靠阻抗采集校准需要夹具值；中性电极检测校准不使用本命令
  */
 void cmd_handle_set_imp_cal_value(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -1140,11 +1193,12 @@ void cmd_handle_set_imp_cal_value(const uint8_t *payload, uint16_t len, cmd_resu
 }
 
 /**
- * @brief 处理启动/停止校准命令
- * @param payload 数据载荷（2 字节：同步字节 + 动作）
- * @param len 数据载荷长度
- * @param result 命令处理结果，成功时返回预计耗时
- * @note 须已处于对应校准会话；回路与贴靠启动前须先写入校准阻抗
+ * @brief  处理启动/停止校准命令
+ * @param  payload 数据载荷（2 字节：同步字节 + 动作）
+ * @param  len 数据载荷长度
+ * @param  result 命令处理结果，成功时返回预计耗时
+ * @retval None
+ * @note  须已处于对应校准会话；回路与贴靠启动前须先写入校准阻抗
  */
 void cmd_handle_ctrl_imp_cal(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -1257,10 +1311,11 @@ void cmd_handle_ctrl_imp_cal(const uint8_t *payload, uint16_t len, cmd_result_t 
 }
 
 /**
- * @brief 处理查询校准结果命令
- * @param payload 数据载荷，未使用
- * @param len 数据载荷长度，须为 0
- * @param result 命令处理结果；进行中返回 0x11，否则返回最近一次结果
+ * @brief  处理查询校准结果命令
+ * @param  payload 数据载荷，未使用
+ * @param  len 数据载荷长度，须为 0
+ * @param  result 命令处理结果；进行中返回 0x11，否则返回最近一次结果
+ * @retval None
  */
 void cmd_handle_get_imp_cal_result(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -1290,10 +1345,11 @@ void cmd_handle_get_imp_cal_result(const uint8_t *payload, uint16_t len, cmd_res
 }
 
 /**
- * @brief 处理查询校准完成标志命令
- * @param payload 数据载荷，未使用
- * @param len 数据载荷长度，须为 0
- * @param result 命令处理结果，bit0 回路、bit1 贴靠、bit2 中性电极
+ * @brief  处理查询校准完成标志命令
+ * @param  payload 数据载荷，未使用
+ * @param  len 数据载荷长度，须为 0
+ * @param  result 命令处理结果，bit0 回路、bit1 贴靠、bit2 中性电极
+ * @retval None
  */
 void cmd_handle_get_imp_cal_status(const uint8_t *payload, uint16_t len, cmd_result_t *result)
 {
@@ -1324,7 +1380,9 @@ void cmd_handle_get_imp_cal_status(const uint8_t *payload, uint16_t len, cmd_res
 }
 
 /**
- * @brief 轮询自检与在途校准：完成、失败或超时后记录结果并主动上传
+ * @brief  轮询自检与在途校准：完成、失败或超时后记录结果并主动上传
+ * @param  None
+ * @retval None
  */
 void cmd_handler_calibration_task(void)
 {
@@ -1396,8 +1454,9 @@ void cmd_handler_calibration_task(void)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 主动上传校准结果
- * @param status 校准结果码
+ * @brief  主动上传校准结果
+ * @param  status 校准结果码
+ * @retval None
  */
 static void cmd_upload_imp_cal_status(uint8_t status)
 {
@@ -1406,8 +1465,9 @@ static void cmd_upload_imp_cal_status(uint8_t status)
 }
 
 /**
- * @brief 校准会话内拒绝会改写端口现场的命令
- * @param result 命令处理结果，填入工作模式异常
+ * @brief  校准会话内拒绝会改写端口现场的命令
+ * @param  result 命令处理结果，填入工作模式异常
+ * @retval None
  */
 static void cmd_cal_reject_if_session(cmd_result_t *result)
 {
@@ -1416,9 +1476,10 @@ static void cmd_cal_reject_if_session(cmd_result_t *result)
 }
 
 /**
- * @brief 填写成功应答及 2 字节小端预计耗时
- * @param result 命令处理结果
- * @param t_ms 预计耗时，单位毫秒
+ * @brief  填写成功应答及 2 字节小端预计耗时
+ * @param  result 命令处理结果
+ * @param  t_ms 预计耗时，单位毫秒
+ * @retval None
  */
 static void cmd_cal_fill_texec(cmd_result_t *result, uint16_t t_ms)
 {
@@ -1429,8 +1490,9 @@ static void cmd_cal_fill_texec(cmd_result_t *result, uint16_t t_ms)
 }
 
 /**
- * @brief 按当前校准类型返回预计耗时
- * @return 超时时间，单位毫秒
+ * @brief  按当前校准类型返回预计耗时
+ * @param  None
+ * @retval 超时时间，单位毫秒
  */
 static uint16_t cmd_cal_texec_ms(void)
 {
@@ -1446,10 +1508,11 @@ static uint16_t cmd_cal_texec_ms(void)
 }
 
 /**
- * @brief 将本次应答写入指定事务槽，供相同同步字节重放
- * @param slot 事务槽编号
- * @param sync 命令同步字节
- * @param result 本次命令处理结果
+ * @brief  将本次应答写入指定事务槽，供相同同步字节重放
+ * @param  slot 事务槽编号
+ * @param  sync 命令同步字节
+ * @param  result 本次命令处理结果
+ * @retval None
  */
 static void cmd_txn_store(uint8_t slot, uint8_t sync, const cmd_result_t *result)
 {
@@ -1474,11 +1537,11 @@ static void cmd_txn_store(uint8_t slot, uint8_t sync, const cmd_result_t *result
 }
 
 /**
- * @brief 若同步字节与槽内记录相同则回放上次应答
- * @param slot 事务槽编号
- * @param sync 命令同步字节
- * @param result 用于填回上次应答
- * @return 1=已重放，0=需按新事务处理
+ * @brief  若同步字节与槽内记录相同则回放上次应答
+ * @param  slot 事务槽编号
+ * @param  sync 命令同步字节
+ * @param  result 用于填回上次应答
+ * @retval 1=已重放，0=需按新事务处理
  */
 static uint8_t cmd_txn_replay(uint8_t slot, uint8_t sync, cmd_result_t *result)
 {
@@ -1500,9 +1563,10 @@ static uint8_t cmd_txn_replay(uint8_t slot, uint8_t sync, cmd_result_t *result)
 }
 
 /**
- * @brief 将校准控制命令的应答写入校准事务槽
- * @param sync 命令同步字节
- * @param result 本次命令处理结果
+ * @brief  将校准控制命令的应答写入校准事务槽
+ * @param  sync 命令同步字节
+ * @param  result 本次命令处理结果
+ * @retval None
  */
 static void cmd_cal_store_txn(uint8_t sync, const cmd_result_t *result)
 {
@@ -1510,10 +1574,10 @@ static void cmd_cal_store_txn(uint8_t sync, const cmd_result_t *result)
 }
 
 /**
- * @brief 重放校准控制命令的上次应答
- * @param sync 命令同步字节
- * @param result 用于填回上次应答
- * @return 1=已重放，0=需按新事务处理
+ * @brief  重放校准控制命令的上次应答
+ * @param  sync 命令同步字节
+ * @param  result 用于填回上次应答
+ * @retval 1=已重放，0=需按新事务处理
  */
 static uint8_t cmd_cal_replay_txn(uint8_t sync, cmd_result_t *result)
 {
@@ -1521,9 +1585,9 @@ static uint8_t cmd_cal_replay_txn(uint8_t sync, cmd_result_t *result)
 }
 
 /**
- * @brief 校验版本字符串是否为 X.Y.Z 形式
- * @param text 长度为 CMD_VERSION_LEN 的版本字节
- * @return 1=合法，0=非法
+ * @brief  校验版本字符串是否为 X.Y.Z 形式
+ * @param  text 长度为 CMD_VERSION_LEN 的版本字节
+ * @retval 1=合法，0=非法
  */
 static uint8_t cmd_version_ok(const uint8_t *text)
 {
@@ -1544,9 +1608,9 @@ static uint8_t cmd_version_ok(const uint8_t *text)
 }
 
 /**
- * @brief 校验序列号是否为 SN 加 10 位数字
- * @param text 长度为 CMD_SN_LEN 的序列号字节
- * @return 1=合法，0=非法
+ * @brief  校验序列号是否为 SN 加 10 位数字
+ * @param  text 长度为 CMD_SN_LEN 的序列号字节
+ * @retval 1=合法，0=非法
  */
 static uint8_t cmd_sn_ok(const uint8_t *text)
 {
@@ -1564,9 +1628,10 @@ static uint8_t cmd_sn_ok(const uint8_t *text)
 }
 
 /**
- * @brief 拷贝 7 字节版本字符串到响应缓冲区
- * @param dst 目标缓冲区
- * @param src 源版本字符串
+ * @brief  拷贝 7 字节版本字符串到响应缓冲区
+ * @param  dst 目标缓冲区
+ * @param  src 源版本字符串
+ * @retval None
  */
 static void cmd_copy_version7(uint8_t *dst, const char *src)
 {
@@ -1578,8 +1643,9 @@ static void cmd_copy_version7(uint8_t *dst, const char *src)
 }
 
 /**
- * @brief 工作模式切换后重置回路/贴靠采样就绪窗口
- * @param mode 新的工作模式
+ * @brief  工作模式切换后重置回路/贴靠采样就绪窗口
+ * @param  mode 新的工作模式
+ * @retval None
  */
 static void cmd_on_meas_mode(uint8_t mode)
 {
@@ -1598,10 +1664,10 @@ static void cmd_on_meas_mode(uint8_t mode)
 }
 
 /**
- * @brief 判断校准会话内是否允许切换到指定工作模式
- * @param kind 当前校准类型
- * @param mode 请求的工作模式
- * @return 1=允许，0=拒绝
+ * @brief  判断校准会话内是否允许切换到指定工作模式
+ * @param  kind 当前校准类型
+ * @param  mode 请求的工作模式
+ * @retval 1=允许，0=拒绝
  */
 static uint8_t cmd_mode_matches_cal(uint8_t kind, uint8_t mode)
 {
@@ -1624,8 +1690,9 @@ static uint8_t cmd_mode_matches_cal(uint8_t kind, uint8_t mode)
 }
 
 /**
- * @brief 结束自检并记录结果，置位待上传标志
- * @param result_code 自检结果码
+ * @brief  结束自检并记录结果，置位待上传标志
+ * @param  result_code 自检结果码
+ * @retval None
  */
 static void cmd_self_check_finish(uint8_t result_code)
 {
@@ -1641,7 +1708,9 @@ static void cmd_self_check_finish(uint8_t result_code)
 }
 
 /**
- * @brief 执行一次系统自检：探测电极端口扩展芯片与回路阻抗测量芯片，并上传结果
+ * @brief  执行一次系统自检：探测电极端口扩展芯片与回路阻抗测量芯片，并上传结果
+ * @param  None
+ * @retval None
  */
 static void cmd_self_check_execute(void)
 {
@@ -1671,7 +1740,9 @@ static void cmd_self_check_execute(void)
 }
 
 /**
- * @brief 退出校准会话后，按进入前快照恢复或停止回路测量
+ * @brief  退出校准会话后，按进入前快照恢复或停止回路测量
+ * @param  None
+ * @retval None
  */
 static void cmd_cal_restore_measuring(void)
 {
@@ -1684,7 +1755,9 @@ static void cmd_cal_restore_measuring(void)
 }
 
 /**
- * @brief 获取系统 tick（ms）
+ * @brief  获取系统 tick（ms）
+ * @param  None
+ * @retval 返回值
  */
 static uint32_t cmd_cal_get_tick(void)
 {
@@ -1694,7 +1767,9 @@ static uint32_t cmd_cal_get_tick(void)
 }
 
 /**
- * @brief 计算自 start_tick 起经过的毫秒数（处理 tick 回绕）
+ * @brief  计算自 start_tick 起经过的毫秒数（处理 tick 回绕）
+ * @param  start_tick
+ * @retval 返回值
  */
 static uint32_t cmd_cal_elapsed_ms(uint32_t start_tick)
 {

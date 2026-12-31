@@ -1,18 +1,19 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : bsp_flash.c
-  * @author      : ZJY
-  * @version     : V1.1
-  * @date        : 2024-11-03
-  * @brief       : STM32内部Flash驱动实现（支持F1/F4/G4系列）
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.1 : 优化并统一F1/F4/G4系列支持，修复MTD接口适配
-  *         V1.0 : 初始版本
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_flash.c
+ * @author    : ZJY
+ * @version   : V1.1
+ * @date      : 2024-11-03
+ * @brief     : STM32内部Flash驱动实现（支持F1/F4/G4系列）
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.1 : 优化并统一F1/F4/G4系列支持，修复MTD接口适配
+ *       V1.0 : 初始版本
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_flash.h"
 #include "bsp_conf.h"
@@ -44,7 +45,6 @@
 
 /* Private variables ---------------------------------------------------------*/
 
-
 /* Exported variables  -------------------------------------------------------*/
 
 /* Private function prototypes -----------------------------------------------*/
@@ -53,10 +53,10 @@
 
 #if defined(STM32F1) || defined(STM32G4)
 /**
-  * @brief  获取给定地址所在的页号
-  * @param  Addr Flash地址
-  * @retval 页号
-  */
+ * @brief  获取给定地址所在的页号
+ * @param  Addr Flash地址
+ * @retval 页号
+ */
 static uint32_t GetPage(uint32_t Addr)
 {
     uint32_t page = 0;
@@ -65,10 +65,10 @@ static uint32_t GetPage(uint32_t Addr)
 }
 
 /**
-  * @brief  获取给定地址所在的Bank
-  * @param  Addr Flash地址
-  * @retval Bank编号
-  */
+ * @brief  获取给定地址所在的Bank
+ * @param  Addr Flash地址
+ * @retval Bank编号
+ */
 static uint32_t GetBank(uint32_t Addr)
 {
 #if defined(FLASH_BANK_2)
@@ -85,10 +85,10 @@ static uint32_t GetBank(uint32_t Addr)
 #else  /* STM32F4 系列 */
 
 /**
-  * @brief  获取给定地址所在的扇区号（STM32F4）
-  * @param  Address Flash地址
-  * @retval 扇区号
-  */
+ * @brief  获取给定地址所在的扇区号（STM32F4）
+ * @param  Address Flash地址
+ * @retval 扇区号
+ */
 static uint32_t GetSector(uint32_t Address)
 {
     uint32_t sector = 0;
@@ -111,11 +111,11 @@ static uint32_t GetSector(uint32_t Address)
 #endif
 
 /**
-  * @brief  擦除MTD设备
-  * @param  mtd MTD设备信息
-  * @param  instr 擦除信息
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  擦除MTD设备
+ * @param  mtd MTD设备信息
+ * @param  instr 擦除信息
+ * @retval 0=成功, 负数=错误码
+ */
 static int bsp_flash_erase(struct mtd_info *mtd, struct erase_info *instr)
 {
     FLASH_EraseInitTypeDef erase_config;
@@ -174,14 +174,14 @@ static int bsp_flash_erase(struct mtd_info *mtd, struct erase_info *instr)
 }
 
 /**
-  * @brief  从MTD设备读取数据
-  * @param  mtd MTD设备信息
-  * @param  from 起始地址（相对地址）
-  * @param  len 读取长度
-  * @param  retlen 实际读取长度
-  * @param  buf 数据缓冲区
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  从MTD设备读取数据
+ * @param  mtd MTD设备信息
+ * @param  from 起始地址（相对地址）
+ * @param  len 读取长度
+ * @param  retlen 实际读取长度
+ * @param  buf 数据缓冲区
+ * @retval 0=成功, 负数=错误码
+ */
 static int bsp_flash_read(struct mtd_info *mtd, mtd_addr_t from, size_t len, 
                           size_t *retlen, uint8_t *buf)
 {
@@ -203,14 +203,14 @@ static int bsp_flash_read(struct mtd_info *mtd, mtd_addr_t from, size_t len,
 }
 
 /**
-  * @brief  向MTD设备写入数据
-  * @param  mtd MTD设备信息
-  * @param  to 目标地址（相对地址）
-  * @param  len 写入长度
-  * @param  retlen 实际写入长度
-  * @param  buf 数据缓冲区
-  * @retval 0=成功, 负数=错误码
-  */
+ * @brief  向MTD设备写入数据
+ * @param  mtd MTD设备信息
+ * @param  to 目标地址（相对地址）
+ * @param  len 写入长度
+ * @param  retlen 实际写入长度
+ * @param  buf 数据缓冲区
+ * @retval 0=成功, 负数=错误码
+ */
 static int bsp_flash_write(struct mtd_info *mtd, mtd_addr_t to, size_t len, 
                            size_t *retlen, const uint8_t *buf)
 {

@@ -1,13 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : stimer.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-06-01
-  * @brief       : 裸机软件定时器实现
-  * @attention   : None
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : stimer.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-06-01
+ * @brief     : 裸机软件定时器实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "stimer.h"
 #include "errno-base.h"
@@ -82,7 +87,7 @@ int stimer_create(stimer_t* timer, uint32_t period, uint8_t auto_reload, void (*
 /**
  * @brief  删除软件定时器
  * @param  timer 定时器句柄
- * @retval 无
+ * @retval None
  */
 void stimer_delete(stimer_t* timer)
 {
@@ -217,8 +222,8 @@ int8_t stimer_get_status(stimer_t* timer)
 
 /**
  * @brief  软件定时器服务函数，应在主循环中周期调用
- * @param  无
- * @retval 无
+ * @param  None
+ * @retval None
  */
 void stimer_service(void)
 {
@@ -288,7 +293,7 @@ void stimer_service(void)
 
 /**
  * @brief  通过函数指针获取系统节拍
- * @param  无
+ * @param  None
  * @retval 当前系统时间
  */
 static uint32_t stimer_get_tick_internal(void)

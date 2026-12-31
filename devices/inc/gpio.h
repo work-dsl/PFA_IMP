@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : gpio.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : GPIO (General Purpose Input/Output) driver interface
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 定义通用GPIO驱动接口、引脚模式与中断类型
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : gpio.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : GPIO (General Purpose Input/Output) driver interface
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 定义通用GPIO驱动接口、引脚模式与中断类型
+ *
+ *******************************************************************************
+ */
 #ifndef __GPIO_H__
 #define __GPIO_H__
 
@@ -64,7 +64,6 @@ typedef enum {
     PIN_PULL_UP,                /**< pull-up resistor */
     PIN_PULL_DOWN               /**< pull-down resistor */
 } pin_pull_t;
-
 
 /**
  * @brief GPIO中断触发边沿

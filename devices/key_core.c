@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : key_core.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : 按键核心实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : key_core.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : 按键核心实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "key.h"
 #include "stimer.h"
@@ -38,6 +39,11 @@ static void key_scan_timer_callback(void *arg);
 static void key_fsm_handle(key_t *key);
 
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  key_device_register
+ * @param  key
+ * @retval 返回值
+ */
 int key_device_register(key_t *key)
 {
     memset(key, 0, sizeof(key_t));
@@ -51,6 +57,11 @@ int key_device_register(key_t *key)
     return 0;
 }
 
+/**
+ * @brief  初始化 key_init
+ * @param  None
+ * @retval 返回值
+ */
 int key_init(void)
 {
     kfifo_init(&event_fifo, event_fifo_buf, sizeof(event_fifo_buf), sizeof(event_fifo_buf[0]));
@@ -60,6 +71,11 @@ int key_init(void)
     return 0;
 }
 
+/**
+ * @brief  获取 key_get_event
+ * @param  msg
+ * @retval 返回值
+ */
 int key_get_event(key_event_msg_t *msg)
 {
     return kfifo_out(&event_fifo, msg, 1);
@@ -67,7 +83,7 @@ int key_get_event(key_event_msg_t *msg)
 
 /**
  * @brief  Start key (Add key to scan list)
- * @param  key: Key device pointer
+ * @param  key Key device pointer
  * @retval None
  */
 void key_start(key_t *key)
@@ -85,7 +101,7 @@ void key_start(key_t *key)
 
 /**
  * @brief  Stop key (Remove key from scan list)
- * @param  key: Key device pointer
+ * @param  key Key device pointer
  * @retval None
  */
 void key_stop(key_t *key)
@@ -104,7 +120,7 @@ void key_stop(key_t *key)
 /* Private functions ---------------------------------------------------------*/
 /**
  * @brief  Key scan timer callback function
- * @param  arg: User parameter
+ * @param  arg User parameter
  * @retval None
  */
 static void key_scan_timer_callback(void *arg)
@@ -121,7 +137,7 @@ static void key_scan_timer_callback(void *arg)
 
 /**
  * @brief  Key detection processing
- * @param  key: Key device pointer
+ * @param  key Key device pointer
  * @retval None
  */
 static void key_fsm_handle(key_t *key)

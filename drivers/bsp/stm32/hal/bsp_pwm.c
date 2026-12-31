@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : bsp_pwm.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32 PWM驱动实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_pwm.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 PWM驱动实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_pwm.h"
 #include "pwm.h"
@@ -42,6 +41,11 @@ struct stm32_pwm {
 static void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle);
 static int stm32_pwm_init(struct stm32_pwm *hw_pwm);
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  active_channels
+ * @param  dev
+ * @retval 返回值
+ */
 // 判断有效电平是哪个
 static uint32_t active_channels(struct stm32_pwm *dev)
 {
@@ -53,12 +57,12 @@ static uint32_t active_channels(struct stm32_pwm *dev)
 }
 
 /**
- * @brief 配置PWM参数
- * @param priv PWM控制器指针
- * @param ch 通道号
- * @param duty_ns 占空比（纳秒）
- * @param period_ns 周期（纳秒）
- * @return 成功返回0，失败返回负的错误码
+ * @brief  配置PWM参数
+ * @param  priv PWM控制器指针
+ * @param  ch 通道号
+ * @param  duty_ns 占空比（纳秒）
+ * @param  period_ns 周期（纳秒）
+ * @retval 成功返回0，失败返回负的错误码
  */
 static int stm32_pwm_config(struct stm32_pwm *priv, uint32_t ch,
                             uint32_t duty_ns, uint32_t period_ns)
@@ -101,11 +105,11 @@ static int stm32_pwm_config(struct stm32_pwm *priv, uint32_t ch,
 }
 
 /**
- * @brief 设置PWM极性
- * @param priv PWM控制器指针
- * @param ch 通道号
- * @param polarity 极性
- * @return 成功返回0，失败返回负的错误码
+ * @brief  设置PWM极性
+ * @param  priv PWM控制器指针
+ * @param  ch 通道号
+ * @param  polarity 极性
+ * @retval 成功返回0，失败返回负的错误码
  */
 static int stm32_pwm_set_polarity(struct stm32_pwm *priv, unsigned int ch,
                                   enum pwm_polarity polarity)
@@ -145,10 +149,10 @@ static int stm32_pwm_set_polarity(struct stm32_pwm *priv, unsigned int ch,
 }
 
 /**
- * @brief 使能PWM输出
- * @param chip PWM控制器
- * @param pwm PWM设备
- * @return 成功返回0，失败返回负的错误码
+ * @brief  使能PWM输出
+ * @param  chip PWM控制器
+ * @param  pwm PWM设备
+ * @retval 成功返回0，失败返回负的错误码
  */
 static int stm32_pwm_enable(struct pwm_chip *chip, struct pwm_device *pwm)
 {
@@ -165,10 +169,10 @@ static int stm32_pwm_enable(struct pwm_chip *chip, struct pwm_device *pwm)
 }
 
 /**
- * @brief 禁用PWM输出
- * @param chip PWM控制器
- * @param pwm PWM设备
- * @return 成功返回0，失败返回负的错误码
+ * @brief  禁用PWM输出
+ * @param  chip PWM控制器
+ * @param  pwm PWM设备
+ * @retval 成功返回0，失败返回负的错误码
  */
 static int stm32_pwm_disable(struct pwm_chip *chip, struct pwm_device *pwm)
 {
@@ -185,11 +189,11 @@ static int stm32_pwm_disable(struct pwm_chip *chip, struct pwm_device *pwm)
 }
 
 /**
- * @brief 设置PWM参数
- * @param chip PWM控制器
- * @param pwm PWM设备
- * @param state 要设置的状态
- * @return 成功返回0，失败返回负的错误码
+ * @brief  设置PWM参数
+ * @param  chip PWM控制器
+ * @param  pwm PWM设备
+ * @param  state 要设置的状态
+ * @retval 成功返回0，失败返回负的错误码
  */
 static int stm32_pwm_set(struct pwm_chip *chip, struct pwm_device *pwm,
                            const struct pwm_state *state)
@@ -212,9 +216,9 @@ static int stm32_pwm_set(struct pwm_chip *chip, struct pwm_device *pwm,
 }
 
 /**
- * @brief 初始化PWM硬件
- * @param hw_pwm PWM控制器指针
- * @return 成功返回0，失败返回负的错误码
+ * @brief  初始化PWM硬件
+ * @param  hw_pwm PWM控制器指针
+ * @retval 成功返回0，失败返回负的错误码
  */
 static int stm32_pwm_init(struct stm32_pwm *hw_pwm)
 {
@@ -279,8 +283,9 @@ static int stm32_pwm_init(struct stm32_pwm *hw_pwm)
 }
 
 /**
- * @brief TIM基本初始化回调
- * @param tim_baseHandle TIM句柄指针
+ * @brief  TIM基本初始化回调
+ * @param  tim_baseHandle TIM句柄指针
+ * @retval None
  */
 void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 {
@@ -302,8 +307,9 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 }
 
 /**
- * @brief TIM MSP后初始化回调（GPIO配置）
- * @param timHandle TIM句柄指针
+ * @brief  TIM MSP后初始化回调（GPIO配置）
+ * @param  timHandle TIM句柄指针
+ * @retval None
  */
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
 {
@@ -407,8 +413,9 @@ static struct pwm_device pwm_dev[] = {
 };
 
 /**
- * @brief 初始化TIM3 PWM并注册设备
- * @return 成功返回0，失败返回负的错误码
+ * @brief  初始化TIM3 PWM并注册设备
+ * @param  None
+ * @retval 成功返回0，失败返回负的错误码
  */
 int stm32_pwm_tim3_init(void)
 {
@@ -432,11 +439,10 @@ int stm32_pwm_tim3_init(void)
 }
 
 /**
- * @brief 初始化指定定时器的PWM
- * @param tim_num 定时器编号(1,2,3,...)
- * @return 成功返回0，失败返回负的错误码
- * 
- * 这是一个通用的初始化接口，根据定时器号初始化对应的PWM
+ * @brief  初始化指定定时器的PWM
+ * @param  tim_num 定时器编号(1,2,3,...)
+ * @retval 成功返回0，失败返回负的错误码
+ * @details  这是一个通用的初始化接口，根据定时器号初始化对应的PWM
  */
 int stm32_pwm_init_timer(uint8_t tim_num)
 {

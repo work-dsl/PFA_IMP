@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : kmutex.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-27
-  * @brief       : 通用互斥锁抽象层实现
-  * @attention   : 支持裸机和多种RTOS
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.初始版本,支持裸机、FreeRTOS、RT-Thread
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : kmutex.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-27
+ * @brief     : 通用互斥锁抽象层实现
+ * @attention : 支持裸机和多种RTOS
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.初始版本,支持裸机、FreeRTOS、RT-Thread
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "kmutex.h"
 #include "errno-base.h"
@@ -42,8 +44,10 @@ static volatile uint32_t interrupt_nest = 0;  /* 中断嵌套计数 */
 /* ========================================================================== */
 
 /**
-  * @brief  创建互斥锁
-  */
+ * @brief  创建互斥锁
+ * @param  mutex
+ * @retval 返回值
+ */
 int kmutex_create(kmutex_t *mutex)
 {
     if (!mutex) {
@@ -79,8 +83,10 @@ int kmutex_create(kmutex_t *mutex)
 }
 
 /**
-  * @brief  删除互斥锁
-  */
+ * @brief  删除互斥锁
+ * @param  mutex
+ * @retval 返回值
+ */
 int kmutex_delete(kmutex_t *mutex)
 {
     if (!mutex) {
@@ -116,8 +122,10 @@ int kmutex_delete(kmutex_t *mutex)
 }
 
 /**
-  * @brief  获取互斥锁(阻塞)
-  */
+ * @brief  获取互斥锁(阻塞)
+ * @param  mutex
+ * @retval 返回值
+ */
 int kmutex_lock(kmutex_t *mutex)
 {
     if (!mutex) {
@@ -147,8 +155,10 @@ int kmutex_lock(kmutex_t *mutex)
 }
 
 /**
-  * @brief  尝试获取互斥锁(非阻塞)
-  */
+ * @brief  尝试获取互斥锁(非阻塞)
+ * @param  mutex
+ * @retval 返回值
+ */
 int kmutex_trylock(kmutex_t *mutex)
 {
     if (!mutex) {
@@ -182,8 +192,11 @@ int kmutex_trylock(kmutex_t *mutex)
 }
 
 /**
-  * @brief  获取互斥锁(超时)
-  */
+ * @brief  获取互斥锁(超时)
+ * @param  mutex
+ * @param  timeout_ms
+ * @retval 返回值
+ */
 int kmutex_lock_timeout(kmutex_t *mutex, int32_t timeout_ms)
 {
     if (!mutex) {
@@ -224,8 +237,10 @@ int kmutex_lock_timeout(kmutex_t *mutex, int32_t timeout_ms)
 }
 
 /**
-  * @brief  释放互斥锁
-  */
+ * @brief  释放互斥锁
+ * @param  mutex
+ * @retval 返回值
+ */
 int kmutex_unlock(kmutex_t *mutex)
 {
     if (!mutex) {
@@ -263,8 +278,10 @@ int kmutex_unlock(kmutex_t *mutex)
 /* ========================================================================== */
 
 /**
-  * @brief  关中断并保存状态
-  */
+ * @brief  关中断并保存状态
+ * @param  None
+ * @retval 返回值
+ */
 irq_lock_t irq_lock(void)
 {
 #ifdef OS_FREERTOS
@@ -289,8 +306,10 @@ irq_lock_t irq_lock(void)
 }
 
 /**
-  * @brief  恢复中断状态
-  */
+ * @brief  恢复中断状态
+ * @param  level
+ * @retval None
+ */
 void irq_unlock(irq_lock_t level)
 {
 #ifdef OS_FREERTOS
@@ -313,8 +332,10 @@ void irq_unlock(irq_lock_t level)
 }
 
 /**
-  * @brief  进入临界区
-  */
+ * @brief  进入临界区
+ * @param  None
+ * @retval 返回值
+ */
 irq_lock_t critical_enter(void)
 {
 #ifdef OS_FREERTOS
@@ -336,8 +357,10 @@ irq_lock_t critical_enter(void)
 }
 
 /**
-  * @brief  退出临界区
-  */
+ * @brief  退出临界区
+ * @param  level
+ * @retval None
+ */
 void critical_exit(irq_lock_t level)
 {
 #ifdef OS_FREERTOS
@@ -356,8 +379,10 @@ void critical_exit(irq_lock_t level)
 }
 
 /**
-  * @brief  检查当前是否在中断上下文
-  */
+ * @brief  检查当前是否在中断上下文
+ * @param  None
+ * @retval 返回值
+ */
 bool in_interrupt(void)
 {
 #ifdef OS_FREERTOS
@@ -380,8 +405,10 @@ bool in_interrupt(void)
 /* ========================================================================== */
 
 /**
-  * @brief  初始化自旋锁
-  */
+ * @brief  初始化自旋锁
+ * @param  lock
+ * @retval None
+ */
 void spinlock_init(spinlock_t *lock)
 {
     if (lock) {
@@ -391,8 +418,10 @@ void spinlock_init(spinlock_t *lock)
 }
 
 /**
-  * @brief  获取自旋锁(关中断)
-  */
+ * @brief  获取自旋锁(关中断)
+ * @param  lock
+ * @retval None
+ */
 void spinlock_lock(spinlock_t *lock)
 {
     if (!lock) {
@@ -412,8 +441,10 @@ void spinlock_lock(spinlock_t *lock)
 }
 
 /**
-  * @brief  尝试获取自旋锁
-  */
+ * @brief  尝试获取自旋锁
+ * @param  lock
+ * @retval 返回值
+ */
 bool spinlock_trylock(spinlock_t *lock)
 {
     if (!lock) {
@@ -435,8 +466,10 @@ bool spinlock_trylock(spinlock_t *lock)
 }
 
 /**
-  * @brief  释放自旋锁(恢复中断)
-  */
+ * @brief  释放自旋锁(恢复中断)
+ * @param  lock
+ * @retval None
+ */
 void spinlock_unlock(spinlock_t *lock)
 {
     if (!lock) {
@@ -457,9 +490,11 @@ void spinlock_unlock(spinlock_t *lock)
 
 #ifdef OS_BARE_METAL
 /**
-  * @brief  进入中断(裸机环境)
-  * @note   在中断服务程序开始时调用
-  */
+ * @brief  进入中断(裸机环境)
+ * @param  None
+ * @retval None
+ * @note  在中断服务程序开始时调用
+ */
 void interrupt_enter(void)
 {
     irq_lock_t level = irq_lock();
@@ -468,9 +503,11 @@ void interrupt_enter(void)
 }
 
 /**
-  * @brief  退出中断(裸机环境)
-  * @note   在中断服务程序结束时调用
-  */
+ * @brief  退出中断(裸机环境)
+ * @param  None
+ * @retval None
+ * @note  在中断服务程序结束时调用
+ */
 void interrupt_leave(void)
 {
     irq_lock_t level = irq_lock();

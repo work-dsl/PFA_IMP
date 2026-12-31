@@ -1,13 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : sort_algo.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-06-01
-  * @brief       : 通用排序算法实现
-  * @attention   : None
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : sort_algo.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-06-01
+ * @brief     : 通用排序算法实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "sort_algo.h"
@@ -34,9 +39,8 @@ static void merge_sort_internal(void *base, void *temp, size_t lo, size_t hi, si
  * @param  head 链表头指针
  * @param  new_node 待插入节点
  * @param  compare_func 节点比较函数
- * @retval 无
- *
- * 逐个插入，适合较小链表。时间复杂度：O(n)
+ * @retval None
+ * @details  逐个插入，适合较小链表。时间复杂度：O(n)
  */
 void sorted_insert_list(list_t *head, list_t *new_node, sort_compare_func_t compare_func)
 {
@@ -77,7 +81,7 @@ void sorted_insert_list(list_t *head, list_t *new_node, sort_compare_func_t comp
  * @param  a 第一处内存
  * @param  b 第二处内存
  * @param  size 每个元素的字节数
- * @retval 无
+ * @retval None
  */
 static void swap_bytes(void *a, void *b, size_t size)
 {
@@ -127,9 +131,8 @@ static void swap_bytes(void *a, void *b, size_t size)
  * @param  nmemb 元素个数
  * @param  size 每个元素的大小
  * @param  compare_func 元素比较函数
- * @retval 无
- *
- * 插入排序适合小数组或基本有序数组。
+ * @retval None
+ * @details  插入排序适合小数组或基本有序数组。
  * 最坏时间复杂度 O(n²)，最好 O(n)
  */
 void insertion_sort(void *base, size_t nmemb, size_t size, sort_compare_func_t compare_func)
@@ -161,9 +164,8 @@ void insertion_sort(void *base, size_t nmemb, size_t size, sort_compare_func_t c
  * @param  nmemb 元素个数
  * @param  size 每个元素的大小
  * @param  compare_func 元素比较函数
- * @retval 无
- *
- * 快速排序适合较大数组。
+ * @retval None
+ * @details  快速排序适合较大数组。
  * 平均时间复杂度 O(n log n)，最坏 O(n²)
  */
 void quick_sort(void *base, size_t nmemb, size_t size, sort_compare_func_t compare_func)
@@ -181,7 +183,7 @@ void quick_sort(void *base, size_t nmemb, size_t size, sort_compare_func_t compa
  * @param  hi 下标上限
  * @param  size 每个元素的大小
  * @param  compare_func 元素比较函数
- * @retval 无
+ * @retval None
  */
 static void quick_sort_internal(void *base, size_t lo, size_t hi, size_t size, sort_compare_func_t compare_func)
 {
@@ -241,9 +243,8 @@ static void quick_sort_internal(void *base, size_t lo, size_t hi, size_t size, s
  * @param  nmemb 元素个数
  * @param  size 每个元素的大小
  * @param  compare_func 元素比较函数
- * @retval 无
- *
- * 归并排序稳定，时间复杂度保证为 O(n log n)。
+ * @retval None
+ * @details  归并排序稳定，时间复杂度保证为 O(n log n)。
  */
 void merge_sort(void *base, size_t nmemb, size_t size, sort_compare_func_t compare_func)
 {
@@ -272,7 +273,7 @@ void merge_sort(void *base, size_t nmemb, size_t size, sort_compare_func_t compa
  * @param  hi 下标上限
  * @param  size 每个元素的大小
  * @param  compare_func 元素比较函数
- * @retval 无
+ * @retval None
  */
 static void merge_sort_internal(void *base, void *temp, size_t lo, size_t hi, size_t size, sort_compare_func_t compare_func)
 {
@@ -297,7 +298,7 @@ static void merge_sort_internal(void *base, void *temp, size_t lo, size_t hi, si
  * @param  hi 第二个子数组结束下标
  * @param  size 每个元素的大小
  * @param  compare_func 元素比较函数
- * @retval 无
+ * @retval None
  */
 static void merge(void *base, void *temp, size_t lo, size_t mid, size_t hi, size_t size, sort_compare_func_t compare_func)
 {

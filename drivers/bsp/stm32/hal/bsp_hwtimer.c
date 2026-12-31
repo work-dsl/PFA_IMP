@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_hwtimer.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32 HWTIMER driver implementation
-  * @attattention: None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_hwtimer.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 HWTIMER driver implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_hwtimer.h"
 #include "hwtimer.h"
@@ -47,23 +47,24 @@ static struct {
 
 /* Private function prototypes -----------------------------------------------*/
 /**
- * @brief 获取定时器句柄
- * @param timer_id 定时器ID
- * @return 定时器句柄指针，失败返回NULL
+ * @brief  获取定时器句柄
+ * @param  timer_id 定时器ID
+ * @retval 定时器句柄指针，失败返回NULL
  */
 static TIM_HandleTypeDef* _get_timer_handle(uint32_t timer_id);
 
 /**
- * @brief 计算定时器时钟频率
- * @return 定时器时钟频率（Hz）
+ * @brief  计算定时器时钟频率
+ * @param  None
+ * @retval 定时器时钟频率（Hz）
  */
 static uint32_t _get_timer_clock_freq(void);
 
 /**
- * @brief 配置定时器周期
- * @param htim 定时器句柄指针
- * @param period_us 周期（微秒）
- * @return 0成功，负值表示错误码
+ * @brief  配置定时器周期
+ * @param  htim 定时器句柄指针
+ * @param  period_us 周期（微秒）
+ * @retval 0成功，负值表示错误码
  */
 static int _config_timer_period(TIM_HandleTypeDef *htim, uint32_t period_us);
 static int _stm32_hwtimer_stop(uint32_t timer_id);
@@ -71,9 +72,9 @@ static int _stm32_hwtimer_stop(uint32_t timer_id);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 初始化定时器硬件
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  初始化定时器硬件
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 static int _stm32_hwtimer_init(uint32_t timer_id)
 {
@@ -131,9 +132,9 @@ static int _stm32_hwtimer_init(uint32_t timer_id)
 }
 
 /**
- * @brief 反初始化定时器硬件
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  反初始化定时器硬件
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 static int _stm32_hwtimer_deinit(uint32_t timer_id)
 {
@@ -160,11 +161,11 @@ static int _stm32_hwtimer_deinit(uint32_t timer_id)
 }
 
 /**
- * @brief 启动定时器
- * @param timer_id 定时器ID
- * @param period_us 周期（微秒）
- * @param mode 定时器模式
- * @return 0成功，负值表示错误码
+ * @brief  启动定时器
+ * @param  timer_id 定时器ID
+ * @param  period_us 周期（微秒）
+ * @param  mode 定时器模式
+ * @retval 0成功，负值表示错误码
  */
 static int _stm32_hwtimer_start(uint32_t timer_id, uint32_t period_us, hwtimer_mode_t mode)
 {
@@ -218,9 +219,9 @@ static int _stm32_hwtimer_start(uint32_t timer_id, uint32_t period_us, hwtimer_m
 }
 
 /**
- * @brief 停止定时器
- * @param timer_id 定时器ID
- * @return 0成功，负值表示错误码
+ * @brief  停止定时器
+ * @param  timer_id 定时器ID
+ * @retval 0成功，负值表示错误码
  */
 static int _stm32_hwtimer_stop(uint32_t timer_id)
 {
@@ -250,10 +251,10 @@ static int _stm32_hwtimer_stop(uint32_t timer_id)
 }
 
 /**
- * @brief 设置定时器周期
- * @param timer_id 定时器ID
- * @param period_us 周期（微秒）
- * @return 0成功，负值表示错误码
+ * @brief  设置定时器周期
+ * @param  timer_id 定时器ID
+ * @param  period_us 周期（微秒）
+ * @retval 0成功，负值表示错误码
  */
 static int _stm32_hwtimer_set_period(uint32_t timer_id, uint32_t period_us)
 {
@@ -301,9 +302,9 @@ static int _stm32_hwtimer_set_period(uint32_t timer_id, uint32_t period_us)
 }
 
 /**
- * @brief 获取定时器当前计数值
- * @param timer_id 定时器ID
- * @return 当前计数值，失败返回0
+ * @brief  获取定时器当前计数值
+ * @param  timer_id 定时器ID
+ * @retval 当前计数值，失败返回0
  */
 static uint32_t _stm32_hwtimer_get_count(uint32_t timer_id)
 {
@@ -319,9 +320,9 @@ static uint32_t _stm32_hwtimer_get_count(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器最大周期值（微秒）
- * @param timer_id 定时器ID
- * @return 最大周期值（微秒）
+ * @brief  获取定时器最大周期值（微秒）
+ * @param  timer_id 定时器ID
+ * @retval 最大周期值（微秒）
  */
 static uint32_t _stm32_hwtimer_get_max_period(uint32_t timer_id)
 {
@@ -353,9 +354,9 @@ static uint32_t _stm32_hwtimer_get_max_period(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器最小周期值（微秒）
- * @param timer_id 定时器ID
- * @return 最小周期值（微秒）
+ * @brief  获取定时器最小周期值（微秒）
+ * @param  timer_id 定时器ID
+ * @retval 最小周期值（微秒）
  */
 static uint32_t _stm32_hwtimer_get_min_period(uint32_t timer_id)
 {
@@ -381,9 +382,9 @@ static uint32_t _stm32_hwtimer_get_min_period(uint32_t timer_id)
 }
 
 /**
- * @brief 获取定时器分辨率（微秒）
- * @param timer_id 定时器ID
- * @return 分辨率（微秒）
+ * @brief  获取定时器分辨率（微秒）
+ * @param  timer_id 定时器ID
+ * @retval 分辨率（微秒）
  */
 static uint32_t _stm32_hwtimer_get_resolution(uint32_t timer_id)
 {
@@ -424,8 +425,9 @@ static const struct hwtimer_ops _stm32_hwtimer_ops = {
 };
 
 /**
- * @brief 初始化STM32硬件定时器驱动
- * @return 0成功，负值表示错误码
+ * @brief  初始化STM32硬件定时器驱动
+ * @param  None
+ * @retval 0成功，负值表示错误码
  */
 int bsp_hwtimer_init(void)
 {
@@ -435,9 +437,9 @@ int bsp_hwtimer_init(void)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 获取定时器句柄
- * @param timer_id 定时器ID
- * @return 定时器句柄指针，失败返回NULL
+ * @brief  获取定时器句柄
+ * @param  timer_id 定时器ID
+ * @retval 定时器句柄指针，失败返回NULL
  */
 static TIM_HandleTypeDef* _get_timer_handle(uint32_t timer_id)
 {
@@ -461,8 +463,9 @@ static TIM_HandleTypeDef* _get_timer_handle(uint32_t timer_id)
 }
 
 /**
- * @brief 计算定时器时钟频率
- * @return 定时器时钟频率（Hz）
+ * @brief  计算定时器时钟频率
+ * @param  None
+ * @retval 定时器时钟频率（Hz）
  */
 static uint32_t _get_timer_clock_freq(void)
 {
@@ -492,10 +495,10 @@ static uint32_t _get_timer_clock_freq(void)
 }
 
 /**
- * @brief 配置定时器周期
- * @param htim 定时器句柄指针
- * @param period_us 周期（微秒）
- * @return 0成功，负值表示错误码
+ * @brief  配置定时器周期
+ * @param  htim 定时器句柄指针
+ * @param  period_us 周期（微秒）
+ * @retval 0成功，负值表示错误码
  */
 static int _config_timer_period(TIM_HandleTypeDef *htim, uint32_t period_us)
 {
@@ -542,8 +545,9 @@ static int _config_timer_period(TIM_HandleTypeDef *htim, uint32_t period_us)
 }
 
 /**
- * @brief TIM6和TIM7中断回调函数（在HAL_TIM_PeriodElapsedCallback中调用）
- * @param htim 定时器句柄指针
+ * @brief  TIM6和TIM7中断回调函数（在HAL_TIM_PeriodElapsedCallback中调用）
+ * @param  htim 定时器句柄指针
+ * @retval None
  */
 void bsp_hwtimer_period_elapsed_callback(TIM_HandleTypeDef *htim)
 {
@@ -584,5 +588,4 @@ void bsp_hwtimer_period_elapsed_callback(TIM_HandleTypeDef *htim)
     /* 调用上层回调函数 */
     hwtimer_irq_callback(timer_id);
 }
-
 

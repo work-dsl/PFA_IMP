@@ -1,15 +1,17 @@
 /**
- * @file        kfifo.h
- * @author      ZJY
- * @version     V1.0
- * @date        2025-06-01
- * @brief       内核风格 FIFO 头文件
- * @details     定义环形缓冲区（FIFO）及其相关接口。
- * @attention   None
- * @history
- * | Version | Description |
- * |---------|-------------|
- * | V1.0    | 初始实现 |
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : kfifo.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-06-01
+ * @brief     : 内核风格 FIFO 头文件
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始实现
+ *
+ *******************************************************************************
  */
 #ifndef KFIFO_H
 #define KFIFO_H
@@ -39,9 +41,9 @@ typedef struct
 /* Inline helpers (replace non-MISRA macros) ---------------------------------*/
 
 /**
- * @brief 检查 FIFO 是否已初始化
- * @param fifo 待检查的 FIFO 结构体指针
- * @return 已初始化返回 1U，否则返回 0U
+ * @brief  检查 FIFO 是否已初始化
+ * @param  fifo 待检查的 FIFO 结构体指针
+ * @retval 已初始化返回 1U，否则返回 0U
  * @note  假定使用前已将 FIFO 清零
  */
 static inline uint8_t kfifo_initialized(const kfifo_t *fifo)
@@ -50,9 +52,9 @@ static inline uint8_t kfifo_initialized(const kfifo_t *fifo)
 }
 
 /**
- * @brief 获取 FIFO 的元素大小
- * @param fifo FIFO 结构体指针
- * @return 每个元素的字节数
+ * @brief  获取 FIFO 的元素大小
+ * @param  fifo FIFO 结构体指针
+ * @retval 每个元素的字节数
  */
 static inline unsigned int kfifo_esize(const kfifo_t *fifo)
 {
@@ -60,9 +62,9 @@ static inline unsigned int kfifo_esize(const kfifo_t *fifo)
 }
 
 /**
- * @brief 获取 FIFO 可容纳的元素总数
- * @param fifo FIFO 结构体指针
- * @return FIFO 可容纳的元素个数
+ * @brief  获取 FIFO 可容纳的元素总数
+ * @param  fifo FIFO 结构体指针
+ * @retval FIFO 可容纳的元素个数
  */
 static inline unsigned int kfifo_size(const kfifo_t *fifo)
 {
@@ -70,9 +72,10 @@ static inline unsigned int kfifo_size(const kfifo_t *fifo)
 }
 
 /**
- * @brief 复位 FIFO，清空全部内容
- * @param fifo 待复位的 FIFO 结构体指针
- * @warning 仅在独占访问或确认无其他执行流正在访问该 FIFO 时调用。
+ * @brief  复位 FIFO，清空全部内容
+ * @param  fifo 待复位的 FIFO 结构体指针
+ * @retval None
+ * @warning  仅在独占访问或确认无其他执行流正在访问该 FIFO 时调用。
  */
 static inline void kfifo_reset(kfifo_t *fifo)
 {
@@ -81,8 +84,9 @@ static inline void kfifo_reset(kfifo_t *fifo)
 }
 
 /**
- * @brief 将读出指针移到写入指针，丢弃全部已存内容
- * @param fifo FIFO 结构体指针
+ * @brief  将读出指针移到写入指针，丢弃全部已存内容
+ * @param  fifo FIFO 结构体指针
+ * @retval None
  * @note  仅在单读者且由读者调用时安全。
  */
 static inline void kfifo_reset_out(kfifo_t *fifo)
@@ -91,9 +95,9 @@ static inline void kfifo_reset_out(kfifo_t *fifo)
 }
 
 /**
- * @brief 获取 FIFO 中已使用的元素个数
- * @param fifo FIFO 结构体指针
- * @return 当前已存储的元素个数
+ * @brief  获取 FIFO 中已使用的元素个数
+ * @param  fifo FIFO 结构体指针
+ * @retval 当前已存储的元素个数
  */
 static inline unsigned int kfifo_len(const kfifo_t *fifo)
 {
@@ -101,9 +105,9 @@ static inline unsigned int kfifo_len(const kfifo_t *fifo)
 }
 
 /**
- * @brief 检查 FIFO 是否为空
- * @param fifo FIFO 结构体指针
- * @return 为空返回 1U，否则返回 0U
+ * @brief  检查 FIFO 是否为空
+ * @param  fifo FIFO 结构体指针
+ * @retval 为空返回 1U，否则返回 0U
  */
 static inline uint8_t kfifo_is_empty(const kfifo_t *fifo)
 {
@@ -111,9 +115,9 @@ static inline uint8_t kfifo_is_empty(const kfifo_t *fifo)
 }
 
 /**
- * @brief 检查 FIFO 是否已满
- * @param fifo FIFO 结构体指针
- * @return 已满返回 1U，否则返回 0U
+ * @brief  检查 FIFO 是否已满
+ * @param  fifo FIFO 结构体指针
+ * @retval 已满返回 1U，否则返回 0U
  */
 static inline uint8_t kfifo_is_full(const kfifo_t *fifo)
 {
@@ -121,9 +125,9 @@ static inline uint8_t kfifo_is_full(const kfifo_t *fifo)
 }
 
 /**
- * @brief 获取 FIFO 剩余可写入的元素个数
- * @param fifo FIFO 结构体指针
- * @return 仍可写入的元素个数
+ * @brief  获取 FIFO 剩余可写入的元素个数
+ * @param  fifo FIFO 结构体指针
+ * @retval 仍可写入的元素个数
  */
 static inline unsigned int kfifo_avail(const kfifo_t *fifo)
 {
@@ -131,9 +135,10 @@ static inline unsigned int kfifo_avail(const kfifo_t *fifo)
 }
 
 /**
- * @brief 跳过指定数量的待读出元素
- * @param fifo  FIFO 结构体指针
- * @param count 要跳过的元素个数
+ * @brief  跳过指定数量的待读出元素
+ * @param  fifo FIFO 结构体指针
+ * @param  count 要跳过的元素个数
+ * @retval None
  */
 static inline void kfifo_skip_count(kfifo_t *fifo, unsigned int count)
 {
@@ -141,8 +146,9 @@ static inline void kfifo_skip_count(kfifo_t *fifo, unsigned int count)
 }
 
 /**
- * @brief 跳过一个待读出元素
- * @param fifo FIFO 结构体指针
+ * @brief  跳过一个待读出元素
+ * @param  fifo FIFO 结构体指针
+ * @retval None
  */
 static inline void kfifo_skip(kfifo_t *fifo)
 {

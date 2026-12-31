@@ -1,16 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : gpio_key.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : GPIO Key Driver Implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : Implementation of GPIO-based key driver
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : gpio_key.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : GPIO Key Driver Implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : Implementation of GPIO-based key driver
+ *
+ *******************************************************************************
+ */
 #ifndef __GPIO_KEY_H__
 #define __GPIO_KEY_H__
 

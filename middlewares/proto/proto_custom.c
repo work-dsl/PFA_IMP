@@ -1,21 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : proto_custom.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-12-31
-  * @brief       : 自定义协议实现
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现自定义协议格式配置和帧构建功能
-  *                2.支持命令帧构建（custom_build_frame）
-  *                3.支持应答帧构建（custom_build_response_frame）
-  *                4.应答帧包含应答码字段，位于板卡地址之后
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : proto_custom.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-31
+ * @brief     : 自定义协议实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现自定义协议格式配置和帧构建功能 2.支持命令帧构建（custom_build_frame） 3.支持应答帧构建（custom_build_response_frame） 4.应答帧包含应答码字段，位于板卡地址之后
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "proto_custom.h"
 
@@ -79,18 +76,18 @@ static int custom_build_frame_internal(uint8_t *out, uint16_t out_size,
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 构建自定义协议命令帧
- * @param out 输出缓冲区指针
- * @param out_size 输出缓冲区大小
- * @param product 产品地址
- * @param cmd 命令码
- * @param board 板卡地址
- * @param data 数据载荷指针（可为NULL）
- * @param data_len 数据载荷长度
+ * @brief  构建自定义协议命令帧
+ * @param  out 输出缓冲区指针
+ * @param  out_size 输出缓冲区大小
+ * @param  product 产品地址
+ * @param  cmd 命令码
+ * @param  board 板卡地址
+ * @param  data 数据载荷指针（可为NULL）
+ * @param  data_len 数据载荷长度
  * @retval >=0 构建的帧长度（字节数）
  * @retval -1 失败（缓冲区太小或参数无效）
  * @note  帧格式：FA + LEN(2) + PRODUCT + CMD + BOARD + DATA + CRC(2) + 0x0D
- *        固定开销为9字节（不含DATA部分）
+ * 固定开销为9字节（不含DATA部分）
  */
 int custom_build_frame(uint8_t *out, uint16_t out_size,
                      uint8_t product, uint8_t cmd, uint8_t board,
@@ -102,20 +99,20 @@ int custom_build_frame(uint8_t *out, uint16_t out_size,
 }
 
 /**
- * @brief 构建自定义协议应答帧
- * @param out 输出缓冲区指针
- * @param out_size 输出缓冲区大小
- * @param product 产品地址
- * @param cmd 命令码
- * @param board 板卡地址
- * @param ack 应答码
- * @param data 数据载荷指针（可为NULL）
- * @param data_len 数据载荷长度
+ * @brief  构建自定义协议应答帧
+ * @param  out 输出缓冲区指针
+ * @param  out_size 输出缓冲区大小
+ * @param  product 产品地址
+ * @param  cmd 命令码
+ * @param  board 板卡地址
+ * @param  ack 应答码
+ * @param  data 数据载荷指针（可为NULL）
+ * @param  data_len 数据载荷长度
  * @retval >=0 构建的帧长度（字节数）
  * @retval -1 失败（缓冲区太小或参数无效）
- * @details 应答帧格式：FA + LEN(2) + PRODUCT + CMD + BOARD + ACK + DATA + CRC(2) + 0x0D
- *          固定开销为10字节（不含DATA部分）
- *          应答码字段位于模块地址之后，数据载荷之前
+ * @details  应答帧格式：FA + LEN(2) + PRODUCT + CMD + BOARD + ACK + DATA + CRC(2) + 0x0D
+ * 固定开销为10字节（不含DATA部分）
+ * 应答码字段位于模块地址之后，数据载荷之前
  */
 int custom_build_response_frame(uint8_t *out, uint16_t out_size,
                                uint8_t product, uint8_t cmd, uint8_t board,
@@ -130,19 +127,19 @@ int custom_build_response_frame(uint8_t *out, uint16_t out_size,
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 内部辅助函数：构建协议帧的公共部分
- * @param out 输出缓冲区指针
- * @param out_size 输出缓冲区大小
- * @param product 产品地址
- * @param cmd 命令码
- * @param board 板卡地址
- * @param ack 应答码（如果为0xFF表示无应答码字段）
- * @param data 数据载荷指针（可为NULL）
- * @param data_len 数据载荷长度
- * @param fixed_overhead 固定开销字节数（9或10）
+ * @brief  内部辅助函数：构建协议帧的公共部分
+ * @param  out 输出缓冲区指针
+ * @param  out_size 输出缓冲区大小
+ * @param  product 产品地址
+ * @param  cmd 命令码
+ * @param  board 板卡地址
+ * @param  ack 应答码（如果为0xFF表示无应答码字段）
+ * @param  data 数据载荷指针（可为NULL）
+ * @param  data_len 数据载荷长度
+ * @param  fixed_overhead 固定开销字节数（9或10）
  * @retval >=0 构建的帧长度（字节数）
  * @retval -1 失败（缓冲区太小或参数无效）
- * @details 统一处理命令帧和应答帧的构建逻辑
+ * @details  统一处理命令帧和应答帧的构建逻辑
  */
 static int custom_build_frame_internal(uint8_t *out, uint16_t out_size,
                                        uint8_t product, uint8_t cmd, uint8_t board,

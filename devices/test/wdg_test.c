@@ -1,15 +1,17 @@
 /**
- ******************************************************************************
- * @file        : wdg_test.c
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-01-XX
- * @brief       : 看门狗驱动逻辑测试（框架层 mock，不依赖硬件）
- * @attention   : None
- ******************************************************************************
- * @history     :
- *         V1.0 : 1.添加看门狗各接口逻辑分支测试
- ******************************************************************************
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : wdg_test.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : 看门狗驱动逻辑测试（框架层 mock，不依赖硬件）
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.添加看门狗各接口逻辑分支测试
+ *
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 #include "wdg_test.h"
@@ -29,36 +31,68 @@ static int mock_stop_ret = 0;
 static uint32_t mock_status_val = WDOG_HW_RUNNING;
 
 /* Mock ops 实现 */
+/**
+ * @brief  启动 mock_start
+ * @param  wdg
+ * @retval 返回值
+ */
 static int mock_start(struct wdg_device *wdg)
 {
     (void)wdg;
     return mock_start_ret;
 }
 
+/**
+ * @brief  停止 mock_stop
+ * @param  wdg
+ * @retval 返回值
+ */
 static int mock_stop(struct wdg_device *wdg)
 {
     (void)wdg;
     return mock_stop_ret;
 }
 
+/**
+ * @brief  mock_feed
+ * @param  wdg
+ * @retval 返回值
+ */
 static int mock_feed(struct wdg_device *wdg)
 {
     (void)wdg;
     return 0;
 }
 
+/**
+ * @brief  mock_status
+ * @param  wdg
+ * @retval 返回值
+ */
 static uint32_t mock_status(struct wdg_device *wdg)
 {
     (void)wdg;
     return mock_status_val;
 }
 
+/**
+ * @brief  设置 mock_set_timeout
+ * @param  wdg
+ * @param  timeout
+ * @retval 返回值
+ */
 static int mock_set_timeout(struct wdg_device *wdg, uint32_t timeout)
 {
     wdg->timeout = timeout;
     return 0;
 }
 
+/**
+ * @brief  设置 mock_set_pretimeout
+ * @param  wdg
+ * @param  timeout_ms
+ * @retval 返回值
+ */
 static int mock_set_pretimeout(struct wdg_device *wdg, uint32_t timeout_ms)
 {
     (void)wdg;
@@ -224,6 +258,11 @@ static struct wdg_device wdg_no_set_pretimeout = {
 /* Private function prototypes -----------------------------------------------*/
 
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  测试 wdg_register_device 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_register_device(void)
 {
     int ret;
@@ -259,6 +298,11 @@ int wdg_test_register_device(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_find 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_find(void)
 {
     struct wdg_device *p;
@@ -279,6 +323,11 @@ int wdg_test_find(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_start 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_start(void)
 {
     int ret;
@@ -318,6 +367,11 @@ int wdg_test_start(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_stop 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_stop(void)
 {
     int ret;
@@ -358,6 +412,11 @@ int wdg_test_stop(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_feed 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_feed(void)
 {
     int ret;
@@ -381,6 +440,11 @@ int wdg_test_feed(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_set_timeout 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_set_timeout(void)
 {
     int ret;
@@ -413,6 +477,11 @@ int wdg_test_set_timeout(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_set_pretimeout 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_set_pretimeout(void)
 {
     int ret;
@@ -436,6 +505,11 @@ int wdg_test_set_pretimeout(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_get_timeout 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_get_timeout(void)
 {
     int ret;
@@ -462,6 +536,11 @@ int wdg_test_get_timeout(void)
     return 0;
 }
 
+/**
+ * @brief  测试 wdg_get_state 各分支
+ * @param  None
+ * @retval 0 通过，负值失败
+ */
 int wdg_test_get_state(void)
 {
     int ret;
@@ -498,6 +577,11 @@ int wdg_test_get_state(void)
     return 0;
 }
 
+/**
+ * @brief  运行全部看门狗逻辑测试（仅框架层，使用 mock 设备，不依赖硬件）
+ * @param  result 输出测试结果，可为 NULL
+ * @retval 0 全部通过，负值表示有失败
+ */
 int wdg_test_run_all(wdg_test_result_t *result)
 {
     int ret;

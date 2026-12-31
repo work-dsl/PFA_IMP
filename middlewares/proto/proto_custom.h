@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : proto_custom.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-12-31
-  * @brief       : 自定义协议定义
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.定义自定义通信协议格式和相关接口
-  *                2.协议格式：FA + LEN(2) + DEV + CMD + MOD + DATA + CRC16(2) + 0x0D
-  *                3.支持命令帧和应答帧两种格式
-  *                4.应答帧包含应答码字段
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : proto_custom.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-31
+ * @brief     : 自定义协议定义
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.定义自定义通信协议格式和相关接口 2.协议格式：FA + LEN(2) + DEV + CMD + MOD + DATA + CRC16(2) + 0x0D 3.支持命令帧和应答帧两种格式 4.应答帧包含应答码字段
+ *
+ *******************************************************************************
+ */
 #ifndef __PROTO_CUSTOM_H__
 #define __PROTO_CUSTOM_H__
 
@@ -113,10 +112,10 @@ extern const proto_cfg_t CUSTOM_FMT;
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 自定义协议 CRC16 校验回调（CRC16-MODBUS）
- * @param buf 待校验数据
- * @param len 数据长度
- * @return CRC16 值
+ * @brief  自定义协议 CRC16 校验回调（CRC16-MODBUS）
+ * @param  buf 待校验数据
+ * @param  len 数据长度
+ * @retval CRC16 值
  */
 static inline uint32_t custom_crc16_cb(const uint8_t *buf, uint16_t len)
 {
@@ -124,10 +123,10 @@ static inline uint32_t custom_crc16_cb(const uint8_t *buf, uint16_t len)
 }
 
 /**
- * @brief 长度字段语义：原始长度即为整帧长度
- * @param frame_so_far 已接收帧头数据（本实现未使用）
- * @param raw_len 长度字段原始值
- * @return 整帧长度
+ * @brief  长度字段语义：原始长度即为整帧长度
+ * @param  frame_so_far 已接收帧头数据（本实现未使用）
+ * @param  raw_len 长度字段原始值
+ * @retval 整帧长度
  */
 static inline uint16_t custom_len_semantic_total(const uint8_t *frame_so_far,
                                                 uint16_t raw_len)

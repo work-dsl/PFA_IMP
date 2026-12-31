@@ -1,14 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : major_logic.c
-  * @brief       : 应用主逻辑协调器实现
-  * @details     本文件实现了major_logic.h中定义的主逻辑协调功能。
-  *              职责：
-  *              - 协调各业务模块的工作
-  *              - 处理模块间的事件和通知
-  *              - 管理系统级状态和流程
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : major_logic.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-12-31
+ * @brief     : 应用主逻辑协调器实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始版本。
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "major_logic.h"
@@ -43,7 +47,6 @@ static volatile uint8_t g_reset_requested = 0U;
  */
 static uint32_t g_reset_request_tick = 0U;
 
-
 /* Private function prototypes -----------------------------------------------*/
 
 static uint32_t get_tick(void);
@@ -53,8 +56,10 @@ static uint32_t get_tick(void);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 初始化主逻辑协调器
- * @details 协调各模块的初始化和设置模块间的回调
+ * @brief  初始化主逻辑协调器
+ * @param  None
+ * @retval None
+ * @details  协调各模块的初始化和设置模块间的回调
  */
 void major_logic_init(void)
 {
@@ -71,8 +76,10 @@ void major_logic_init(void)
 }
 
 /**
- * @brief 主逻辑协调器任务
- * @details 定期调用，处理模块间的协调和状态监测
+ * @brief  主逻辑协调器任务
+ * @param  None
+ * @retval None
+ * @details  定期调用，处理模块间的协调和状态监测
  */
 void major_logic_task(void)
 {
@@ -89,8 +96,10 @@ void major_logic_task(void)
 }
 
 /**
- * @brief 请求系统复位
- * @details 设置复位请求标志，延时后执行复位
+ * @brief  请求系统复位
+ * @param  None
+ * @retval None
+ * @details  设置复位请求标志，延时后执行复位
  */
 void major_logic_request_reset(void)
 {
@@ -104,8 +113,9 @@ void major_logic_request_reset(void)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 获取系统时间戳
- * @return 系统时间戳（毫秒）
+ * @brief  获取系统时间戳
+ * @param  None
+ * @retval 系统时间戳（毫秒）
  */
 static uint32_t get_tick(void)
 {

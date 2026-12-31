@@ -1,19 +1,18 @@
  /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : bsp_gpio.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32 GPIO driver implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.Initial version
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_gpio.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32 GPIO driver implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.Initial version
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_gpio.h"
 #include "gpio.h"
@@ -195,9 +194,9 @@ static uint32_t pin_irq_enable_mask = 0;
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief Get pin ID from pin name string
- * @param name Pin name string (e.g. "PA.0" for Port A Pin 0)
- * @return Pin ID on success, negative error code on failure
+ * @brief  Get pin ID from pin name string
+ * @param  name Pin name string (e.g. "PA.0" for Port A Pin 0)
+ * @retval Pin ID on success, negative error code on failure
  */
 static int stm32_gpio_get(const char *name)
 {
@@ -229,11 +228,11 @@ static int stm32_gpio_get(const char *name)
 }
 
 /**
- * @brief Set GPIO pin mode and pull resistor
- * @param pin_id Pin identifier
- * @param mode Pin mode (INPUT/OUTPUT_PP/OUTPUT_OD)
- * @param pull_resistor Pull resistor configuration
- * @return None
+ * @brief  Set GPIO pin mode and pull resistor
+ * @param  pin_id Pin identifier
+ * @param  mode Pin mode (INPUT/OUTPUT_PP/OUTPUT_OD)
+ * @param  pull_resistor Pull resistor configuration
+ * @retval None
  */
 static void stm32_gpio_mode(uint32_t pin_id, pin_mode_t mode, pin_pull_t pull_resistor)
 {
@@ -270,10 +269,10 @@ static void stm32_gpio_mode(uint32_t pin_id, pin_mode_t mode, pin_pull_t pull_re
 }
 
 /**
- * @brief Write digital value to GPIO pin
- * @param pin_id Pin identifier
- * @param value Digital value to write (0 or 1)
- * @return None
+ * @brief  Write digital value to GPIO pin
+ * @param  pin_id Pin identifier
+ * @param  value Digital value to write (0 or 1)
+ * @retval None
  */
 static void stm32_gpio_write(uint32_t pin_id, uint8_t value)
 {
@@ -292,9 +291,9 @@ static void stm32_gpio_write(uint32_t pin_id, uint8_t value)
 }
 
 /**
- * @brief Read digital value from GPIO pin
- * @param pin_id Pin identifier
- * @return Digital value read from the pin (0 or 1)
+ * @brief  Read digital value from GPIO pin
+ * @param  pin_id Pin identifier
+ * @retval Digital value read from the pin (0 or 1)
  */
 static uint8_t stm32_gpio_read(uint32_t pin_id)
 {
@@ -315,12 +314,12 @@ static uint8_t stm32_gpio_read(uint32_t pin_id)
 }
 
 /**
- * @brief Attach interrupt handler to GPIO pin
- * @param pin_id Pin identifier
- * @param event Interrupt trigger event (RISING/FALLING/RISING_FALLING)
- * @param hdr Interrupt handler function
- * @param args Argument passed to the interrupt handler
- * @return 0 on success, -ENOSYS if operation is not supported
+ * @brief  Attach interrupt handler to GPIO pin
+ * @param  pin_id Pin identifier
+ * @param  event Interrupt trigger event (RISING/FALLING/RISING_FALLING)
+ * @param  hdr Interrupt handler function
+ * @param  args Argument passed to the interrupt handler
+ * @retval 0 on success, -ENOSYS if operation is not supported
  */
 static int stm32_gpio_attach_irq(uint32_t pin_id, pin_event_t event, void (*hdr)(void *args), void *args)
 {
@@ -356,9 +355,9 @@ static int stm32_gpio_attach_irq(uint32_t pin_id, pin_event_t event, void (*hdr)
 }
 
 /**
- * @brief Detach interrupt handler from GPIO pin
- * @param pin_id Pin identifier
- * @return 0 on success, -ENOSYS if operation is not supported
+ * @brief  Detach interrupt handler from GPIO pin
+ * @param  pin_id Pin identifier
+ * @retval 0 on success, -ENOSYS if operation is not supported
  */
 static int stm32_gpio_deattach_irq(uint32_t pin_id)
 {
@@ -386,10 +385,10 @@ static int stm32_gpio_deattach_irq(uint32_t pin_id)
 }
 
 /**
- * @brief Enable or disable GPIO interrupt
- * @param pin_id Pin identifier
- * @param enabled 1 to enable, 0 to disable
- * @return 0 on success, -ENOSYS if operation is not supported
+ * @brief  Enable or disable GPIO interrupt
+ * @param  pin_id Pin identifier
+ * @param  enabled 1 to enable, 0 to disable
+ * @retval 0 on success, -ENOSYS if operation is not supported
  */
 static int stm32_gpio_irq_enable(uint32_t pin_id, uint32_t enabled)
 {
@@ -520,9 +519,9 @@ const static struct gpio_ops _stm32_pin_ops =
 };
 
 /**
- * @brief GPIO external interrupt callback handler
- * @param GPIO_Pin Pin number that triggered the interrupt
- * @return None
+ * @brief  GPIO external interrupt callback handler
+ * @param  GPIO_Pin Pin number that triggered the interrupt
+ * @retval None
  */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
@@ -536,8 +535,9 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 }
 
 /**
- * @brief EXTI0 interrupt handler
- * @return None
+ * @brief  EXTI0 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI0_IRQHandler(void)
 {
@@ -545,8 +545,9 @@ void EXTI0_IRQHandler(void)
 }
 
 /**
- * @brief EXTI1 interrupt handler
- * @return None
+ * @brief  EXTI1 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI1_IRQHandler(void)
 {
@@ -554,8 +555,9 @@ void EXTI1_IRQHandler(void)
 }
 
 /**
- * @brief EXTI2 interrupt handler
- * @return None
+ * @brief  EXTI2 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI2_IRQHandler(void)
 {
@@ -563,8 +565,9 @@ void EXTI2_IRQHandler(void)
 }
 
 /**
- * @brief EXTI3 interrupt handler
- * @return None
+ * @brief  EXTI3 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI3_IRQHandler(void)
 {
@@ -572,8 +575,9 @@ void EXTI3_IRQHandler(void)
 }
 
 /**
- * @brief EXTI4 interrupt handler
- * @return None
+ * @brief  EXTI4 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI4_IRQHandler(void)
 {
@@ -581,8 +585,9 @@ void EXTI4_IRQHandler(void)
 }
 
 /**
- * @brief EXTI9_5 interrupt handler
- * @return None
+ * @brief  EXTI9_5 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI9_5_IRQHandler(void)
 {
@@ -594,8 +599,9 @@ void EXTI9_5_IRQHandler(void)
 }
 
 /**
- * @brief EXTI15_10 interrupt handler
- * @return None
+ * @brief  EXTI15_10 interrupt handler
+ * @param  None
+ * @retval None
  */
 void EXTI15_10_IRQHandler(void)
 {
@@ -608,8 +614,9 @@ void EXTI15_10_IRQHandler(void)
 }
 
 /**
- * @brief Initialize BSP GPIO
- * @return None
+ * @brief  Initialize BSP GPIO
+ * @param  None
+ * @retval None
  */
 void bsp_gpio_init(void)
 {
@@ -663,5 +670,4 @@ void bsp_gpio_init(void)
     gpio_register(&_stm32_pin_ops);
 }
 /* Private functions ---------------------------------------------------------*/
-
 

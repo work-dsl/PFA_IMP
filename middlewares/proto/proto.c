@@ -1,26 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : proto.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-12-31
-  * @brief       : 通用协议解析器实现
-  * @details     本文件实现了proto.h中定义的通用协议解析器功能。
-  *              职责：
-  *              - 从输入FIFO中读取原始数据
-  *              - 根据配置的协议格式进行帧解析
-  *              - 校验帧的完整性和正确性
-  *              - 将解析完成的有效载荷推入输出FIFO
-  *              - 支持固定长度、长度字段、尾部匹配三种帧类型
-  * @attention   使用前需要先调用 proto_init() 进行初始化
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现通用协议解析器核心功能
-  *                2.支持多种帧类型（固定长度、长度字段、尾部匹配）
-  *                3.支持校验和验证和超时检测
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : proto.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-12-31
+ * @brief     : 通用协议解析器实现
+ * @attention : 使用前需要先调用 proto_init() 进行初始化
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现通用协议解析器核心功能 2.支持多种帧类型（固定长度、长度字段、尾部匹配） 3.支持校验和验证和超时检测
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "proto.h"
@@ -59,13 +51,13 @@ static int handle_match_tail(proto_t *inst, kfifo_t *fifo);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 初始化协议解析器
- * @param inst 协议解析器实例指针
- * @param cfg 协议配置指针（建议为const类型）
- * @param rx_buf 接收缓冲区指针
- * @param buf_size 接收缓冲区大小（必须 >= cfg->max_frame_len）
- * @param out_fifo 输出FIFO指针（解析完成的有效数据推入此队列）
- * @param on_err 错误回调函数指针（可为NULL）
+ * @brief  初始化协议解析器
+ * @param  inst 协议解析器实例指针
+ * @param  cfg 协议配置指针（建议为const类型）
+ * @param  rx_buf 接收缓冲区指针
+ * @param  buf_size 接收缓冲区大小（必须 >= cfg->max_frame_len）
+ * @param  out_fifo 输出FIFO指针（解析完成的有效数据推入此队列）
+ * @param  on_err 错误回调函数指针（可为NULL）
  * @retval 0 成功
  * @retval -1 失败（参数无效或缓冲区太小）
  */
@@ -101,10 +93,11 @@ int proto_init(proto_t *inst, const proto_cfg_t *cfg,
 }
 
 /**
- * @brief 设置时间戳回调函数
- * @param inst 协议解析器实例指针
- * @param get_tick 时间戳获取回调函数指针（可为NULL，禁用超时检测）
- * @details 用于超时检测，需要返回单调递增的时间戳（单位：毫秒）
+ * @brief  设置时间戳回调函数
+ * @param  inst 协议解析器实例指针
+ * @param  get_tick 时间戳获取回调函数指针（可为NULL，禁用超时检测）
+ * @retval None
+ * @details  用于超时检测，需要返回单调递增的时间戳（单位：毫秒）
  */
 void proto_set_tick_cb(proto_t *inst, proto_tick_cb_t get_tick)
 {
@@ -116,14 +109,13 @@ void proto_set_tick_cb(proto_t *inst, proto_tick_cb_t get_tick)
     }
 }
 
-
 /**
- * @brief 核心轮询函数
- * @param inst 协议解析器实例指针
- * @param in_fifo 原始数据输入队列
- * @return 已处理的帧数（暂未实现计数，恒返回0，可忽略）
- * @details 从输入FIFO中读取数据，进行协议解析，将解析完成的有效数据推入输出FIFO。
- *          建议在主循环或任务中定期调用此函数。
+ * @brief  核心轮询函数
+ * @param  inst 协议解析器实例指针
+ * @param  in_fifo 原始数据输入队列
+ * @retval 已处理的帧数（暂未实现计数，恒返回0，可忽略）
+ * @details  从输入FIFO中读取数据，进行协议解析，将解析完成的有效数据推入输出FIFO。
+ * 建议在主循环或任务中定期调用此函数。
  */
 int proto_poll(proto_t *inst, kfifo_t *in_fifo)
 {
@@ -170,11 +162,11 @@ int proto_poll(proto_t *inst, kfifo_t *in_fifo)
     return 0;
 }
 
-
 /**
- * @brief 重置解析器状态
- * @param inst 协议解析器实例指针
- * @details 将解析器状态重置为初始状态（寻找帧头），清空内部缓冲区索引
+ * @brief  重置解析器状态
+ * @param  inst 协议解析器实例指针
+ * @retval None
+ * @details  将解析器状态重置为初始状态（寻找帧头），清空内部缓冲区索引
  */
 void proto_reset(proto_t *inst)
 {
@@ -186,12 +178,12 @@ void proto_reset(proto_t *inst)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 从字节数组中读取整数（支持大端/小端）
- * @param p 数据指针
- * @param size 字节数（1、2、4）
- * @param is_be 是否大端（1=大端，0=小端）
- * @return 读取的整数值
- * @details 简单的整数读取，避免依赖外部 byteorder 库
+ * @brief  从字节数组中读取整数（支持大端/小端）
+ * @param  p 数据指针
+ * @param  size 字节数（1、2、4）
+ * @param  is_be 是否大端（1=大端，0=小端）
+ * @retval 读取的整数值
+ * @details  简单的整数读取，避免依赖外部 byteorder 库
  */
 static uint32_t raw_read_uint(const uint8_t *p, uint8_t size, uint8_t is_be)
 {
@@ -214,13 +206,13 @@ static uint32_t raw_read_uint(const uint8_t *p, uint8_t size, uint8_t is_be)
 }
 
 /**
- * @brief 查看FIFO中指定偏移的一个字节（无需拷贝整个缓冲区）
- * @param fifo FIFO指针
- * @param offset 偏移量
- * @param byte 输出字节指针
+ * @brief  查看FIFO中指定偏移的一个字节（无需拷贝整个缓冲区）
+ * @param  fifo FIFO指针
+ * @param  offset 偏移量
+ * @param  byte 输出字节指针
  * @retval 1 成功
  * @retval 0 失败（越界）
- * @details 直接利用 kfifo 结构体特性计算索引，无需拷贝数据
+ * @details  直接利用 kfifo 结构体特性计算索引，无需拷贝数据
  */
 static int peek_byte_at(kfifo_t *fifo, unsigned int offset, uint8_t *byte)
 {
@@ -239,9 +231,10 @@ static int peek_byte_at(kfifo_t *fifo, unsigned int offset, uint8_t *byte)
 }
 
 /**
- * @brief 重置解析器状态
- * @param inst 协议解析器实例指针
- * @details 将状态重置为寻找帧头，清空写入索引和目标长度
+ * @brief  重置解析器状态
+ * @param  inst 协议解析器实例指针
+ * @retval None
+ * @details  将状态重置为寻找帧头，清空写入索引和目标长度
  */
 static inline void reset_state(proto_t *inst)
 {
@@ -251,10 +244,11 @@ static inline void reset_state(proto_t *inst)
 }
 
 /**
- * @brief 报告错误并重置状态
- * @param inst 协议解析器实例指针
- * @param err 错误码
- * @details 调用错误回调函数（如果已设置），然后重置解析器状态
+ * @brief  报告错误并重置状态
+ * @param  inst 协议解析器实例指针
+ * @param  err 错误码
+ * @retval None
+ * @details  调用错误回调函数（如果已设置），然后重置解析器状态
  */
 static void report_err(proto_t *inst, proto_err_t err)
 {
@@ -265,9 +259,10 @@ static void report_err(proto_t *inst, proto_err_t err)
 }
 
 /**
- * @brief 更新时间戳
- * @param inst 协议解析器实例指针
- * @details 如果时间戳回调函数已设置，则更新最后接收字节的时间戳
+ * @brief  更新时间戳
+ * @param  inst 协议解析器实例指针
+ * @retval None
+ * @details  如果时间戳回调函数已设置，则更新最后接收字节的时间戳
  */
 static inline void update_tick(proto_t *inst)
 {
@@ -277,12 +272,13 @@ static inline void update_tick(proto_t *inst)
 }
 
 /**
- * @brief 检查接收超时
- * @param inst 协议解析器实例指针
- * @param fifo 输入FIFO指针
- * @details 检查是否超时，如果超时则报告错误。
- *          关键修复：如果在 w_idx==0 时超时，说明数据卡在 FIFO 头部的预判阶段，
- *          必须跳过 1 个字节，打破死锁，让解析器有机会去扫描后面的数据。
+ * @brief  检查接收超时
+ * @param  inst 协议解析器实例指针
+ * @param  fifo 输入FIFO指针
+ * @retval None
+ * @details  检查是否超时，如果超时则报告错误。
+ * 关键修复：如果在 w_idx==0 时超时，说明数据卡在 FIFO 头部的预判阶段，
+ * 必须跳过 1 个字节，打破死锁，让解析器有机会去扫描后面的数据。
  */
 static void check_timeout(proto_t *inst, kfifo_t *fifo)
 {
@@ -322,10 +318,11 @@ static void check_timeout(proto_t *inst, kfifo_t *fifo)
 }
 
 /**
- * @brief 完成帧解析并输出有效载荷
- * @param inst 协议解析器实例指针
- * @details 对接收完整的帧进行校验（最小长度、尾部、校验和），
- *          然后提取有效载荷（不包含 Head, Tail, Checksum）并推入输出FIFO
+ * @brief  完成帧解析并输出有效载荷
+ * @param  inst 协议解析器实例指针
+ * @retval None
+ * @details  对接收完整的帧进行校验（最小长度、尾部、校验和），
+ * 然后提取有效载荷（不包含 Head, Tail, Checksum）并推入输出FIFO
  */
 static void finalize_frame(proto_t *inst)
 {
@@ -401,12 +398,12 @@ static void finalize_frame(proto_t *inst)
 }
 
 /**
- * @brief 状态1：寻找帧头（包含尾部预测逻辑）
- * @param inst 协议解析器实例指针
- * @param fifo 输入FIFO指针
+ * @brief  状态1：寻找帧头（包含尾部预测逻辑）
+ * @param  inst 协议解析器实例指针
+ * @param  fifo 输入FIFO指针
  * @retval 0 等待更多数据或状态切换
  * @retval 1 状态切换，需要立即处理
- * @details 在FIFO中查找帧头，对于LEN_FIELD类型还会进行长度和尾部预判
+ * @details  在FIFO中查找帧头，对于LEN_FIELD类型还会进行长度和尾部预判
  */
 static int handle_find_head(proto_t *inst, kfifo_t *fifo)
 {
@@ -537,12 +534,12 @@ static int handle_find_head(proto_t *inst, kfifo_t *fifo)
 }
 
 /**
- * @brief 状态2：读取长度字段
- * @param inst 协议解析器实例指针
- * @param fifo 输入FIFO指针
+ * @brief  状态2：读取长度字段
+ * @param  inst 协议解析器实例指针
+ * @param  fifo 输入FIFO指针
  * @retval 0 等待更多数据
  * @retval 1 状态切换，需要立即处理
- * @details 从FIFO中读取完整的长度字段，解析后进入接收帧体状态
+ * @details  从FIFO中读取完整的长度字段，解析后进入接收帧体状态
  */
 static int handle_read_len(proto_t *inst, kfifo_t *fifo)
 {
@@ -593,11 +590,11 @@ static int handle_read_len(proto_t *inst, kfifo_t *fifo)
 }
 
 /**
- * @brief 状态3：接收帧体
- * @param inst 协议解析器实例指针
- * @param fifo 输入FIFO指针
+ * @brief  状态3：接收帧体
+ * @param  inst 协议解析器实例指针
+ * @param  fifo 输入FIFO指针
  * @retval 0 等待更多数据或帧接收完成
- * @details 从FIFO中批量接收帧体数据，直到达到目标长度
+ * @details  从FIFO中批量接收帧体数据，直到达到目标长度
  */
 static int handle_recv_body(proto_t *inst, kfifo_t *fifo)
 {
@@ -628,11 +625,11 @@ static int handle_recv_body(proto_t *inst, kfifo_t *fifo)
 }
 
 /**
- * @brief 状态4：匹配尾部（Tail模式，线性搜索优化版）
- * @param inst 协议解析器实例指针
- * @param fifo 输入FIFO指针
+ * @brief  状态4：匹配尾部（Tail模式，线性搜索优化版）
+ * @param  inst 协议解析器实例指针
+ * @param  fifo 输入FIFO指针
  * @retval 0 等待更多数据或帧接收完成
- * @details 使用 memchr 快速查找尾部最后一个字节，匹配完整尾部后完成帧解析
+ * @details  使用 memchr 快速查找尾部最后一个字节，匹配完整尾部后完成帧解析
  */
 static int handle_match_tail(proto_t *inst, kfifo_t *fifo)
 {

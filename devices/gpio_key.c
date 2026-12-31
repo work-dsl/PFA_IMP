@@ -1,17 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : gpio_key.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2024-09-26
-  * @brief       : GPIO Key Driver Implementation
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : Implementation of GPIO-based key driver
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : gpio_key.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2024-09-26
+ * @brief     : GPIO Key Driver Implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : Implementation of GPIO-based key driver
+ *
+ *******************************************************************************
+ */
 
 /* Includes ------------------------------------------------------------------*/
 #include "gpio_key.h"
@@ -31,6 +32,11 @@
 /* Private function prototypes -----------------------------------------------*/
 
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief  读取 gpio_key_read_state
+ * @param  dev
+ * @retval 返回值
+ */
 static uint32_t gpio_key_read_state(struct key_dev *dev)
 {
     gpio_key_cfg_t* cfg = (gpio_key_cfg_t*)dev->hw_context;
@@ -39,7 +45,13 @@ static uint32_t gpio_key_read_state(struct key_dev *dev)
     return cfg->active_low ? !level : level;
 }
 
-
+/**
+ * @brief  gpio_key_register
+ * @param  dev
+ * @param  id
+ * @param  cfg
+ * @retval 返回值
+ */
 int gpio_key_register(key_t *dev, uint8_t id, gpio_key_cfg_t* cfg)
 {
     if (!cfg)

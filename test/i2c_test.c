@@ -1,19 +1,17 @@
 /**
- ******************************************************************************
- * @file        : i2c_test.c
- * @author      : ZJY
- * @version     : V1.0
- * @date        : 2025-01-XX
- * @brief       : I2C Driver Test Framework Implementation
- * @attention   : None
- ******************************************************************************
- * @history     :
- *         V1.0 : 1. Complete test framework for I2C driver
- *                2. Compiler optimization tests
- *                3. Concurrency tests
- *                4. Environment compatibility tests
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : i2c_test.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : I2C Driver Test Framework Implementation
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. Complete test framework for I2C driver 2. Compiler optimization tests 3. Concurrency tests 4. Environment compatibility tests
  *
- ******************************************************************************
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 #include "i2c_test.h"
@@ -65,7 +63,9 @@ static void i2c_test_init_buffers(void);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief Initialize test buffers with known pattern
+ * @brief  Initialize test buffers with known pattern
+ * @param  None
+ * @retval None
  */
 static void i2c_test_init_buffers(void)
 {
@@ -78,9 +78,10 @@ static void i2c_test_init_buffers(void)
 }
 
 /**
- * @brief Setup test adapter (mock implementation)
- * @return 0 on success, error code on failure
- * @note This is a placeholder - actual implementation should register real adapter
+ * @brief  Setup test adapter (mock implementation)
+ * @param  None
+ * @retval 0 on success, error code on failure
+ * @note  This is a placeholder - actual implementation should register real adapter
  */
 static int i2c_test_setup_adapter(void)
 {
@@ -103,8 +104,9 @@ static int i2c_test_setup_adapter(void)
 }
 
 /**
- * @brief Teardown test adapter
- * @return 0 on success, error code on failure
+ * @brief  Teardown test adapter
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 static int i2c_test_teardown_adapter(void)
 {
@@ -118,8 +120,9 @@ static int i2c_test_teardown_adapter(void)
 }
 
 /**
- * @brief Initialize I2C test framework
- * @return 0 on success, error code on failure
+ * @brief  Initialize I2C test framework
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_init(void)
 {
@@ -144,9 +147,9 @@ int i2c_test_init(void)
 }
 
 /**
- * @brief Run all I2C tests
- * @param result Pointer to store test results
- * @return 0 on success, error code on failure
+ * @brief  Run all I2C tests
+ * @param  result Pointer to store test results
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_run_all(i2c_test_result_t *result)
 {
@@ -219,8 +222,9 @@ int i2c_test_run_all(i2c_test_result_t *result)
 }
 
 /**
- * @brief Run compiler optimization tests
- * @return 0 on success, error code on failure
+ * @brief  Run compiler optimization tests
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_compiler_optimization(void)
 {
@@ -242,8 +246,9 @@ int i2c_test_compiler_optimization(void)
 }
 
 /**
- * @brief Run concurrency tests
- * @return 0 on success, error code on failure
+ * @brief  Run concurrency tests
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_concurrency(void)
 {
@@ -271,8 +276,9 @@ int i2c_test_concurrency(void)
 }
 
 /**
- * @brief Run environment compatibility tests
- * @return 0 on success, error code on failure
+ * @brief  Run environment compatibility tests
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_environment_compatibility(void)
 {
@@ -304,8 +310,9 @@ int i2c_test_environment_compatibility(void)
 }
 
 /**
- * @brief Run functional tests
- * @return 0 on success, error code on failure
+ * @brief  Run functional tests
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_functional(void)
 {
@@ -345,8 +352,9 @@ int i2c_test_functional(void)
 }
 
 /**
- * @brief Test 7-bit address read/write
- * @return 0 on success, error code on failure
+ * @brief  Test 7-bit address read/write
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_7bit_addr(void)
 {
@@ -384,8 +392,9 @@ int i2c_test_7bit_addr(void)
 }
 
 /**
- * @brief Test 10-bit address read/write
- * @return 0 on success, error code on failure
+ * @brief  Test 10-bit address read/write
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_10bit_addr(void)
 {
@@ -416,8 +425,9 @@ int i2c_test_10bit_addr(void)
 }
 
 /**
- * @brief Test DMA transfer
- * @return 0 on success, error code on failure
+ * @brief  Test DMA transfer
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_dma_transfer(void)
 {
@@ -448,8 +458,9 @@ int i2c_test_dma_transfer(void)
 }
 
 /**
- * @brief Test error handling
- * @return 0 on success, error code on failure
+ * @brief  Test error handling
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_error_handling(void)
 {
@@ -484,8 +495,9 @@ int i2c_test_error_handling(void)
 }
 
 /**
- * @brief Test timeout handling
- * @return 0 on success, error code on failure
+ * @brief  Test timeout handling
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_timeout(void)
 {
@@ -495,8 +507,9 @@ int i2c_test_timeout(void)
 }
 
 /**
- * @brief Test state consistency (for compiler optimization)
- * @return 0 on success, error code on failure
+ * @brief  Test state consistency (for compiler optimization)
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_state_consistency(void)
 {
@@ -525,8 +538,9 @@ int i2c_test_state_consistency(void)
 }
 
 /**
- * @brief Test memory barrier effectiveness
- * @return 0 on success, error code on failure
+ * @brief  Test memory barrier effectiveness
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_memory_barrier(void)
 {
@@ -555,8 +569,9 @@ int i2c_test_memory_barrier(void)
 }
 
 /**
- * @brief Test multi-task access to same adapter
- * @return 0 on success, error code on failure
+ * @brief  Test multi-task access to same adapter
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_multi_task_access(void)
 {
@@ -566,8 +581,9 @@ int i2c_test_multi_task_access(void)
 }
 
 /**
- * @brief Test interrupt context and task context mixed access
- * @return 0 on success, error code on failure
+ * @brief  Test interrupt context and task context mixed access
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_mixed_context_access(void)
 {
@@ -577,8 +593,9 @@ int i2c_test_mixed_context_access(void)
 }
 
 /**
- * @brief Test long-running stability
- * @return 0 on success, error code on failure
+ * @brief  Test long-running stability
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_long_running_stability(void)
 {
@@ -601,8 +618,9 @@ int i2c_test_long_running_stability(void)
 }
 
 /**
- * @brief Test bare-metal environment compatibility
- * @return 0 on success, error code on failure
+ * @brief  Test bare-metal environment compatibility
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_bare_metal_env(void)
 {
@@ -612,8 +630,9 @@ int i2c_test_bare_metal_env(void)
 }
 
 /**
- * @brief Test FreeRTOS environment compatibility
- * @return 0 on success, error code on failure
+ * @brief  Test FreeRTOS environment compatibility
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_freertos_env(void)
 {
@@ -623,8 +642,9 @@ int i2c_test_freertos_env(void)
 }
 
 /**
- * @brief Test RT-Thread environment compatibility
- * @return 0 on success, error code on failure
+ * @brief  Test RT-Thread environment compatibility
+ * @param  None
+ * @retval 0 on success, error code on failure
  */
 int i2c_test_rtthread_env(void)
 {

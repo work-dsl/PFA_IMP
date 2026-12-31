@@ -1,18 +1,18 @@
 /**
-    ******************************************************************************
-    * @file        : ad5940.c
-    * @author      : ZJY
-    * @version     : V1.0
-    * @date        : 2025-01-XX
-    * @brief       : AD5940库函数实现
-    * @attention   : None
-    ******************************************************************************
-    * @history     :
-    *         V1.0 : 1. AD5940库函数实现
-    *
-    *
-    ******************************************************************************
-    */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : ad5940.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-XX
+ * @brief     : AD5940库函数实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1. AD5940库函数实现
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "ad5940.h"
 #include "bsp_conf.h"
@@ -79,10 +79,10 @@ struct
 }SeqGenDB;  /* Data base of Seq Generator */
 
 /**
-* @brief Manually input a command to sequencer generator.
-* @param CmdWord: The 32-bit width sequencer command word. @ref Sequencer_Helper can be used to generate commands.
-* @return None;
-*/
+ * @brief  Manually input a command to sequencer generator.
+ * @param  CmdWord The 32-bit width sequencer command word. @ref Sequencer_Helper can be used to generate commands.
+ * @retval None
+ */
 void AD5940_SEQGenInsert(uint32_t CmdWord)
 {
     uint32_t temp;
@@ -98,11 +98,11 @@ void AD5940_SEQGenInsert(uint32_t CmdWord)
 }
 
 /**
-* @brief Search data-base to get current register value.
-* @param RegAddr: The register address.
-* @param pIndex: Pointer to a variable that used to store index of found register-info.
-* @return Return AD5940ERR_OK if register found in data-base. Otherwise return AD5940ERR_SEQREG.
-*/
+ * @brief  Search data-base to get current register value.
+ * @param  RegAddr The register address.
+ * @param  pIndex Pointer to a variable that used to store index of found register-info.
+ * @retval Return AD5940ERR_OK if register found in data-base. Otherwise return AD5940ERR_SEQREG.
+ */
 static AD5940Err AD5940_SEQGenSearchReg(uint32_t RegAddr, uint32_t *pIndex)
 {
     uint32_t i;
@@ -120,11 +120,11 @@ static AD5940Err AD5940_SEQGenSearchReg(uint32_t RegAddr, uint32_t *pIndex)
 }
 
 /**
-* @brief Get the register default value by SPI read. This function requires AD5940 is in active state, otherwise we cannot get the default register value.
-* @param RegAddr: The register address.
-* @param pRegData: Pointer to a variable to store register default value.
-* @return Return AD5940ERR_OK.
-*/
+ * @brief  Get the register default value by SPI read. This function requires AD5940 is in active state, otherwise we cannot get the default register value.
+ * @param  RegAddr The register address.
+ * @param  pRegData Pointer to a variable to store register default value.
+ * @retval Return AD5940ERR_OK.
+ */
 static AD5940Err AD5940_SEQGenGetRegDefault(uint32_t RegAddr, uint32_t *pRegData)
 {
 #ifdef CHIPSEL_M355
@@ -136,11 +136,11 @@ static AD5940Err AD5940_SEQGenGetRegDefault(uint32_t RegAddr, uint32_t *pRegData
 }
 
 /**
-* @brief Record the current register info to data-base. Update LastError if there is error.
-* @param RegAddr: The register address.
-* @param RegData: The register data
-* @return Return None.
-*/
+ * @brief  Record the current register info to data-base. Update LastError if there is error.
+ * @param  RegAddr The register address.
+ * @param  RegData The register data
+ * @retval None
+ */
 static void AD5940_SEQRegInfoInsert(uint16_t RegAddr, uint32_t RegData)
 {
     uint32_t temp;
@@ -160,10 +160,10 @@ static void AD5940_SEQRegInfoInsert(uint16_t RegAddr, uint32_t RegData)
 }
 
 /**
-* @brief Get current register value. If we have record in data-base, read it. Otherwise, return the register default value.
-* @param RegAddr: The register address.
-* @return Return register value.
-*/
+ * @brief  Get current register value. If we have record in data-base, read it. Otherwise, return the register default value.
+ * @param  RegAddr The register address.
+ * @retval Return register value.
+ */
 static uint32_t AD5940_SEQReadReg(uint16_t RegAddr)
 {
     uint32_t RegIndex, RegData;
@@ -184,12 +184,12 @@ static uint32_t AD5940_SEQReadReg(uint16_t RegAddr)
 }
 
 /**
-* @brief Generate a sequencer command to write register. If the register address is out of range, it won't generate a command.
-*        This function will also update the register-info in data-base to record current register value.
-* @param RegAddr: The register address.
-* @param RegData: The register value.
-* @return Return None.
-*/
+ * @brief  Generate a sequencer command to write register. If the register address is out of range, it won't generate a command.
+ *        This function will also update the register-info in data-base to record current register value.
+ * @param  RegAddr The register address.
+ * @param  RegData The register value.
+ * @retval None
+ */
 static void AD5940_SEQWriteReg(uint16_t RegAddr, uint32_t RegData)
 {
     uint32_t RegIndex;
@@ -216,18 +216,18 @@ static void AD5940_SEQWriteReg(uint16_t RegAddr, uint32_t RegData)
 }
 
 /**
-* @brief Initialize sequencer generator with specified buffer.
-*        The buffer is used to store sequencer generated and record register value changes.
-*        The command is stored from start address of buffer while register value is stored from end of buffer.
-*    Buffer[0] : First sequencer command;
-*    Buffer[1] : Second Sequencer command;
-*    ...
-*    Buffer[Last-1]: The second register value record.
-*    Buffer[Last]: The first register value record.
-* @param pBuffer: Pointer to the buffer.
-* @param BufferSize: The buffer length.
-* @return Return None.
-*/
+ * @brief  Initialize sequencer generator with specified buffer.
+ *        The buffer is used to store sequencer generated and record register value changes.
+ *        The command is stored from start address of buffer while register value is stored from end of buffer.
+ *        Buffer[0] : First sequencer command;
+ *        Buffer[1] : Second Sequencer command;
+ *        ...
+ *        Buffer[Last-1]: The second register value record.
+ *        Buffer[Last]: The first register value record.
+ * @param  pBuffer Pointer to the buffer.
+ * @param  BufferSize The buffer length.
+ * @retval None
+ */
 void AD5940_SEQGenInit(uint32_t *pBuffer, uint32_t BufferSize)
 {
     if(BufferSize < 2) return;
@@ -242,11 +242,11 @@ void AD5940_SEQGenInit(uint32_t *pBuffer, uint32_t BufferSize)
 }
 
 /**
-* @brief Get sequencer command generated.
-* @param ppSeqCmd: Pointer to a variable(pointer) used to store the pointer to generated sequencer command.
-* @param pSeqLen: Pointer to a variable that used to store how many commands available in buffer.
-* @return Return lasterror.
-*/
+ * @brief  Get sequencer command generated.
+ * @param  ppSeqCmd Pointer to a variable(pointer) used to store the pointer to generated sequencer command.
+ * @param  pSeqLen Pointer to a variable that used to store how many commands available in buffer.
+ * @retval Return lasterror.
+ */
 AD5940Err AD5940_SEQGenFetchSeq(const uint32_t **ppSeqCmd, uint32_t *pSeqLen)
 {
     AD5940Err lasterror;
@@ -263,11 +263,11 @@ AD5940Err AD5940_SEQGenFetchSeq(const uint32_t **ppSeqCmd, uint32_t *pSeqLen)
 }
 
 /**
-* @brief Start or stop the sequencer generator. Once started, the register write will be recorded to sequencer generator.
-*        Once it's disabled, the register write is written to AD5940 directly by SPI bus.
-* @param bFlag: Enable or disable sequencer generator.
-* @return Return None.
-*/
+ * @brief  Start or stop the sequencer generator. Once started, the register write will be recorded to sequencer generator.
+ *        Once it's disabled, the register write is written to AD5940 directly by SPI bus.
+ * @param  bFlag Enable or disable sequencer generator.
+ * @retval None
+ */
 void AD5940_SEQGenCtrl(BoolFlag bFlag)
 {
     if(bFlag == bFALSE) /* Disable sequence generator */
@@ -283,9 +283,10 @@ void AD5940_SEQGenCtrl(BoolFlag bFlag)
 }
 
 /**
-* @brief Calculate the number of cycles in the sequence
-* @return Return Number of ACLK Cycles that a generated sequence will take.
-*/
+ * @brief  Calculate the number of cycles in the sequence
+ * @param  None
+ * @retval Return Number of ACLK Cycles that a generated sequence will take.
+ */
 uint32_t AD5940_SEQCycleTime(void)
 {
     uint32_t i, Cycles, Cmd;  
@@ -320,8 +321,13 @@ uint32_t AD5940_SEQCycleTime(void)
 */
 
 /**
-* Check if an uint8_t value exist in table.
-*/
+ * @brief  Check if an uint8_t value exist in table.
+ * @param  value
+ * @param  table
+ * @param  len
+ * @param  index
+ * @retval 返回值
+ */
 static int32_t _is_value_in_table(uint8_t value, const uint8_t *table, uint8_t len, uint8_t *index)
 {
     for(int i=0; i<len; i++)
@@ -336,11 +342,12 @@ static int32_t _is_value_in_table(uint8_t value, const uint8_t *table, uint8_t l
 }
 
 /**
-* @brief return if the SINC3/SINC2 combination is available for notch 50Hz filter.
-*        If it's not availabe, hardware automatically bypass Notch even if it's enabled.
-* @param pFilterInfo the filter configuration, only need sinc2/sinc3 osr and adc data rate information.
-* @return return bTRUE if notch 50Hz filter is available.
-*/
+ * @brief  return if the SINC3/SINC2 combination is available for notch 50Hz filter.
+ *        If it's not availabe, hardware automatically bypass Notch even if it's enabled.
+ * @param  pFilterInfo the filter configuration, only need sinc2/sinc3 osr and adc data rate information.
+ * @param  dl
+ * @retval return bTRUE if notch 50Hz filter is available.
+ */
 BoolFlag AD5940_Notch50HzAvailable(ADCFilterCfg_Type *pFilterInfo, uint8_t *dl)
 {
     if((pFilterInfo->ADCRate == ADCRATE_800KHZ && pFilterInfo->ADCSinc3Osr == ADCSINC3OSR_2)||\
@@ -390,11 +397,12 @@ BoolFlag AD5940_Notch50HzAvailable(ADCFilterCfg_Type *pFilterInfo, uint8_t *dl)
 }
 
 /**
-* @brief return if the SINC3/SINC2 combination is available for notch 60Hz filter.
-*        If it's not availabe, hardware automatically bypass Notch even if it's enabled.
-* @param pFilterInfo the filter configuration, need sinc2/sinc3 osr and adc data rate information.
-* @return return bTRUE if notch 60Hz filter is available.
-*/
+ * @brief  return if the SINC3/SINC2 combination is available for notch 60Hz filter.
+ *        If it's not availabe, hardware automatically bypass Notch even if it's enabled.
+ * @param  pFilterInfo the filter configuration, need sinc2/sinc3 osr and adc data rate information.
+ * @param  dl
+ * @retval return bTRUE if notch 60Hz filter is available.
+ */
 BoolFlag AD5940_Notch60HzAvailable(ADCFilterCfg_Type *pFilterInfo, uint8_t *dl)
 {
     if((pFilterInfo->ADCRate == ADCRATE_800KHZ && pFilterInfo->ADCSinc3Osr == ADCSINC3OSR_2)||\
@@ -444,13 +452,13 @@ BoolFlag AD5940_Notch60HzAvailable(ADCFilterCfg_Type *pFilterInfo, uint8_t *dl)
 }
 
 /**
-* @brief Calculate how many clocks are needed in sequencer wait command to generate required number of data from filter output.
-* @note When measurement is done, it's recommend to disable blocks like ADCPWR, ADCCNV, SINC2, DFT etc. If blocks remain powered up,
-*       they may need less clocks to generate required number of output. Use function @ref AD5940_AFECtrlS to control these blocks.
-* @param pFilterInfo: Pointer to configuration structure. 
-* @param pClocks: pointer used to store results.         
-* @return return none.
-*/
+ * @brief  Calculate how many clocks are needed in sequencer wait command to generate required number of data from filter output.
+ * @param  pFilterInfo Pointer to configuration structure.
+ * @param  pClocks pointer used to store results.
+ * @retval None
+ * @note  When measurement is done, it's recommend to disable blocks like ADCPWR, ADCCNV, SINC2, DFT etc. If blocks remain powered up,
+ * they may need less clocks to generate required number of output. Use function @ref AD5940_AFECtrlS to control these blocks.
+ */
 void AD5940_ClksCalculate(ClksCalInfo_Type *pFilterInfo, uint32_t *pClocks)
 {
     uint32_t temp = 0;
@@ -536,10 +544,12 @@ void AD5940_ClksCalculate(ClksCalInfo_Type *pFilterInfo, uint32_t *pClocks)
 }
 
 /**
-    @brief void AD5940_SweepNext(SoftSweepCfg_Type *pSweepCfg, float *pNextFreq)
-                    For sweep function, calculate next frequency point according to pSweepCfg info.
-    @return Return next frequency point in Hz.
-*/
+ * @brief  void AD5940_SweepNext(SoftSweepCfg_Type *pSweepCfg, float *pNextFreq)
+ *        For sweep function, calculate next frequency point according to pSweepCfg info.
+ * @param  pSweepCfg
+ * @param  pNextFreq
+ * @retval None
+ */
 void AD5940_SweepNext(SoftSweepCfg_Type *pSweepCfg, float *pNextFreq)
 {
     float frequency;
@@ -582,23 +592,23 @@ void AD5940_SweepNext(SoftSweepCfg_Type *pSweepCfg, float *pNextFreq)
 }
 
 /**
-    @brief Initialize Structure members to zero
-    @param pStruct: Pointer to the structure. 
-    @param StructSize: The structure size in Byte.
-    @return Return None.
-**/
+ * @brief  Initialize Structure members to zero
+ * @param  pStruct Pointer to the structure.
+ * @param  StructSize The structure size in Byte.
+ * @retval None
+ */
 void AD5940_StructInit(void *pStruct, uint32_t StructSize)
 {
     memset(pStruct, 0, StructSize);
 }
 
 /**
-    @brief Convert ADC Code to voltage. 
-    @param ADCPga: The ADC PGA used for this result.
-    @param code: ADC code.
-    @param VRef1p82: the actual 1.82V reference voltage.
-    @return Voltage in volt.
-**/
+ * @brief  Convert ADC Code to voltage.
+ * @param  code ADC code.
+ * @param  ADCPga The ADC PGA used for this result.
+ * @param  VRef1p82 the actual 1.82V reference voltage.
+ * @retval Voltage in volt.
+ */
 float AD5940_ADCCode2Volt(uint32_t code, uint32_t ADCPga, float VRef1p82)
 {
     float kFactor = 1.835/1.82;
@@ -628,11 +638,11 @@ float AD5940_ADCCode2Volt(uint32_t code, uint32_t ADCPga, float VRef1p82)
 }
 
 /**
-* @brief Do complex number division.
-* @param a: The dividend.
-* @param b: The divisor.
-* @return Return result.
-**/
+ * @brief  Do complex number division.
+ * @param  a The dividend.
+ * @param  b The divisor.
+ * @retval Return result.
+ */
 fImpCar_Type AD5940_ComplexDivFloat(fImpCar_Type *a, fImpCar_Type *b)
 {
     fImpCar_Type res;
@@ -646,11 +656,11 @@ fImpCar_Type AD5940_ComplexDivFloat(fImpCar_Type *a, fImpCar_Type *b)
 }
 
 /**
-* @brief Do complex number multiplication.
-* @param a: The multiplicand.
-* @param b: The multiplier .
-* @return Return result.
-**/
+ * @brief  Do complex number multiplication.
+ * @param  a The multiplicand.
+ * @param  b The multiplier .
+ * @retval Return result.
+ */
 fImpCar_Type AD5940_ComplexMulFloat(fImpCar_Type *a, fImpCar_Type *b)
 {
     fImpCar_Type res;
@@ -661,11 +671,11 @@ fImpCar_Type AD5940_ComplexMulFloat(fImpCar_Type *a, fImpCar_Type *b)
     return res;
 }
 /**
-* @brief Do complex number addition.
-* @param a: The addend.
-* @param b: The addend .
-* @return Return result.
-**/
+ * @brief  Do complex number addition.
+ * @param  a The addend.
+ * @param  b The addend .
+ * @retval Return result.
+ */
 fImpCar_Type AD5940_ComplexAddFloat(fImpCar_Type *a, fImpCar_Type *b)
 {
     fImpCar_Type res;
@@ -677,11 +687,11 @@ fImpCar_Type AD5940_ComplexAddFloat(fImpCar_Type *a, fImpCar_Type *b)
 }
 
 /**
-* @brief Do complex number subtraction.
-* @param a: The minuend.
-* @param b: The subtrahend .
-* @return Return result.
-**/
+ * @brief  Do complex number subtraction.
+ * @param  a The minuend.
+ * @param  b The subtrahend .
+ * @retval Return result.
+ */
 fImpCar_Type AD5940_ComplexSubFloat(fImpCar_Type *a, fImpCar_Type *b)
 {
     fImpCar_Type res;
@@ -693,11 +703,11 @@ fImpCar_Type AD5940_ComplexSubFloat(fImpCar_Type *a, fImpCar_Type *b)
 }
 
 /**
-* @brief Do complex number division.
-* @param a: The dividend.
-* @param b: The divisor.
-* @return Return result.
-**/
+ * @brief  Do complex number division.
+ * @param  a The dividend.
+ * @param  b The divisor.
+ * @retval Return result.
+ */
 fImpCar_Type AD5940_ComplexDivInt(iImpCar_Type *a, iImpCar_Type *b)
 {
     fImpCar_Type res;
@@ -711,11 +721,11 @@ fImpCar_Type AD5940_ComplexDivInt(iImpCar_Type *a, iImpCar_Type *b)
 }
 
 /**
-* @brief Do complex number multiplication.
-* @param a: The multiplicand.
-* @param b: The multiplier .
-* @return Return result.
-**/
+ * @brief  Do complex number multiplication.
+ * @param  a The multiplicand.
+ * @param  b The multiplier .
+ * @retval Return result.
+ */
 fImpCar_Type AD5940_ComplexMulInt(iImpCar_Type *a, iImpCar_Type *b)
 {
     fImpCar_Type res;
@@ -727,30 +737,30 @@ fImpCar_Type AD5940_ComplexMulInt(iImpCar_Type *a, iImpCar_Type *b)
 }
 
 /**
-* @brief Calculate the complex number magnitude.
-* @param a: The complex number.
-* @return Return magnitude.
-**/
+ * @brief  Calculate the complex number magnitude.
+ * @param  a The complex number.
+ * @retval Return magnitude.
+ */
 float AD5940_ComplexMag(fImpCar_Type *a)
 {
     return sqrt(a->Real*a->Real + a->Image*a->Image);
 }
 
 /**
-* @brief Calculate the complex number phase.
-* @param a: The complex number.
-* @return Return phase.
-**/
+ * @brief  Calculate the complex number phase.
+ * @param  a The complex number.
+ * @retval Return phase.
+ */
 float AD5940_ComplexPhase(fImpCar_Type *a)
 {
     return atan2(a->Image, a->Real);
 }
 
 /**
-* @brief Calculate the optimum filter settings based on signal frequency.
-* @param freq: Frequency of signalr.
-* @return Return FreqParams.
-**/
+ * @brief  Calculate the optimum filter settings based on signal frequency.
+ * @param  freq Frequency of signalr.
+ * @retval Return FreqParams.
+ */
 FreqParams_Type AD5940_GetFreqParameters(float freq)
 {
 	const uint32_t dft_table[] = {4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384};
@@ -829,6 +839,11 @@ static void AD5940_D2DWriteReg(uint16_t RegAddr, uint32_t RegData)
         *(volatile uint16_t *)(RegAddr+0x400c0000) = RegData;
 }
 
+/**
+ * @brief  AD5940_D2DReadReg
+ * @param  RegAddr
+ * @retval 返回值
+ */
 static uint32_t AD5940_D2DReadReg(uint16_t RegAddr)
 {
     if(((RegAddr>=0x1000)&&(RegAddr<=0x3014)))  /* 32bit register */
@@ -837,6 +852,12 @@ static uint32_t AD5940_D2DReadReg(uint16_t RegAddr)
         return *(volatile uint16_t *)(RegAddr+0x400c0000);
 }
 
+/**
+ * @brief  AD5940_FIFORd
+ * @param  pBuffer
+ * @param  uiReadCount
+ * @retval None
+ */
 void AD5940_FIFORd(uint32_t *pBuffer, uint32_t uiReadCount)   
 {
     while(uiReadCount--)
@@ -859,10 +880,10 @@ void AD5940_FIFORd(uint32_t *pBuffer, uint32_t uiReadCount)
 */
 
 /**
-    @brief Using SPI to transmit one byte and return the received byte. 
-    @param data: The 8-bit data SPI will transmit.
-    @return received data.
-**/
+ * @brief  Using SPI to transmit one byte and return the received byte.
+ * @param  data The 8-bit data SPI will transmit.
+ * @retval received data.
+ */
 static unsigned char AD5940_ReadWrite8B(unsigned char data)
 {
     uint8_t tx[1], rx[1];
@@ -872,10 +893,10 @@ static unsigned char AD5940_ReadWrite8B(unsigned char data)
 }
 
 /**
-    @brief Using SPI to transmit two bytes and return the received bytes. 
-    @param data: The 16-bit data SPI will transmit.
-    @return received data.
-**/
+ * @brief  Using SPI to transmit two bytes and return the received bytes.
+ * @param  data The 16-bit data SPI will transmit.
+ * @retval received data.
+ */
 static uint16_t AD5940_ReadWrite16B(uint16_t data)
 {
     uint8_t SendBuffer[2];
@@ -887,10 +908,10 @@ static uint16_t AD5940_ReadWrite16B(uint16_t data)
 }
 
 /**
-* @brief Using SPI to transmit four bytes and return the received bytes. 
-* @param data: The 32-bit data SPI will transmit.
-* @return received data.
-**/
+ * @brief  Using SPI to transmit four bytes and return the received bytes.
+ * @param  data The 32-bit data SPI will transmit.
+ * @retval received data.
+ */
 static uint32_t AD5940_ReadWrite32B(uint32_t data)
 {
     uint8_t SendBuffer[4];
@@ -905,11 +926,11 @@ static uint32_t AD5940_ReadWrite32B(uint32_t data)
 }
 
 /**
-* @brief Write register through SPI.
-* @param RegAddr: The register address.
-* @param RegData: The register data.
-* @return Return None.
-**/
+ * @brief  Write register through SPI.
+ * @param  RegAddr The register address.
+ * @param  RegData The register data.
+ * @retval None
+ */
 static void AD5940_SPIWriteReg(uint16_t RegAddr, uint32_t RegData)
 {  
     /* Set register address */
@@ -928,10 +949,10 @@ static void AD5940_SPIWriteReg(uint16_t RegAddr, uint32_t RegData)
 }
 
 /**
-* @brief Read register through SPI.
-* @param RegAddr: The register address.
-* @return Return register data.
-**/
+ * @brief  Read register through SPI.
+ * @param  RegAddr The register address.
+ * @retval Return register data.
+ */
 static uint32_t AD5940_SPIReadReg(uint16_t RegAddr)
 {  
     uint32_t Data = 0;
@@ -954,11 +975,11 @@ static uint32_t AD5940_SPIReadReg(uint16_t RegAddr)
 }
 
 /**
-    @brief Read specific number of data from FIFO with optimized SPI access.
-    @param pBuffer: Pointer to a buffer that used to store data read back.
-    @param uiReadCount: How much data to be read.
-    @return none.
-**/
+ * @brief  Read specific number of data from FIFO with optimized SPI access.
+ * @param  pBuffer Pointer to a buffer that used to store data read back.
+ * @param  uiReadCount How much data to be read.
+ * @retval None
+ */
 void AD5940_FIFORd(uint32_t *pBuffer, uint32_t uiReadCount)   
 {
     /* Use function AD5940_SPIReadReg to read REG_AFE_DATAFIFORD is also one method. */
@@ -1007,12 +1028,12 @@ void AD5940_FIFORd(uint32_t *pBuffer, uint32_t uiReadCount)
 #endif
 
 /**
-* @brief Write register. If sequencer generator is enabled, the register write is recorded. 
-*        Otherwise, the data is written to AD5940 by SPI.
-* @param RegAddr: The register address.
-* @param RegData: The register data.
-* @return Return None.
-**/
+ * @brief  Write register. If sequencer generator is enabled, the register write is recorded.
+ *        Otherwise, the data is written to AD5940 by SPI.
+ * @param  RegAddr The register address.
+ * @param  RegData The register data.
+ * @retval None
+ */
 void AD5940_WriteReg(uint16_t RegAddr, uint32_t RegData)
 {
 #ifdef SEQUENCE_GENERATOR
@@ -1028,11 +1049,11 @@ void AD5940_WriteReg(uint16_t RegAddr, uint32_t RegData)
 }
 
 /**
-* @brief Read register. If sequencer generator is enabled, read current register value from data-base. 
-*        Otherwise, read register value by SPI.
-* @param RegAddr: The register address.
-* @return Return register value.
-**/
+ * @brief  Read register. If sequencer generator is enabled, read current register value from data-base.
+ *        Otherwise, read register value by SPI.
+ * @param  RegAddr The register address.
+ * @retval Return register value.
+ */
 uint32_t AD5940_ReadReg(uint16_t RegAddr)
 {
 #ifdef SEQUENCE_GENERATOR
@@ -1047,7 +1068,6 @@ uint32_t AD5940_ReadReg(uint16_t RegAddr)
 #endif
 }
 
-
 /**
 * @defgroup AFE_Control 
 * @brief Some functions to control the whole AFE. They are top level switches.
@@ -1061,10 +1081,11 @@ uint32_t AD5940_ReadReg(uint16_t RegAddr)
 */
 
 /**
-* @brief Initialize AD5940. This function must be called whenever there is reset(Software Reset or Hardware reset or Power up) happened.
-*        This function is used to put AD5940 to correct state.
-* @return return None
-**/
+ * @brief  Initialize AD5940. This function must be called whenever there is reset(Software Reset or Hardware reset or Power up) happened.
+ *        This function is used to put AD5940 to correct state.
+ * @param  None
+ * @retval None
+ */
 void AD5940_Initialize(void)
 {
     int i;
@@ -1132,15 +1153,15 @@ void AD5940_Initialize(void)
 }
 
 /**
-* @brief Control most AFE digital and analog block within one register access.
-* @param AfeCtrlSet: A set of blocks that will be controlled select it from @ref AFECTRL_Const Below is two examples to use it.
-*        - AFECTRL_HPREFPWR: Control high power reference(bandgap).
-*        - AFECTRL_WG|AFECTRL_ADCPWR: The OR'ed control set. Control Waveform generator and ADC power.
-* @param State: Enable or disable selected control set signal. Select from @BoolFlag
-*        - bFALSE: Disable or power down selected block(s).
-*        - bTRUE:  Enable all selected block(s).
-    @return return none.
-*/
+ * @brief  Control most AFE digital and analog block within one register access.
+ * @param  AfeCtrlSet A set of blocks that will be controlled select it from @ref AFECTRL_Const Below is two examples to use it.
+ * @param  State Enable or disable selected control set signal. Select from @BoolFlag
+ * @retval None
+ * @details  - AFECTRL_HPREFPWR: Control high power reference(bandgap).
+ * - AFECTRL_WG|AFECTRL_ADCPWR: The OR'ed control set. Control Waveform generator and ADC power.
+ * - bFALSE: Disable or power down selected block(s).
+ * - bTRUE:  Enable all selected block(s).
+ */
 void AD5940_AFECtrlS(uint32_t AfeCtrlSet, BoolFlag State)
 {
     /* Check parameters */
@@ -1179,14 +1200,14 @@ void AD5940_AFECtrlS(uint32_t AfeCtrlSet, BoolFlag State)
 /** When LP mode is enabled, some functions are under control of LPMODECON, rather than original registers.  */
 /** @warning LPMODE is key protected, this function only takes effect after AD5940_LPModeEnS(bTRUE) */
 /**
-* @brief For LP mode, use one register to control most AFE digital and analog block.
-* @details The parameter means the blocks. The selected block will be enabled. All others will be disabled.
-*          The method to enable/disable blocks are defined by register LPMODECON, either by clearing or setting bits.
-* @param EnSet: A set of blocks that will be enabled. Select it from @ref LPMODECTRL_Const. All others not selected in EnSet will be disabled.
-*        - LPMODECTRL_ALDOPWR|LPMODECTRL_HFOSCEN: Turn on ALDO and HFOSC, disable all others.
-*        - LPMODECTRL_ALL: Enable all blocks.
-    @return return none.
-*/
+ * @brief  For LP mode, use one register to control most AFE digital and analog block.
+ * @param  EnSet A set of blocks that will be enabled. Select it from @ref LPMODECTRL_Const. All others not selected in EnSet will be disabled.
+ * @retval return none.
+ * @details  The parameter means the blocks. The selected block will be enabled. All others will be disabled.
+ * The method to enable/disable blocks are defined by register LPMODECON, either by clearing or setting bits.
+ * - LPMODECTRL_ALDOPWR|LPMODECTRL_HFOSCEN: Turn on ALDO and HFOSC, disable all others.
+ * - LPMODECTRL_ALL: Enable all blocks.
+ */
 AD5940Err AD5940_LPModeCtrlS(uint32_t EnSet)
 {
     /* Check parameters */
@@ -1238,18 +1259,18 @@ AD5940Err AD5940_LPModeCtrlS(uint32_t EnSet)
 }
 
 /**
-    @brief Set AFE power mode and system bandwidth include HSDAC, Excitation-buffer, HSTIA and ADC etc.
-    @param AfePwr : {AFEPWR_LP, AFEPWR_HP}
-                    Select parameters from @ref AFEPWR_Const
-                    - AFEPWR_LP: Set AFE to low power mode
-                    - AFEPWR_HP: Set AFE to High speed mode to support 200kHz.
-    @param AfeBw : {AFEBW_AUTOSET, AFEBW_50KHZ, AFEBW_100KHZ, AFEBW_250KHZ}
-                    - AFEBW_AUTOSET: Set the bandwidth automatically based on WGFCW frequency word.
-                    - AFEBW_50KHZ: Set system bandwidth to 50kHz.
-                    - AFEBW_100KHZ: Set system bandwidth to 100kHz.
-                    - AFEBW_250KHZ: Set system bandwidth to 250kHz.
-    @return return none.
-*/
+ * @brief  Set AFE power mode and system bandwidth include HSDAC, Excitation-buffer, HSTIA and ADC etc.
+ * @param  AfePwr {AFEPWR_LP, AFEPWR_HP}
+ * @param  AfeBw {AFEBW_AUTOSET, AFEBW_50KHZ, AFEBW_100KHZ, AFEBW_250KHZ}
+ * @retval None
+ * @details  Select parameters from @ref AFEPWR_Const
+ * - AFEPWR_LP: Set AFE to low power mode
+ * - AFEPWR_HP: Set AFE to High speed mode to support 200kHz.
+ * - AFEBW_AUTOSET: Set the bandwidth automatically based on WGFCW frequency word.
+ * - AFEBW_50KHZ: Set system bandwidth to 50kHz.
+ * - AFEBW_100KHZ: Set system bandwidth to 100kHz.
+ * - AFEBW_250KHZ: Set system bandwidth to 250kHz.
+ */
 void AD5940_AFEPwrBW(uint32_t AfePwr, uint32_t AfeBw)
 {
     //check parameters
@@ -1260,10 +1281,10 @@ void AD5940_AFEPwrBW(uint32_t AfePwr, uint32_t AfeBw)
 }
 
 /**
-    @brief Configure reference buffer include 1.8V/1.1V high/low power buffers.
-    @param pBufCfg :Pointer to buffer configure structure;
-    @return return none.
-*/
+ * @brief  Configure reference buffer include 1.8V/1.1V high/low power buffers.
+ * @param  pBufCfg Pointer to buffer configure structure;
+ * @retval None
+ */
 void AD5940_REFCfgS(AFERefCfg_Type *pBufCfg)
 {
     uint32_t tempreg;
@@ -1318,11 +1339,11 @@ void AD5940_REFCfgS(AFERefCfg_Type *pBufCfg)
 */
 
 /**
-    @brief Configure High speed loop(high bandwidth loop or 
-                    called excitation loop). This configuration includes HSDAC, HSTIA and Switch matrix. 
-    @param pHsLoopCfg : Pointer to configure structure;
-    @return return none.
-*/
+ * @brief  Configure High speed loop(high bandwidth loop or
+ *        called excitation loop). This configuration includes HSDAC, HSTIA and Switch matrix.
+ * @param  pHsLoopCfg Pointer to configure structure;
+ * @retval None
+ */
 void AD5940_HSLoopCfgS(HSLoopCfg_Type *pHsLoopCfg)
 {
     AD5940_HSDacCfgS(&pHsLoopCfg->HsDacCfg);
@@ -1332,10 +1353,10 @@ void AD5940_HSLoopCfgS(HSLoopCfg_Type *pHsLoopCfg)
 }
 
 /**
-    @brief Initialize switch matrix
-    @param pSwMatrix: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Initialize switch matrix
+ * @param  pSwMatrix Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_SWMatrixCfgS(SWMatrixCfg_Type *pSwMatrix)
 {
     AD5940_WriteReg(REG_AFE_DSWFULLCON, pSwMatrix->Dswitch);
@@ -1346,10 +1367,10 @@ void AD5940_SWMatrixCfgS(SWMatrixCfg_Type *pSwMatrix)
 }
 
 /**
-    @brief Initialize HSDAC
-    @param pHsDacCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Initialize HSDAC
+ * @param  pHsDacCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_HSDacCfgS(HSDACCfg_Type *pHsDacCfg)
 {
     uint32_t tempreg;
@@ -1363,7 +1384,13 @@ void AD5940_HSDacCfgS(HSDACCfg_Type *pHsDacCfg)
     AD5940_WriteReg(REG_AFE_HSDACCON, tempreg);
 }
 
-
+/**
+ * @brief  __AD5940_SetDExRTIA
+ * @param  DExPin
+ * @param  DeRtia
+ * @param  DeRload
+ * @retval None
+ */
 void __AD5940_SetDExRTIA(uint32_t DExPin, uint32_t DeRtia, uint32_t DeRload)
 {
     uint32_t tempreg;
@@ -1397,10 +1424,10 @@ void __AD5940_SetDExRTIA(uint32_t DExPin, uint32_t DeRtia, uint32_t DeRload)
 }
 
 /**
-    @brief Initialize High speed TIA amplifier
-    @param pHsTiaCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Initialize High speed TIA amplifier
+ * @param  pHsTiaCfg Pointer to configuration structure
+ * @retval return none.
+ */
 AD5940Err AD5940_HSTIACfgS(HSTIACfg_Type *pHsTiaCfg)
 {
     uint32_t tempreg;
@@ -1435,10 +1462,10 @@ AD5940Err AD5940_HSTIACfgS(HSTIACfg_Type *pHsTiaCfg)
     return AD5940ERR_OK;
 }
 /**
-* @brief Configure HSTIA RTIA resistor and keep other parameters unchanged.
-* @param HSTIARtia: The RTIA setting, select it from @ref HSTIARTIA_Const
-* @return return none.
-*/
+ * @brief  Configure HSTIA RTIA resistor and keep other parameters unchanged.
+ * @param  HSTIARtia The RTIA setting, select it from @ref HSTIARTIA_Const
+ * @retval None
+ */
 void AD5940_HSRTIACfgS(uint32_t HSTIARtia)
 {
     uint32_t tempreg;
@@ -1454,10 +1481,10 @@ void AD5940_HSRTIACfgS(uint32_t HSTIARtia)
 * @{
 */
 /**
-* @brief Initialize waveform generator
-* @param pWGInit: Pointer to configuration structure
-* @return return none.
-*/
+ * @brief  Initialize waveform generator
+ * @param  pWGInit Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_WGCfgS(WGCfg_Type *pWGInit)
 {
     //Check parameters
@@ -1496,10 +1523,10 @@ void AD5940_WGCfgS(WGCfg_Type *pWGInit)
 }
 
 /**
-* @brief Write HSDAC code directly when WG configured to MMR type
-* @param code: The 12-bit HSDAC code.
-* @return return none.
-*/
+ * @brief  Write HSDAC code directly when WG configured to MMR type
+ * @param  code The 12-bit HSDAC code.
+ * @retval return none.
+ */
 AD5940Err AD5940_WGDACCodeS(uint32_t code)
 {
     code &= 0xfff;
@@ -1508,11 +1535,11 @@ AD5940Err AD5940_WGDACCodeS(uint32_t code)
 }
 
 /**
-* @brief Update WG SIN wave frequency in Hz.
-* @param SinFreqHz: The desired frequency in Hz.
-* @param WGClock: The clock for WG. It's same as system clock and the default value is internal 16MHz HSOSC.
-* @return return none.
-*/
+ * @brief  Update WG SIN wave frequency in Hz.
+ * @param  SinFreqHz The desired frequency in Hz.
+ * @param  WGClock The clock for WG. It's same as system clock and the default value is internal 16MHz HSOSC.
+ * @retval None
+ */
 void AD5940_WGFreqCtrlS(float SinFreqHz, float WGClock)
 {
     uint32_t freq_word;
@@ -1521,11 +1548,11 @@ void AD5940_WGFreqCtrlS(float SinFreqHz, float WGClock)
 }
 
 /**
-    @brief Calculate sine wave generator frequency word. The maxim frequency is 250kHz-1LSB
-    @param SinFreqHz : Target frequency in Hz unit.
-    @param WGClock: Waveform generator clock frequency in Hz unit. The clock is sourced from system clock, default value is 16MHz HFOSC.
-    @return return none.
-*/
+ * @brief  Calculate sine wave generator frequency word. The maxim frequency is 250kHz-1LSB
+ * @param  SinFreqHz Target frequency in Hz unit.
+ * @param  WGClock Waveform generator clock frequency in Hz unit. The clock is sourced from system clock, default value is 16MHz HFOSC.
+ * @retval return none.
+ */
 uint32_t AD5940_WGFreqWordCal(float SinFreqHz, float WGClock)
 {
     uint32_t temp;
@@ -1546,7 +1573,6 @@ uint32_t AD5940_WGFreqWordCal(float SinFreqHz, float WGClock)
 * @} High_Speed_Loop
 */
 
-
 /**
 * @defgroup Low_Power_Loop
 * @brief The low power loop.
@@ -1556,10 +1582,10 @@ uint32_t AD5940_WGFreqWordCal(float SinFreqHz, float WGClock)
 */
 
 /**
-    @brief Configure low power loop include LPDAC LPAmp(PA and TIA)
-    @param pLpLoopCfg: Pointer to configure structure;
-    @return return none.
-*/
+ * @brief  Configure low power loop include LPDAC LPAmp(PA and TIA)
+ * @param  pLpLoopCfg Pointer to configure structure;
+ * @retval None
+ */
 void AD5940_LPLoopCfgS(LPLoopCfg_Type *pLpLoopCfg)
 {
     AD5940_LPDACCfgS(&pLpLoopCfg->LpDacCfg);
@@ -1567,10 +1593,10 @@ void AD5940_LPLoopCfgS(LPLoopCfg_Type *pLpLoopCfg)
 }
 
 /**
-    @brief Initialize LPDAC
-    @param pLpDacCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Initialize LPDAC
+ * @param  pLpDacCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_LPDACCfgS(LPDACCfg_Type *pLpDacCfg)
 {
     uint32_t tempreg;
@@ -1598,11 +1624,11 @@ void AD5940_LPDACCfgS(LPDACCfg_Type *pLpDacCfg)
 }
 
 /**
-    @brief Write LPDAC data
-    @param Data12Bit: 12Bit DAC data
-    @param Data6Bit: 6Bit DAC data
-    @return return none.
-*/
+ * @brief  Write LPDAC data
+ * @param  Data12Bit 12Bit DAC data
+ * @param  Data6Bit 6Bit DAC data
+ * @retval None
+ */
 void AD5940_LPDACWriteS(uint16_t Data12Bit, uint8_t Data6Bit)
 {
     /* Check parameter */
@@ -1612,11 +1638,11 @@ void AD5940_LPDACWriteS(uint16_t Data12Bit, uint8_t Data6Bit)
 }
 
 /**
-    @brief Write LPDAC0 data
-    @param Data12Bit: 12Bit DAC data
-    @param Data6Bit: 6Bit DAC data
-    @return return none.
-*/
+ * @brief  Write LPDAC0 data
+ * @param  Data12Bit 12Bit DAC data
+ * @param  Data6Bit 6Bit DAC data
+ * @retval None
+ */
 void AD5940_LPDAC0WriteS(uint16_t Data12Bit, uint8_t Data6Bit)
 {
     /* Check parameter */
@@ -1626,11 +1652,11 @@ void AD5940_LPDAC0WriteS(uint16_t Data12Bit, uint8_t Data6Bit)
 }
 
 /**
-    @brief Write LPDAC1 data
-    @param Data12Bit: 12Bit DAC data
-    @param Data6Bit: 6Bit DAC data
-    @return return none.
-*/
+ * @brief  Write LPDAC1 data
+ * @param  Data12Bit 12Bit DAC data
+ * @param  Data6Bit 6Bit DAC data
+ * @retval None
+ */
 void AD5940_LPDAC1WriteS(uint16_t Data12Bit, uint8_t Data6Bit)
 {
     /* Check parameter */
@@ -1640,10 +1666,10 @@ void AD5940_LPDAC1WriteS(uint16_t Data12Bit, uint8_t Data6Bit)
 }
 
 /**
-    @brief Initialize LP TIA and PA
-    @param pLpAmpCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Initialize LP TIA and PA
+ * @param  pLpAmpCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_LPAMPCfgS(LPAmpCfg_Type *pLpAmpCfg)
 {
     //check parameters
@@ -1679,7 +1705,6 @@ void AD5940_LPAMPCfgS(LPAmpCfg_Type *pLpAmpCfg)
 * @} Low_Power_Loop
 */
 
-
 /**
 * @defgroup DSP_Block
 * @brief DSP block includes ADC, filters, DFT and statistic functions. 
@@ -1689,10 +1714,10 @@ void AD5940_LPAMPCfgS(LPAmpCfg_Type *pLpAmpCfg)
 * */
 
 /**
-    @brief Configure low power loop include LPDAC LPAmp(PA and TIA)
-    @param pDSPCfg: Pointer to configure structure;
-    @return return none.
-*/
+ * @brief  Configure low power loop include LPDAC LPAmp(PA and TIA)
+ * @param  pDSPCfg Pointer to configure structure;
+ * @retval None
+ */
 void AD5940_DSPCfgS(DSPCfg_Type *pDSPCfg)
 {
     AD5940_ADCBaseCfgS(&pDSPCfg->ADCBaseCfg);
@@ -1703,13 +1728,13 @@ void AD5940_DSPCfgS(DSPCfg_Type *pDSPCfg)
 }
 
 /**
-    @brief Read AD5940 generated data like ADC and DFT etc.
-    @param AfeResultSel: available parameters are @ref AFERESULT_Const
-                    - AFERESULT_SINC3: Read SINC3 filter data result
-                    - AFERESULT_SINC2: Read SINC2+NOTCH filter result, when Notch filter is bypassed, the result is SINC2
-                    - AFERESULT_STATSVAR: Statistic variance result
-    @return return data read back.
-*/
+ * @brief  Read AD5940 generated data like ADC and DFT etc.
+ * @param  AfeResultSel available parameters are @ref AFERESULT_Const
+ * @retval return data read back.
+ * @details  - AFERESULT_SINC3: Read SINC3 filter data result
+ * - AFERESULT_SINC2: Read SINC2+NOTCH filter result, when Notch filter is bypassed, the result is SINC2
+ * - AFERESULT_STATSVAR: Statistic variance result
+ */
 uint32_t AD5940_ReadAfeResult(uint32_t AfeResultSel)
 {
     uint32_t rd = 0;
@@ -1748,10 +1773,10 @@ uint32_t AD5940_ReadAfeResult(uint32_t AfeResultSel)
 */
 
 /**
-    @brief Initializes ADC peripheral according to the specified parameters in the pADCInit.
-    @param pADCInit: Pointer to ADC initialize structure.
-    @return return none.
-*/
+ * @brief  Initializes ADC peripheral according to the specified parameters in the pADCInit.
+ * @param  pADCInit Pointer to ADC initialize structure.
+ * @retval None
+ */
 void AD5940_ADCBaseCfgS(ADCBaseCfg_Type *pADCInit)
 {
     uint32_t tempreg = 0;
@@ -1770,10 +1795,10 @@ void AD5940_ADCBaseCfgS(ADCBaseCfg_Type *pADCInit)
 }
 
 /**
-    @brief Initializes ADC filter according to the specified parameters in the pFiltCfg.
-    @param pFiltCfg: Pointer to filter initialize structure.
-    @return return none.
-*/
+ * @brief  Initializes ADC filter according to the specified parameters in the pFiltCfg.
+ * @param  pFiltCfg Pointer to filter initialize structure.
+ * @retval None
+ */
 void AD5940_ADCFilterCfgS(ADCFilterCfg_Type *pFiltCfg)
 {
     uint32_t tempreg;
@@ -1810,12 +1835,12 @@ void AD5940_ADCFilterCfgS(ADCFilterCfg_Type *pFiltCfg)
 }
 
 /**
-    @brief Power up or power down ADC block(including ADC PGA and FRONTBUF).
-    @param State : {bTRUE, bFALSE}
-                    - bTRUE: Power up ADC
-                    - bFALSE: Power down ADC
-    @return return none.
-*/
+ * @brief  Power up or power down ADC block(including ADC PGA and FRONTBUF).
+ * @param  State {bTRUE, bFALSE}
+ * @retval None
+ * @details  - bTRUE: Power up ADC
+ * - bFALSE: Power down ADC
+ */
 void AD5940_ADCPowerCtrlS(BoolFlag State)
 {
     uint32_t tempreg;
@@ -1832,12 +1857,12 @@ void AD5940_ADCPowerCtrlS(BoolFlag State)
 }
 
 /**
-    @brief Start or stop ADC convert.
-    @param State : {bTRUE, bFALSE}
-                    - bTRUE: Start ADC convert
-                    - bFALSE: Stop ADC convert
-    @return return none.
-*/
+ * @brief  Start or stop ADC convert.
+ * @param  State {bTRUE, bFALSE}
+ * @retval None
+ * @details  - bTRUE: Start ADC convert
+ * - bFALSE: Stop ADC convert
+ */
 void AD5940_ADCConvtCtrlS(BoolFlag State)
 {
     uint32_t tempreg;
@@ -1854,18 +1879,17 @@ void AD5940_ADCConvtCtrlS(BoolFlag State)
 }
 
 /**
-    @brief Configure ADC input MUX
-    @param ADCMuxP : {ADCMUXP_FLOAT, ADCMUXP_HSTIA_P, ,,, ,ADCMUXP_P_NODE}
-                    - ADCMUXP_FLOAT: float ADC MUX positive input
-                    - ADCMUXP_HSTIA_P: High speed TIA output sense terminal
-                    - ADCMUXP_P_NODE: Excitation loop P node
-    @param ADCMuxN : {ADCMUXP_FLOAT, ADCMUXP_HSTIA_P, ,,, ,ADCMUXP_P_NODE}
-                    - ADCMUXP_FLOAT: float ADC MUX positive input
-                    - ADCMUXP_HSTIA_P: High speed TIA output sense terminal
-                    - ADCMUXP_P_NODE: Excitation loop P node
-
-    @return return none.
-*/
+ * @brief  Configure ADC input MUX
+ * @param  ADCMuxP {ADCMUXP_FLOAT, ADCMUXP_HSTIA_P, ,,, ,ADCMUXP_P_NODE}
+ * @param  ADCMuxN {ADCMUXP_FLOAT, ADCMUXP_HSTIA_P, ,,, ,ADCMUXP_P_NODE}
+ * @retval None
+ * @details  - ADCMUXP_FLOAT: float ADC MUX positive input
+ * - ADCMUXP_HSTIA_P: High speed TIA output sense terminal
+ * - ADCMUXP_P_NODE: Excitation loop P node
+ * - ADCMUXP_FLOAT: float ADC MUX positive input
+ * - ADCMUXP_HSTIA_P: High speed TIA output sense terminal
+ * - ADCMUXP_P_NODE: Excitation loop P node
+ */
 void AD5940_ADCMuxCfgS(uint32_t ADCMuxP, uint32_t ADCMuxN)
 {
     uint32_t tempreg;
@@ -1880,10 +1904,10 @@ void AD5940_ADCMuxCfgS(uint32_t ADCMuxP, uint32_t ADCMuxN)
 }
 
 /**
-    @brief Set ADC digital comparator function
-    @param pCompCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Set ADC digital comparator function
+ * @param  pCompCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_ADCDigCompCfgS(ADCDigComp_Type *pCompCfg)
 {
     //PARA_CHECK((AfeResultSel));
@@ -1895,10 +1919,10 @@ void AD5940_ADCDigCompCfgS(ADCDigComp_Type *pCompCfg)
 /** @} ADC_Block_Functions */
 
 /**
-    @brief Configure statistic functions
-    @param pStatCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Configure statistic functions
+ * @param  pStatCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_StatisticCfgS(StatCfg_Type *pStatCfg)
 {
     uint32_t tempreg;
@@ -1912,10 +1936,10 @@ void AD5940_StatisticCfgS(StatCfg_Type *pStatCfg)
 }
 
 /**
-* @brief Set ADC Repeat convert function number. Turn off ADC automatically after Number samples of ADC raw data are ready
-* @param Number: Specify after how much ADC raw data need to sample before shutdown ADC
-* @return return none.
-*/
+ * @brief  Set ADC Repeat convert function number. Turn off ADC automatically after Number samples of ADC raw data are ready
+ * @param  Number Specify after how much ADC raw data need to sample before shutdown ADC
+ * @retval None
+ */
 void AD5940_ADCRepeatCfgS(uint32_t Number)
 {
     //check parameter if(number<255)
@@ -1923,10 +1947,10 @@ void AD5940_ADCRepeatCfgS(uint32_t Number)
 }
 
 /**
-    @brief Configure DFT number and source and hanning window
-    @param pDftCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Configure DFT number and source and hanning window
+ * @param  pDftCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_DFTCfgS(DFTCfg_Type *pDftCfg)
 {
     uint32_t reg_dftcon, reg_adcfilter;
@@ -1970,10 +1994,10 @@ void AD5940_DFTCfgS(DFTCfg_Type *pDftCfg)
 */
 
 /**
-    @brief Configure AD5940 FIFO
-    @param pFifoCfg: Pointer to configuration structure.
-    @return return none.
-*/
+ * @brief  Configure AD5940 FIFO
+ * @param  pFifoCfg Pointer to configuration structure.
+ * @retval None
+ */
 void AD5940_FIFOCfg(FIFOCfg_Type *pFifoCfg)
 {
     uint32_t tempreg;
@@ -1998,10 +2022,10 @@ void AD5940_FIFOCfg(FIFOCfg_Type *pFifoCfg)
 }
 
 /**
-    @brief Read current FIFO configuration.
-    @param pFifoCfg: Pointer to a buffer that used to store FIFO configuration.
-    @return return AD5940ERR_OK if succeed.
-*/
+ * @brief  Read current FIFO configuration.
+ * @param  pFifoCfg Pointer to a buffer that used to store FIFO configuration.
+ * @retval return AD5940ERR_OK if succeed.
+ */
 AD5940Err AD5940_FIFOGetCfg(FIFOCfg_Type *pFifoCfg)
 {
     uint32_t tempreg;
@@ -2024,16 +2048,16 @@ AD5940Err AD5940_FIFOGetCfg(FIFOCfg_Type *pFifoCfg)
 }
 
 /**
-* @brief Configure AD5940 FIFO Source and enable or disable FIFO.
-* @param FifoSrc : available choices are @ref FIFOSRC_Const 
-*      - FIFOSRC_SINC3       SINC3 data
-*      - FIFOSRC_DFT         DFT real and imaginary part 
-*      - FIFOSRC_SINC2NOTCH  SINC2+NOTCH block. Notch can be bypassed, so SINC2 data can be feed to FIFO 
-*      - FIFOSRC_VAR         Statistic variance output 
-*      - FIFOSRC_MEAN        Statistic mean output
-* @param FifoEn: enable or disable the FIFO.
-* @return return none.
-*/
+ * @brief  Configure AD5940 FIFO Source and enable or disable FIFO.
+ * @param  FifoSrc available choices are @ref FIFOSRC_Const
+ * @param  FifoEn enable or disable the FIFO.
+ * @retval None
+ * @details  - FIFOSRC_SINC3       SINC3 data
+ * - FIFOSRC_DFT         DFT real and imaginary part
+ * - FIFOSRC_SINC2NOTCH  SINC2+NOTCH block. Notch can be bypassed, so SINC2 data can be feed to FIFO
+ * - FIFOSRC_VAR         Statistic variance output
+ * - FIFOSRC_MEAN        Statistic mean output
+ */
 void AD5940_FIFOCtrlS(uint32_t FifoSrc, BoolFlag FifoEn)
 {
     uint32_t tempreg;
@@ -2046,10 +2070,10 @@ void AD5940_FIFOCtrlS(uint32_t FifoSrc, BoolFlag FifoEn)
 }
 
 /**
-* @brief Configure AD5940 Data FIFO threshold value
-    @param FIFOThresh: FIFO threshold value
-    @return return none.
-*/
+ * @brief  Configure AD5940 Data FIFO threshold value
+ * @param  FIFOThresh FIFO threshold value
+ * @retval None
+ */
 void AD5940_FIFOThrshSet(uint32_t FIFOThresh)
 {
     /* FIFO Threshold */
@@ -2057,21 +2081,21 @@ void AD5940_FIFOThrshSet(uint32_t FIFOThresh)
 }
 
 /**
-* @brief Get Data count in FIFO
-* @return return none.
-*/
+ * @brief  Get Data count in FIFO
+ * @param  None
+ * @retval return none.
+ */
 uint32_t AD5940_FIFOGetCnt(void)
 {
     return AD5940_ReadReg(REG_AFE_FIFOCNTSTA) >> BITP_AFE_FIFOCNTSTA_DATAFIFOCNTSTA;
 }
 
-
 /* Sequencer */
 /**
-* @brief Initialize Sequencer
-* @param pSeqCfg: Pointer to configuration structure
-    @return return none.
-*/
+ * @brief  Initialize Sequencer
+ * @param  pSeqCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_SEQCfg(SEQCfg_Type *pSeqCfg)
 {
     /* check parameters */
@@ -2106,10 +2130,10 @@ void AD5940_SEQCfg(SEQCfg_Type *pSeqCfg)
     // AD5940_WriteReg(0x21dc, tempreg);
 }
 /**
-* @brief Read back current sequencer configuration and store it to pSeqCfg
-* @param pSeqCfg: Pointer to structure
-* @return return AD5940ERR_OK if succeed.
-*/
+ * @brief  Read back current sequencer configuration and store it to pSeqCfg
+ * @param  pSeqCfg Pointer to structure
+ * @retval return AD5940ERR_OK if succeed.
+ */
 AD5940Err AD5940_SEQGetCfg(SEQCfg_Type *pSeqCfg)
 {
     /* check parameters */
@@ -2128,10 +2152,11 @@ AD5940Err AD5940_SEQGetCfg(SEQCfg_Type *pSeqCfg)
 }
 
 /**
-* @brief Enable or Disable sequencer. 
-* @note Only after valid trigger signal, sequencer can run.
-* @return return none.
-*/
+ * @brief  Enable or Disable sequencer.
+ * @param  SeqEn
+ * @retval None
+ * @note  Only after valid trigger signal, sequencer can run.
+ */
 void AD5940_SEQCtrlS(BoolFlag SeqEn)
 {
     uint32_t tempreg = AD5940_ReadReg(REG_AFE_SEQCON);
@@ -2144,18 +2169,20 @@ void AD5940_SEQCtrlS(BoolFlag SeqEn)
 }
 
 /**
-* @brief Halt sequencer immediately. Use this to debug. In normal application, there is no situation that can use this function.
-* @return return none.
-*/
+ * @brief  Halt sequencer immediately. Use this to debug. In normal application, there is no situation that can use this function.
+ * @param  None
+ * @retval None
+ */
 void AD5940_SEQHaltS(void)
 {
     AD5940_WriteReg(REG_AFE_SEQCON, BITM_AFE_SEQCON_SEQHALT|BITM_AFE_SEQCON_SEQEN);
 }
 
 /**
-* @brief Trigger sequencer by register write.
-* @return return none.
-**/
+ * @brief  Trigger sequencer by register write.
+ * @param  SeqId
+ * @retval None
+ */
 void AD5940_SEQMmrTrig(uint32_t SeqId)
 {
     if(SeqId > SEQID_3)
@@ -2164,9 +2191,12 @@ void AD5940_SEQMmrTrig(uint32_t SeqId)
 }
 
 /**
-* @brief Write sequencer commands to AD5940 SRAM.
-* @return return none.
-**/
+ * @brief  Write sequencer commands to AD5940 SRAM.
+ * @param  StartAddr
+ * @param  pCommand
+ * @param  CmdCnt
+ * @retval None
+ */
 void AD5940_SEQCmdWrite(uint32_t StartAddr, const uint32_t *pCommand, uint32_t CmdCnt)
 {
     while(CmdCnt--)
@@ -2177,15 +2207,15 @@ void AD5940_SEQCmdWrite(uint32_t StartAddr, const uint32_t *pCommand, uint32_t C
 }
 
 /**
-    @brief Initialize Sequence INFO. 
-    @details There are four set of registers that record sequence information. 
-                    The info contains command start address in SRAM and sequence length. 
-                    Hardware can automatically manage these four sequences. If the application 
-                    requires more than 4 sequences, user should manually record the sequence 
-                    Info(address and length) in MCU.
-    @param pSeq: Pointer to configuration structure. Specify sequence start address in SRAM and sequence length.
-    @return return none.
-*/
+ * @brief  Initialize Sequence INFO.
+ * @param  pSeq Pointer to configuration structure. Specify sequence start address in SRAM and sequence length.
+ * @retval None
+ * @details  There are four set of registers that record sequence information.
+ * The info contains command start address in SRAM and sequence length.
+ * Hardware can automatically manage these four sequences. If the application
+ * requires more than 4 sequences, user should manually record the sequence
+ * Info(address and length) in MCU.
+ */
 void AD5940_SEQInfoCfg(SEQInfo_Type *pSeq)
 {
     switch(pSeq->SeqId)
@@ -2213,12 +2243,12 @@ void AD5940_SEQInfoCfg(SEQInfo_Type *pSeq)
 }
 
 /**
-* @brief Get sequence info: start address and sequence length.
-* @param SeqId: Select from {SEQID_0, SEQID_1, SEQID_2, SEQID_3}
-                    - Select which sequence we want to get the information. 
-    @param pSeqInfo: Pointer to sequence info structure. 
-    @return return AD5940ERR_OK when succeed.
-*/
+ * @brief  Get sequence info: start address and sequence length.
+ * @param  SeqId Select from {SEQID_0, SEQID_1, SEQID_2, SEQID_3}
+ * @param  pSeqInfo Pointer to sequence info structure.
+ * @retval return AD5940ERR_OK when succeed.
+ * @details  - Select which sequence we want to get the information.
+ */
 AD5940Err AD5940_SEQInfoGet(uint32_t SeqId, SEQInfo_Type *pSeqInfo)
 {
     uint32_t tempreg;
@@ -2249,39 +2279,39 @@ AD5940Err AD5940_SEQInfoGet(uint32_t SeqId, SEQInfo_Type *pSeqInfo)
     return AD5940ERR_OK;
 }
 
-
 /**
-    @brief Control GPIO with register SYNCEXTDEVICE. Because sequencer have no ability to access register GPIOOUT,
-                so we use this register for sequencer.
-    @param Gpio : Select from {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-                    - The combination of GPIO pins. The selected pins will be set to High. Others will be pulled low.
-    @return return None.
-
-**/
+ * @brief  Control GPIO with register SYNCEXTDEVICE. Because sequencer have no ability to access register GPIOOUT,
+ *        so we use this register for sequencer.
+ * @param  Gpio Select from {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ * @details  - The combination of GPIO pins. The selected pins will be set to High. Others will be pulled low.
+ */
 void AD5940_SEQGpioCtrlS(uint32_t Gpio)
 {
     AD5940_WriteReg(REG_AFE_SYNCEXTDEVICE, Gpio);
 }
 
 /**
-* @brief Read back current count down timer value for Sequencer Timer Out command.
-* @return return register value of Sequencer Timer out value.
-**/
+ * @brief  Read back current count down timer value for Sequencer Timer Out command.
+ * @param  None
+ * @retval return register value of Sequencer Timer out value.
+ */
 uint32_t AD5940_SEQTimeOutRd(void)
 {
     return AD5940_ReadReg(REG_AFE_SEQTIMEOUT);
 }
 
 /**
-* @brief Configure GPIO to allow it to trigger corresponding sequence(SEQ0/1/2/3).
-* @details There are four sequences. We can use GPIO to trigger each sequence. For example,
-*          GP0 or GP4 can be used to trigger sequence0 and GP3 or GP7 to trigger sequence3.
-*          There are five mode available to detect pin action: Rising edge, falling edge, both rising and falling
-*          edge, low level or high level.
-*          Be careful to use level detection. The trigger signal is always available if the pin level is matched.
-*          Once the sequence is done, it will immediately run again if the pin level is still matched.
-* @return return AD5940ERR_OK if succeed.
-**/
+ * @brief  Configure GPIO to allow it to trigger corresponding sequence(SEQ0/1/2/3).
+ * @param  pSeqGpioTrigCfg
+ * @retval return AD5940ERR_OK if succeed.
+ * @details  There are four sequences. We can use GPIO to trigger each sequence. For example,
+ * GP0 or GP4 can be used to trigger sequence0 and GP3 or GP7 to trigger sequence3.
+ * There are five mode available to detect pin action: Rising edge, falling edge, both rising and falling
+ * edge, low level or high level.
+ * Be careful to use level detection. The trigger signal is always available if the pin level is matched.
+ * Once the sequence is done, it will immediately run again if the pin level is still matched.
+ */
 AD5940Err AD5940_SEQGpioTrigCfg(SeqGpioTrig_Cfg *pSeqGpioTrigCfg)
 {
     uint32_t reg_ei0con, reg_ei1con;
@@ -2329,10 +2359,10 @@ AD5940Err AD5940_SEQGpioTrigCfg(SeqGpioTrig_Cfg *pSeqGpioTrigCfg)
 }
 
 /**
-* @brief Configure Wakeup Timer
-* @param pWuptCfg: Pointer to configuration structure.
-* @return return none.
-*/
+ * @brief  Configure Wakeup Timer
+ * @param  pWuptCfg Pointer to configuration structure.
+ * @retval None
+ */
 void AD5940_WUPTCfg(WUPTCfg_Type *pWuptCfg)
 {
     uint32_t tempreg;
@@ -2384,12 +2414,12 @@ void AD5940_WUPTCfg(WUPTCfg_Type *pWuptCfg)
 }
 
 /**
-* @brief Enable or disable wakeup timer
-* @param Enable : {bTRUE, bFALSE}
-*        - bTRUE: enable wakeup timer
-*        - bFALSE: Disable wakeup timer
-* @return return none.
-*/
+ * @brief  Enable or disable wakeup timer
+ * @param  Enable {bTRUE, bFALSE}
+ * @retval None
+ * @details  - bTRUE: enable wakeup timer
+ * - bFALSE: Disable wakeup timer
+ */
 void AD5940_WUPTCtrl(BoolFlag Enable)
 {
     uint16_t tempreg;
@@ -2403,13 +2433,13 @@ void AD5940_WUPTCtrl(BoolFlag Enable)
 }
 
 /**
-* @brief Configure WakeupTimer.
-* @param SeqId: Select from SEQID_0/1/2/3. The wakeup timer will load corresponding value from four sets of registers.
-* @param SleepTime: After how much time, AFE will try to enter hibernate. We disabled this feature in AD59840_Initialize. After this timer expired, nothing will happen.
-* @param WakeupTime: After how much time, AFE will wakeup and trigger corresponding sequencer.
-* @note By SleepTime and WakeupTime, the sequencer is triggered periodically and period is (SleepTime+WakeupTime)
-* @return return none.
-*/
+ * @brief  Configure WakeupTimer.
+ * @param  SeqId Select from SEQID_0/1/2/3. The wakeup timer will load corresponding value from four sets of registers.
+ * @param  SleepTime After how much time, AFE will try to enter hibernate. We disabled this feature in AD59840_Initialize. After this timer expired, nothing will happen.
+ * @param  WakeupTime After how much time, AFE will wakeup and trigger corresponding sequencer.
+ * @retval return none.
+ * @note  By SleepTime and WakeupTime, the sequencer is triggered periodically and period is (SleepTime+WakeupTime)
+ */
 AD5940Err AD5940_WUPTTime(uint32_t SeqId, uint32_t SleepTime, uint32_t WakeupTime)
 {
     switch (SeqId)
@@ -2466,10 +2496,10 @@ AD5940Err AD5940_WUPTTime(uint32_t SeqId, uint32_t SleepTime, uint32_t WakeupTim
 */
 
 /**
-* @brief Configure AD5940 clock
-* @param pClkCfg: Pointer to configuration structure.
-* @return return none.
-*/
+ * @brief  Configure AD5940 clock
+ * @param  pClkCfg Pointer to configuration structure.
+ * @retval None
+ */
 void AD5940_CLKCfg(CLKCfg_Type *pClkCfg)
 {
     uint32_t tempreg, reg_osccon;
@@ -2529,12 +2559,12 @@ void AD5940_CLKCfg(CLKCfg_Type *pClkCfg)
 }
 
 /**
-* @brief Configure Internal HFOSC to output 32MHz or 16MHz.
-* @param Mode32MHz : {bTRUE, bFALSE}
-*        - bTRUE: HFOSC 32MHz mode.
-*        - bFALSE: HFOSC 16MHz mode.
-* @return return none.
-*/
+ * @brief  Configure Internal HFOSC to output 32MHz or 16MHz.
+ * @param  Mode32MHz {bTRUE, bFALSE}
+ * @retval None
+ * @details  - bTRUE: HFOSC 32MHz mode.
+ * - bFALSE: HFOSC 16MHz mode.
+ */
 void AD5940_HFOSC32MHzCtrl(BoolFlag Mode32MHz)
 {
     uint32_t RdCLKEN1;
@@ -2564,12 +2594,12 @@ void AD5940_HFOSC32MHzCtrl(BoolFlag Mode32MHz)
     AD5940_WriteReg(REG_AFECON_CLKEN1,RdCLKEN1&(~BITM_AFECON_CLKEN1_ACLKDIS)); /* Enable ACLK */
 }
 /**
-* @brief Enable high power mode for high frequency EIS
-* @param Mode32MHz : {bTRUE, bFALSE}
-*        - bTRUE: HFOSC 32MHz mode.
-*        - bFALSE: HFOSC 16MHz mode.
-* @return return none.
-*/
+ * @brief  Enable high power mode for high frequency EIS
+ * @param  Enable
+ * @retval None
+ * @details  - bTRUE: HFOSC 32MHz mode.
+ * - bFALSE: HFOSC 16MHz mode.
+ */
 void 			AD5940_HPModeEn(BoolFlag Enable)
 {
 	CLKCfg_Type clk_cfg;
@@ -2604,49 +2634,49 @@ void 			AD5940_HPModeEn(BoolFlag Enable)
 */
 /* AFE Interrupt Controller */
 /**
-* @brief Enable or Disable selected interrupt source(s)
-* @param AfeIntcSel : {AFEINTC_0, AFEINTC_1}
-*        - AFEINTC_0: Configure Interrupt Controller 0
-*        - AFEINTC_1: Configure Interrupt Controller 1
-* @param AFEIntSrc: select from @ref AFEINTC_SRC_Const
-*       - AFEINTSRC_ADCRDY        : Bit0 ADC Result Ready Status
-*       - AFEINTSRC_DFTRDY        : Bit1 DFT Result Ready Status
-*       - AFEINTSRC_SUPPLYFILTRDY : Bit2 Low Pass Filter Result Status
-*       - AFEINTSRC_TEMPRDY       : Bit3, Temp Sensor Result Ready
-*       - AFEINTSRC_ADCMINERR     : Bit4, ADC Minimum Value
-*       - AFEINTSRC_ADCMAXERR     : Bit5, ADC Maximum Value
-*       - AFEINTSRC_ADCDIFFERR    : Bit6, ADC Delta Ready
-*       - AFEINTSRC_MEANRDY       : Bit7, Mean Result Ready
-*       - AFEINTSRC_VARRDY       : Bit8, Variance Result Ready 
-*       - AFEINTSRC_DLYCMDDONE   : Bit9, User controlled interrupt by writing AFEGENINTSTA. Provides an Early Indication for the End of the Test _Block.
-*       - AFEINTSRC_HWSETUPDONE  : Bit10, User controlled interrupt by writing AFEGENINTSTA. Indicates the MMR Setup for the Measurement Step Finished 
-*       - AFEINTSRC_BRKSEQ       : Bit11, User controlled interrupt by writing AFEGENINTSTA.
-*       - AFEINTSRC_CUSTOMINS    : Bit12, User controlled interrupt by writing AFEGENINTSTA. General Purpose Custom Interrupt. 
-*       - AFEINTSRC_BOOTLDDONE   : Bit13, OTP Boot Loading Done 
-*       - AFEINTSRC_WAKEUP       : Bit14, AFE Woken up
-*       - AFEINTSRC_ENDSEQ       : Bit15, End of Sequence Interrupt. 
-*       - AFEINTSRC_SEQTIMEOUT   : Bit16, Sequencer Timeout Command Finished. 
-*       - AFEINTSRC_SEQTIMEOUTERR : Bit17, Sequencer Timeout Command Error. 
-*       - AFEINTSRC_CMDFIFOFULL  : Bit18, Command FIFO Full Interrupt. 
-*       - AFEINTSRC_CMDFIFOEMPTY : Bit19, Command FIFO Empty 
-*       - AFEINTSRC_CMDFIFOTHRESH: Bit20, Command FIFO Threshold Interrupt. 
-*       - AFEINTSRC_CMDFIFOOF    : Bit21, Command FIFO Overflow Interrupt. 
-*       - AFEINTSRC_CMDFIFOUF    : Bit22, Command FIFO Underflow Interrupt. 
-*       - AFEINTSRC_DATAFIFOFULL : Bit23, Data FIFO Full Interrupt. 
-*       - AFEINTSRC_DATAFIFOEMPTY: Bit24, Data FIFO Empty 
-*       - AFEINTSRC_DATAFIFOTHRESH: Bit25, Data FIFO Threshold Interrupt. 
-*       - AFEINTSRC_DATAFIFOOF   : Bit26, Data FIFO Overflow Interrupt. 
-*       - AFEINTSRC_DATAFIFOUF   : Bit27, Data FIFO Underflow Interrupt. 
-*       - AFEINTSRC_WDTIRQ       : Bit28, WDT Timeout Interrupt. 
-*       - AFEINTSRC_CRC_OUTLIER  : Bit29, CRC interrupt for M355, Outliers Int for AD5940  
-*       - AFEINTSRC_GPT0INT_SLPWUT: Bit30, General Purpose Timer0 IRQ for M355. Sleep or Wakeup Timer timeout for AD5940
-*       - AFEINTSRC_GPT1INT_TRYBRK: Bit31, General Purpose Timer1 IRQ for M355. Tried to Break IRQ for AD5940
-*       - AFE_INTC_ALLINT        : All interrupts
-* @param State : {bTRUE, bFALSE}
-*      - bTRUE: Enable these interrupt source(s)
-*      - bFALSE: Disable interrupt source(s)
-* @return return none.
-*/
+ * @brief  Enable or Disable selected interrupt source(s)
+ * @param  AfeIntcSel {AFEINTC_0, AFEINTC_1}
+ * @param  AFEIntSrc select from @ref AFEINTC_SRC_Const
+ * @param  State {bTRUE, bFALSE}
+ * @retval None
+ * @details  - AFEINTC_0: Configure Interrupt Controller 0
+ * - AFEINTC_1: Configure Interrupt Controller 1
+ * - AFEINTSRC_ADCRDY        : Bit0 ADC Result Ready Status
+ * - AFEINTSRC_DFTRDY        : Bit1 DFT Result Ready Status
+ * - AFEINTSRC_SUPPLYFILTRDY : Bit2 Low Pass Filter Result Status
+ * - AFEINTSRC_TEMPRDY       : Bit3, Temp Sensor Result Ready
+ * - AFEINTSRC_ADCMINERR     : Bit4, ADC Minimum Value
+ * - AFEINTSRC_ADCMAXERR     : Bit5, ADC Maximum Value
+ * - AFEINTSRC_ADCDIFFERR    : Bit6, ADC Delta Ready
+ * - AFEINTSRC_MEANRDY       : Bit7, Mean Result Ready
+ * - AFEINTSRC_VARRDY       : Bit8, Variance Result Ready
+ * - AFEINTSRC_DLYCMDDONE   : Bit9, User controlled interrupt by writing AFEGENINTSTA. Provides an Early Indication for the End of the Test _Block.
+ * - AFEINTSRC_HWSETUPDONE  : Bit10, User controlled interrupt by writing AFEGENINTSTA. Indicates the MMR Setup for the Measurement Step Finished
+ * - AFEINTSRC_BRKSEQ       : Bit11, User controlled interrupt by writing AFEGENINTSTA.
+ * - AFEINTSRC_CUSTOMINS    : Bit12, User controlled interrupt by writing AFEGENINTSTA. General Purpose Custom Interrupt.
+ * - AFEINTSRC_BOOTLDDONE   : Bit13, OTP Boot Loading Done
+ * - AFEINTSRC_WAKEUP       : Bit14, AFE Woken up
+ * - AFEINTSRC_ENDSEQ       : Bit15, End of Sequence Interrupt.
+ * - AFEINTSRC_SEQTIMEOUT   : Bit16, Sequencer Timeout Command Finished.
+ * - AFEINTSRC_SEQTIMEOUTERR : Bit17, Sequencer Timeout Command Error.
+ * - AFEINTSRC_CMDFIFOFULL  : Bit18, Command FIFO Full Interrupt.
+ * - AFEINTSRC_CMDFIFOEMPTY : Bit19, Command FIFO Empty
+ * - AFEINTSRC_CMDFIFOTHRESH: Bit20, Command FIFO Threshold Interrupt.
+ * - AFEINTSRC_CMDFIFOOF    : Bit21, Command FIFO Overflow Interrupt.
+ * - AFEINTSRC_CMDFIFOUF    : Bit22, Command FIFO Underflow Interrupt.
+ * - AFEINTSRC_DATAFIFOFULL : Bit23, Data FIFO Full Interrupt.
+ * - AFEINTSRC_DATAFIFOEMPTY: Bit24, Data FIFO Empty
+ * - AFEINTSRC_DATAFIFOTHRESH: Bit25, Data FIFO Threshold Interrupt.
+ * - AFEINTSRC_DATAFIFOOF   : Bit26, Data FIFO Overflow Interrupt.
+ * - AFEINTSRC_DATAFIFOUF   : Bit27, Data FIFO Underflow Interrupt.
+ * - AFEINTSRC_WDTIRQ       : Bit28, WDT Timeout Interrupt.
+ * - AFEINTSRC_CRC_OUTLIER  : Bit29, CRC interrupt for M355, Outliers Int for AD5940
+ * - AFEINTSRC_GPT0INT_SLPWUT: Bit30, General Purpose Timer0 IRQ for M355. Sleep or Wakeup Timer timeout for AD5940
+ * - AFEINTSRC_GPT1INT_TRYBRK: Bit31, General Purpose Timer1 IRQ for M355. Tried to Break IRQ for AD5940
+ * - AFE_INTC_ALLINT        : All interrupts
+ * - bTRUE: Enable these interrupt source(s)
+ * - bFALSE: Disable interrupt source(s)
+ */
 void AD5940_INTCCfg(uint32_t AfeIntcSel, uint32_t AFEIntSrc, BoolFlag State)
 {
     uint32_t tempreg;
@@ -2664,11 +2694,12 @@ void AD5940_INTCCfg(uint32_t AfeIntcSel, uint32_t AFEIntSrc, BoolFlag State)
 }
 
 /**
-* @brief Check if current interrupt configuration.
-* @param AfeIntcSel : {AFEINTC_0, AFEINTC_1}
-*        - AFEINTC_0: Configure Interrupt Controller 0
-*        - AFEINTC_1: Configure Interrupt Controller 1
-*/
+ * @brief  Check if current interrupt configuration.
+ * @param  AfeIntcSel {AFEINTC_0, AFEINTC_1}
+ * @retval 返回值
+ * @details  - AFEINTC_0: Configure Interrupt Controller 0
+ * - AFEINTC_1: Configure Interrupt Controller 1
+ */
 uint32_t AD5940_INTCGetCfg(uint32_t AfeIntcSel)
 {
     uint32_t tempreg;
@@ -2680,23 +2711,23 @@ uint32_t AD5940_INTCGetCfg(uint32_t AfeIntcSel)
 }
 
 /**
-* @brief Clear selected interrupt(s) flag(INTC0Flag and INTC1Flag are both cleared).
-* @param AfeIntSrcSel: Select from @ref AFEINTC_SRC_Const
-* @return return none.
-**/
+ * @brief  Clear selected interrupt(s) flag(INTC0Flag and INTC1Flag are both cleared).
+ * @param  AfeIntSrcSel Select from @ref AFEINTC_SRC_Const
+ * @retval None
+ */
 void AD5940_INTCClrFlag(uint32_t AfeIntSrcSel)
 {
     AD5940_WriteReg(REG_INTC_INTCCLR,AfeIntSrcSel);
 }
 
 /**
-* @brief Test if selected interrupt source(s) is(are) bTRUE.
-* @param AfeIntcSel : {AFEINTC_0, AFEINTC_1}
-*        - AFEINTC_0: Read Interrupt Controller 0 flag
-*        - AFEINTC_1: Read Interrupt Controller 1 flag
-* @param AfeIntSrcSel: Select from @ref AFEINTC_SRC_Const
-* @return If selected interrupt source(s) are all cleared, return bFALSE. Otherwise return bTRUE.
-**/
+ * @brief  Test if selected interrupt source(s) is(are) bTRUE.
+ * @param  AfeIntcSel {AFEINTC_0, AFEINTC_1}
+ * @param  AfeIntSrcSel Select from @ref AFEINTC_SRC_Const
+ * @retval If selected interrupt source(s) are all cleared, return bFALSE. Otherwise return bTRUE.
+ * @details  - AFEINTC_0: Read Interrupt Controller 0 flag
+ * - AFEINTC_1: Read Interrupt Controller 1 flag
+ */
 BoolFlag AD5940_INTCTestFlag(uint32_t AfeIntcSel, uint32_t AfeIntSrcSel)
 {
     uint32_t tempreg;
@@ -2710,12 +2741,12 @@ BoolFlag AD5940_INTCTestFlag(uint32_t AfeIntcSel, uint32_t AfeIntSrcSel)
 }
 
 /**
-* @brief return register value of REG_INTC_INTCFLAGx
-* @param AfeIntcSel : {AFEINTC_0, AFEINTC_1}
-*        - AFEINTC_0: Read Interrupt Controller 0 flag
-*        - AFEINTC_1: Read Interrupt Controller 1 flag     
-* @return register value of REG_INTC_INTCFLAGx.
-**/
+ * @brief  return register value of REG_INTC_INTCFLAGx
+ * @param  AfeIntcSel {AFEINTC_0, AFEINTC_1}
+ * @retval register value of REG_INTC_INTCFLAGx.
+ * @details  - AFEINTC_0: Read Interrupt Controller 0 flag
+ * - AFEINTC_1: Read Interrupt Controller 1 flag
+ */
 uint32_t AD5940_INTCGetFlag(uint32_t AfeIntcSel)
 {
     uint32_t tempreg;
@@ -2735,10 +2766,10 @@ uint32_t AD5940_INTCGetFlag(uint32_t AfeIntcSel)
 */
 
 /**
-* @brief Initialize AFE GPIO
-* @param pAgpioCfg: Pointer to configuration structure
-* @return return none.
-*/
+ * @brief  Initialize AFE GPIO
+ * @param  pAgpioCfg Pointer to configuration structure
+ * @retval None
+ */
 void AD5940_AGPIOCfg(AGPIOCfg_Type *pAgpioCfg)
 {
     AD5940_AGPIOFuncCfg(pAgpioCfg->FuncSet);
@@ -2749,86 +2780,87 @@ void AD5940_AGPIOCfg(AGPIOCfg_Type *pAgpioCfg)
 }
 
 /**
-* @brief Configure the function of GP0 to GP7.
-* @param uiCfgSet :{GP0_INT,GP0_TRIG,GP0_SYNC,GP0_GPIO|
-*               GP1_GPIO,GP1_TRIG,GP1_SYNC,GP1_SLEEP|
-*                GP2_PORB,GP2_TRIG,GP2_SYNC,GP2_EXTCLK|
-*                GP3_GPIO,GP3_TRIG,GP3_SYNC,GP3_INT0|\
-*                GP4_GPIO,GP4_TRIG,GP4_SYNC,GP4_INT1|
-*                GP5_GPIO,GP5_TRIG,GP5_SYNC,GP5_EXTCLK|
-*                GP6_GPIO,GP6_TRIG,GP6_SYNC,GP6_INT0|
-*                GP7_GPIO,GP7_TRIG,GP7_SYNC,GP7_INT}
-* @return return none.
-**/
+ * @brief  Configure the function of GP0 to GP7.
+ * @param  uiCfgSet {GP0_INT,GP0_TRIG,GP0_SYNC,GP0_GPIO|
+ * @retval None
+ * @details  GP1_GPIO,GP1_TRIG,GP1_SYNC,GP1_SLEEP|
+ * GP2_PORB,GP2_TRIG,GP2_SYNC,GP2_EXTCLK|
+ * GP3_GPIO,GP3_TRIG,GP3_SYNC,GP3_INT0|\
+ * GP4_GPIO,GP4_TRIG,GP4_SYNC,GP4_INT1|
+ * GP5_GPIO,GP5_TRIG,GP5_SYNC,GP5_EXTCLK|
+ * GP6_GPIO,GP6_TRIG,GP6_SYNC,GP6_INT0|
+ * GP7_GPIO,GP7_TRIG,GP7_SYNC,GP7_INT}
+ */
 void AD5940_AGPIOFuncCfg(uint32_t uiCfgSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0CON,uiCfgSet);
 }
 
 /**
-* @brief Enable GPIO output mode on selected pins. Disable output on non-selected pins.
-* @param uiPinSet :Select from {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-* @return return none
-**/
+ * @brief  Enable GPIO output mode on selected pins. Disable output on non-selected pins.
+ * @param  uiPinSet Select from {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ */
 void AD5940_AGPIOOen(uint32_t uiPinSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0OEN,uiPinSet);
 }
 
 /**
-* @brief Enable input on selected pins while disable others.
-* @param uiPinSet: Select from {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-* @return return none
-**/
+ * @brief  Enable input on selected pins while disable others.
+ * @param  uiPinSet Select from {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ */
 void AD5940_AGPIOIen(uint32_t uiPinSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0IEN,uiPinSet);
 }
 
 /**
-* @brief Read the GPIO status.
-* @return return GP0IN register which is the GPIO status.
-**/
+ * @brief  Read the GPIO status.
+ * @param  None
+ * @retval return GP0IN register which is the GPIO status.
+ */
 uint32_t AD5940_AGPIOIn(void)
 {
     return AD5940_ReadReg(REG_AGPIO_GP0IN);
 }
 
 /**
-* @brief Enable pull-up or down on selected pins while disable other pins.
-* @param uiPinSet: Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-* @return return none
-**/
+ * @brief  Enable pull-up or down on selected pins while disable other pins.
+ * @param  uiPinSet Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ */
 void AD5940_AGPIOPen(uint32_t uiPinSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0PE,uiPinSet);
 }
 
 /**
-* @brief Put selected GPIOs to high level.
-* @param uiPinSet: Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-* @return return none
-**/
+ * @brief  Put selected GPIOs to high level.
+ * @param  uiPinSet Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ */
 void AD5940_AGPIOSet(uint32_t uiPinSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0SET,uiPinSet);
 }
 
 /**
-* @brief Put selected GPIOs to low level.
-* @param uiPinSet: Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-* @return return none
-**/
+ * @brief  Put selected GPIOs to low level.
+ * @param  uiPinSet Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ */
 void AD5940_AGPIOClr(uint32_t uiPinSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0CLR,uiPinSet);
 }
 
 /**
-* @brief Toggle selected GPIOs.
-* @param uiPinSet: Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
-* @return return none
-**/
+ * @brief  Toggle selected GPIOs.
+ * @param  uiPinSet Select from: {AGPIO_Pin0|AGPIO_Pin1|AGPIO_Pin2|AGPIO_Pin3|AGPIO_Pin4|AGPIO_Pin5|AGPIO_Pin6|AGPIO_Pin7}
+ * @retval None
+ */
 void AD5940_AGPIOToggle(uint32_t uiPinSet)
 {
     AD5940_WriteReg(REG_AGPIO_GP0TGL,uiPinSet);
@@ -2843,11 +2875,12 @@ void AD5940_AGPIOToggle(uint32_t uiPinSet)
 * @{
 */
 /**
-* @brief Enter or leave LPMODE. 
-* @details Once enter this mode, some registers are collected together to a new register so we can
-*          Control most blocks with in one register. The so called LPMODE has nothing to do with AD5940 power.
-* @return return AD5940ERR_OK
-**/
+ * @brief  Enter or leave LPMODE.
+ * @param  LPModeEn
+ * @retval return AD5940ERR_OK
+ * @details  Once enter this mode, some registers are collected together to a new register so we can
+ * Control most blocks with in one register. The so called LPMODE has nothing to do with AD5940 power.
+ */
 AD5940Err AD5940_LPModeEnS(BoolFlag LPModeEn)
 {
     if(LPModeEn == bTRUE)
@@ -2858,13 +2891,13 @@ AD5940Err AD5940_LPModeEnS(BoolFlag LPModeEn)
 }
 
 /**
-* @brief Select system clock source for LPMODE. 
-* @note Only in LP Mode, this operation takes effect. Enter LPMODE by function @ref AD5940_LPModeEnS.
-* @param LPModeClk: Select from @ref LPMODECLK_Const
-*       - LPMODECLK_LFOSC: Select LFOSC 32kHz for system clock
-*       - LPMODECLK_HFOSC: Select HFOSC 16MHz/32MHz for system clock
-* @return none.
-*/
+ * @brief  Select system clock source for LPMODE.
+ * @param  LPModeClk Select from @ref LPMODECLK_Const
+ * @retval None
+ * @note  Only in LP Mode, this operation takes effect. Enter LPMODE by function @ref AD5940_LPModeEnS.
+ * - LPMODECLK_LFOSC: Select LFOSC 32kHz for system clock
+ * - LPMODECLK_HFOSC: Select HFOSC 16MHz/32MHz for system clock
+ */
 void AD5940_LPModeClkS(uint32_t LPModeClk)
 {
     AD5940_WriteReg(REG_AFE_LPMODECLKSEL, LPModeClk);
@@ -2875,23 +2908,24 @@ void AD5940_LPModeClkS(uint32_t LPModeClk)
 */
 
 /**
-* @brief Enter sleep mode key to unlock it or enter incorrect key to lock it. \
-*        Once key is unlocked, it will always be effect until manually lock it
-* @param SlpKey : {SLPKEY_UNLOCK, SLPKEY_LOCK}
-                    - SLPKEY_UNLOCK Unlock Key so we can enter sleep(or called hibernate) mode.
-                    - SLPKEY_LOCK Lock key so AD5940 is prohibited to enter sleep mode.
-    @return return none.
-*/
+ * @brief  Enter sleep mode key to unlock it or enter incorrect key to lock it. \
+ *        Once key is unlocked, it will always be effect until manually lock it
+ * @param  SlpKey {SLPKEY_UNLOCK, SLPKEY_LOCK}
+ * @retval None
+ * @details  - SLPKEY_UNLOCK Unlock Key so we can enter sleep(or called hibernate) mode.
+ * - SLPKEY_LOCK Lock key so AD5940 is prohibited to enter sleep mode.
+ */
 void AD5940_SleepKeyCtrlS(uint32_t SlpKey)
 {
     AD5940_WriteReg(REG_AFE_SEQSLPLOCK, SlpKey);
 }
 
 /**
-* @brief Put AFE to hibernate. 
-* @details This will only take effect when SLP_KEY has been unlocked. Use function @ref AD5940_SleepKeyCtrlS to enter correct key.
-* @return return none.
-*/
+ * @brief  Put AFE to hibernate.
+ * @param  None
+ * @retval None
+ * @details  This will only take effect when SLP_KEY has been unlocked. Use function @ref AD5940_SleepKeyCtrlS to enter correct key.
+ */
 void AD5940_EnterSleepS(void)
 {
     AD5940_WriteReg(REG_AFE_SEQTRGSLP, 0);
@@ -2899,11 +2933,12 @@ void AD5940_EnterSleepS(void)
 }
 
 /**
-* @brief Turn off LP-Loop and put AFE to hibernate mode;
-* @details By function @ref AD5940_EnterSleepS, we can put most blocks to hibernate mode except LP block.
-*          This function will shut down LP block and then enter sleep mode.
-* @return return none.
-*/
+ * @brief  Turn off LP-Loop and put AFE to hibernate mode;
+ * @param  None
+ * @retval None
+ * @details  By function @ref AD5940_EnterSleepS, we can put most blocks to hibernate mode except LP block.
+ * This function will shut down LP block and then enter sleep mode.
+ */
 void AD5940_ShutDownS(void)
 {
     /* Turn off LPloop related blocks which are not controlled automatically by hibernate operation */
@@ -2919,11 +2954,11 @@ void AD5940_ShutDownS(void)
 }
 
 /**
-* @brief Try to wakeup AD5940 by read register.
-* @details Any SPI operation can wakeup AD5940. AD5940_Initialize must be called to enable this function.
-* @param TryCount Specify how many times we will read register. Zero or negative number means always waiting here.
-* @return How many times register is read. If returned value is bigger than TryCount, it means wakeup failed.
-*/
+ * @brief  Try to wakeup AD5940 by read register.
+ * @param  TryCount Specify how many times we will read register. Zero or negative number means always waiting here.
+ * @retval How many times register is read. If returned value is bigger than TryCount, it means wakeup failed.
+ * @details  Any SPI operation can wakeup AD5940. AD5940_Initialize must be called to enable this function.
+ */
 uint32_t  AD5940_WakeUp(int32_t TryCount)
 {
     uint32_t count = 0;
@@ -2942,29 +2977,32 @@ uint32_t  AD5940_WakeUp(int32_t TryCount)
 }
 
 /**
-* @brief Read ADIID register, the value for current version is @ref AD5940_ADIID
-* @return return none.
-*/
+ * @brief  Read ADIID register, the value for current version is @ref AD5940_ADIID
+ * @param  None
+ * @retval return none.
+ */
 uint32_t AD5940_GetADIID(void)
 {
     return AD5940_ReadReg(REG_AFECON_ADIID);
 }
 
 /**
-* @brief Read CHIPID register, the value for current version is 0x5501.
-* @return return none.
-*/
+ * @brief  Read CHIPID register, the value for current version is 0x5501.
+ * @param  None
+ * @retval return none.
+ */
 uint32_t AD5940_GetChipID(void)
 {
     return AD5940_ReadReg(REG_AFECON_CHIPID);
 }
 /**
-* @brief Reset AD5940 by register.
-* @note AD5940 must be in active state so we can access registers.
-*       If AD5940 system clock is too low, we consider to use hardware reset, or 
-*       we need to make sure register write is successfully.
-* @return return none.
-*/
+ * @brief  Reset AD5940 by register.
+ * @param  None
+ * @retval return none.
+ * @note  AD5940 must be in active state so we can access registers.
+ * If AD5940 system clock is too low, we consider to use hardware reset, or
+ * we need to make sure register write is successfully.
+ */
 AD5940Err  AD5940_SoftRst(void)
 {
     AD5940_WriteReg(REG_AFECON_SWRSTCON, AD5940_SWRST);
@@ -2974,10 +3012,11 @@ AD5940Err  AD5940_SoftRst(void)
 }
 
 /**
-* @brief Reset AD5940 with RESET pin.
-* @note This will call function AD5940_RstClr which locates in file XXXPort.C
-* @return return none.
-*/
+ * @brief  Reset AD5940 with RESET pin.
+ * @param  None
+ * @retval None
+ * @note  This will call function AD5940_RstClr which locates in file XXXPort.C
+ */
 void AD5940_HWReset(void)
 {
 #ifndef CHIPSEL_M355
@@ -3005,9 +3044,10 @@ void AD5940_HWReset(void)
 * 
 */
 /**
-* @brief Turn on High power 1.8V/1.1V reference and 2.5V LP reference.
-* @return return none.
-*/
+ * @brief  Turn on High power 1.8V/1.1V reference and 2.5V LP reference.
+ * @param  None
+ * @retval None
+ */
 static void __AD5940_ReferenceON(void)
 {
     AFERefCfg_Type ref_cfg;
@@ -3030,9 +3070,10 @@ static void __AD5940_ReferenceON(void)
 }
 
 /**
-* @brief Turn on ADC to sample one SINC2 data.
-* @return return ADCCode.
-*/
+ * @brief  Turn on ADC to sample one SINC2 data.
+ * @param  time_out
+ * @retval return ADCCode.
+ */
 static uint32_t __AD5940_TakeMeasurement(int32_t *time_out)
 {
     uint32_t ADCCode = 0;
@@ -3054,10 +3095,10 @@ static uint32_t __AD5940_TakeMeasurement(int32_t *time_out)
 }
 
 /**
-    @brief Calibrate ADC PGA
-    @param pADCPGACal: PGA calibration parameters include filter setup and PGA gain.
-    @return AD5940ERR_OK.
-**/
+ * @brief  Calibrate ADC PGA
+ * @param  pADCPGACal PGA calibration parameters include filter setup and PGA gain.
+ * @retval AD5940ERR_OK.
+ */
 AD5940Err AD5940_ADCPGACal(ADCPGACal_Type *pADCPGACal)
 {
     const float kFactor = 1.835f/1.82f;
@@ -3230,10 +3271,10 @@ ADCPGACALERROR_TIMEOUT:
 }
 
 /**
-* @brief Calibrate LPTIA offset
-* @param pLPTIAOffsetCal Pointer to LPTIA offset calibration settings.
-* @return AD5940ERR_OK.
-**/
+ * @brief  Calibrate LPTIA offset
+ * @param  pLPTIAOffsetCal Pointer to LPTIA offset calibration settings.
+ * @retval AD5940ERR_OK.
+ */
 AD5940Err AD5940_LPTIAOffsetCal(LPTIAOffsetCal_Type *pLPTIAOffsetCal)
 {
     AD5940Err error = AD5940ERR_OK;
@@ -3349,22 +3390,22 @@ LPTIAOFFSETCALERROR:
 }
 
 /**
-* @brief Calibrate HSTIA offset-ongoing.
-* @param pHSTIAOffsetCal: pointer to configuration.
-* @return AD5940ERR_OK.
-**/
+ * @brief  Calibrate HSTIA offset-ongoing.
+ * @param  pHSTIAOffsetCal pointer to configuration.
+ * @retval AD5940ERR_OK.
+ */
 AD5940Err AD5940_HSTIAOffsetCal(LPTIAOffsetCal_Type *pHSTIAOffsetCal)
 {
     return AD5940ERR_OK;
 }
 
 /**
-* @brief Measure HSTIA internal RTIA impedance.
-* @param pCalCfg: pointer to calibration structure.
-* @param pResult:  Pointer to a variable that used to store result. 
-*                  If bPolarResult in structure is set, then use type fImpPol_Type otherwise use fImpCar_Type. 
-* @return AD5940ERR_OK if succeed.
-**/
+ * @brief  Measure HSTIA internal RTIA impedance.
+ * @param  pCalCfg pointer to calibration structure.
+ * @param  pResult Pointer to a variable that used to store result.
+ * @retval AD5940ERR_OK if succeed.
+ * @details  If bPolarResult in structure is set, then use type fImpPol_Type otherwise use fImpCar_Type.
+ */
 AD5940Err AD5940_HSRtiaCal(HSRTIACal_Type *pCalCfg, void *pResult)
 {
     /***** CALIBRATION METHOD ******
@@ -3571,7 +3612,6 @@ AD5940Err AD5940_HSRtiaCal(HSRTIACal_Type *pCalCfg, void *pResult)
     DftRtiaVolt.Image = -DftRtiaVolt.Image;
     DftRcalVolt.Image = -DftRcalVolt.Image;
 
-
     /***** Implement RTIA = (V_Rtia / V_Rcal) * Rcal ******/
     fImpCar_Type temp;
     temp = AD5940_ComplexDivInt(&DftRtiaVolt, &DftRcalVolt);
@@ -3596,12 +3636,12 @@ AD5940Err AD5940_HSRtiaCal(HSRTIACal_Type *pCalCfg, void *pResult)
 }
 
 /**
-* @brief Measure LPTIA internal RTIA impedance with HSTIA. This is the recommended method for LPTIA RTIA calibration.
-* @param pCalCfg: pointer to calibration structure.
-* @param pResult:  Pointer to a variable that used to store result. 
-*                  If bPolarResult in structure is set, then use type fImpPol_Type otherwise use fImpCar_Type. 
-* @return AD5940ERR_OK if succeed.
-**/
+ * @brief  Measure LPTIA internal RTIA impedance with HSTIA. This is the recommended method for LPTIA RTIA calibration.
+ * @param  pCalCfg pointer to calibration structure.
+ * @param  pResult Pointer to a variable that used to store result.
+ * @retval AD5940ERR_OK if succeed.
+ * @details  If bPolarResult in structure is set, then use type fImpPol_Type otherwise use fImpCar_Type.
+ */
 AD5940Err AD5940_LPRtiaCal(LPRTIACal_Type *pCalCfg, void *pResult)
 {
     HSLoopCfg_Type hs_loop;
@@ -3929,13 +3969,12 @@ AD5940Err AD5940_LPRtiaCal(LPRTIACal_Type *pCalCfg, void *pResult)
     return AD5940ERR_OK;
 }
 
-
 /**
-* @brief calibrate HSDAC output voltage using ADC.
-* @note It acutally calibrates voltage output of excitation buffer.
-* @param pCalCfg: pointer to configuration structure
-* @return return AD5940ERR_OK if succeeded.
-*/
+ * @brief  calibrate HSDAC output voltage using ADC.
+ * @param  pCalCfg pointer to configuration structure
+ * @retval return AD5940ERR_OK if succeeded.
+ * @note  It acutally calibrates voltage output of excitation buffer.
+ */
 AD5940Err AD5940_HSDACCal(HSDACCal_Type *pCalCfg)
 {
     ADCBaseCfg_Type adc_base;
@@ -4097,12 +4136,12 @@ DACCALERROR_TIMEOUT:
 }
 
 /**
-* @brief Use ADC to measure LPDAC offset and gain factor.
-* @note Assume ADC is accurate enough or accurate than LPDAC at least.
-* @param pCalCfg: pointer to structure.
-* @param pResult: the pointer to save calibration result.
-* @return AD5940ERR_OK if succeed.
-**/
+ * @brief  Use ADC to measure LPDAC offset and gain factor.
+ * @param  pCalCfg pointer to structure.
+ * @param  pResult the pointer to save calibration result.
+ * @retval AD5940ERR_OK if succeed.
+ * @note  Assume ADC is accurate enough or accurate than LPDAC at least.
+ */
 AD5940Err AD5940_LPDACCal(LPDACCal_Type *pCalCfg, LPDACPara_Type *pResult)
 {
     AD5940Err error = AD5940ERR_OK;
@@ -4263,13 +4302,13 @@ LPDACCALERROR:
 }
 
 /**
-* @brief Use system clock to measure LFOSC frequency.
-* @note Set system clock to external crystal to get a better measurement accuracy.
-*       This function use 3 sequences and the start address is specified by parameter.
-* @param pCfg: pointer to structure.
-* @param pFreq:  Pointer to a variable that used to store frequency in Hz. 
-* @return AD5940ERR_OK if succeed.
-**/
+ * @brief  Use system clock to measure LFOSC frequency.
+ * @param  pCfg pointer to structure.
+ * @param  pFreq Pointer to a variable that used to store frequency in Hz.
+ * @retval AD5940ERR_OK if succeed.
+ * @note  Set system clock to external crystal to get a better measurement accuracy.
+ *       This function use 3 sequences and the start address is specified by parameter.
+ */
 AD5940Err AD5940_LFOSCMeasure(LFOSCMeasure_Type *pCfg, float *pFreq) /* Measure current LFOSC frequency. */
 {
     /**
@@ -4392,43 +4431,88 @@ AD5940Err AD5940_LFOSCMeasure(LFOSCMeasure_Type *pCfg, float *pFreq) /* Measure 
 * @} AD5940_Library
 */
 
+/**
+ * @brief  AD5940_CsClr
+ * @param  None
+ * @retval None
+ */
 void AD5940_CsClr(void)
 {
     LL_GPIO_ResetOutputPin(BSP_SPI1_CS_PORT, BSP_SPI1_CS_PIN);
 }
+/**
+ * @brief  AD5940_CsSet
+ * @param  None
+ * @retval None
+ */
 void AD5940_CsSet(void)
 {
     LL_GPIO_SetOutputPin(BSP_SPI1_CS_PORT, BSP_SPI1_CS_PIN);
 }
+/**
+ * @brief  AD5940_RstClr
+ * @param  None
+ * @retval None
+ */
 void AD5940_RstClr(void)
 {
     gpio_write(AD5940_RST_PIN_ID, 0);
 }
+/**
+ * @brief  AD5940_RstSet
+ * @param  None
+ * @retval None
+ */
 void AD5940_RstSet(void)
 {
     gpio_write(AD5940_RST_PIN_ID, 1);
 }
+/**
+ * @brief  AD5940_Delay10us
+ * @param  time
+ * @retval None
+ */
 void AD5940_Delay10us(uint32_t time)
 {
     bsp_dwt_delay_us(time*10);
 }
 
+/**
+ * @brief  AD5940_GetMCUIntFlag
+ * @param  None
+ * @retval 返回值
+ */
 uint32_t AD5940_GetMCUIntFlag(void)
 {
 	return ucInterrupted;
 }
 
+/**
+ * @brief  AD5940_ClrMCUIntFlag
+ * @param  None
+ * @retval 返回值
+ */
 uint32_t AD5940_ClrMCUIntFlag(void)
 {
 	ucInterrupted = 0;
 	return 1;
 }
 
+/**
+ * @brief  处理 AD5940_interrupt_handle
+ * @param  args
+ * @retval None
+ */
 void AD5940_interrupt_handle(void *args)
 {
     ucInterrupted = 1;
 }
 
+/**
+ * @brief  AD5940_MCUResourceInit
+ * @param  pCfg
+ * @retval 返回值
+ */
 uint32_t AD5940_MCUResourceInit(void *pCfg)
 {
     /* 初始化 RST 引脚 */
@@ -4444,14 +4528,14 @@ uint32_t AD5940_MCUResourceInit(void *pCfg)
 }
 
 /**
-* @brief  SPI 块传输函数 (轮询模式)
-* @param  SPIx:     SPI 外设 (例如 SPI1)
-* @param  pTxData:  发送缓冲区指针 (如果为 NULL，则发送 0xFF)
-* @param  pRxData:  接收缓冲区指针 (如果为 NULL，则数据被丢弃)
-* @param  Size:     传输数据的长度
-* @param  Timeout:  超时时间 (ms)
-* @retval 0: 成功, -1: 超时
-*/
+ * @brief  SPI 块传输函数 (轮询模式)
+ * @param  SPIx SPI 外设 (例如 SPI1)
+ * @param  pTxData 发送缓冲区指针 (如果为 NULL，则发送 0xFF)
+ * @param  pRxData 接收缓冲区指针 (如果为 NULL，则数据被丢弃)
+ * @param  Size 传输数据的长度
+ * @param  Timeout 超时时间 (ms)
+ * @retval 0: 成功, -1: 超时
+ */
 int8_t SPI_TransmitReceive_Buffer(SPI_TypeDef *SPIx, uint8_t *pTxData, uint8_t *pRxData, uint16_t Size, uint32_t Timeout)
 {
     uint32_t start_tick;
@@ -4503,6 +4587,13 @@ int8_t SPI_TransmitReceive_Buffer(SPI_TypeDef *SPIx, uint8_t *pTxData, uint8_t *
     return 0; // Success
 }
 
+/**
+ * @brief  AD5940_ReadWriteNBytes
+ * @param  pSendBuffer
+ * @param  pRecvBuff
+ * @param  length
+ * @retval None
+ */
 void AD5940_ReadWriteNBytes(unsigned char *pSendBuffer,unsigned char *pRecvBuff,unsigned long length)
 {
     SPI_TransmitReceive_Buffer(SPI1, pSendBuffer, pRecvBuff, length, 100);

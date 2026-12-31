@@ -1,15 +1,17 @@
 /**
- ******************************************************************************
- * @file : fault.c
- * @author : ZJY
- * @version : V1.0
- * @date : 2026-08-24
- * @brief : 本板设备级故障锁存、安全态与 0x11 上报
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : fault.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2026-08-24
+ * @brief     : 本板设备级故障锁存、安全态与 0x11 上报
  * @attention : None
- ******************************************************************************
- * @history :
- * V1.0 : 1.实现故障优先级、安全态与握手后补发 0x11
- ******************************************************************************
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现故障优先级、安全态与握手后补发 0x11
+ *
+ *******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
 #include "fault.h"
@@ -45,7 +47,9 @@ static void fault_report_if_ready(void);
 /* Exported functions --------------------------------------------------------*/
 
 /**
- * @brief 初始化故障锁存
+ * @brief  初始化故障锁存
+ * @param  None
+ * @retval None
  */
 void fault_init(void)
 {
@@ -55,8 +59,9 @@ void fault_init(void)
 }
 
 /**
- * @brief 置位故障码（只升不降，同档取最新；0x00 忽略）
- * @param code 故障码
+ * @brief  置位故障码（只升不降，同档取最新；0x00 忽略）
+ * @param  code 故障码
+ * @retval None
  */
 void fault_set(fault_code_t code)
 {
@@ -96,9 +101,11 @@ void fault_set(fault_code_t code)
 }
 
 /**
- * @brief 贴靠板链路建立后清除通信丢失
- * @note 仅当当前码为 0x05 时清除。本板硬件故障与贴靠板异常复位保持锁存。
- *       已因 0x05 进入 ERROR 时回到 ACTIVE。0x11 不上报 0x00，由 0x12 读到无故障。
+ * @brief  贴靠板链路建立后清除通信丢失
+ * @param  None
+ * @retval None
+ * @note  仅当当前码为 0x05 时清除。本板硬件故障与贴靠板异常复位保持锁存。
+ * 已因 0x05 进入 ERROR 时回到 ACTIVE。0x11 不上报 0x00，由 0x12 读到无故障。
  */
 void fault_clear_contact_lost(void)
 {
@@ -112,8 +119,9 @@ void fault_clear_contact_lost(void)
 }
 
 /**
- * @brief 读取当前锁存故障码
- * @return 当前故障码，无故障为 FAULT_CODE_NONE
+ * @brief  读取当前锁存故障码
+ * @param  None
+ * @retval 当前故障码，无故障为 FAULT_CODE_NONE
  */
 fault_code_t fault_get(void)
 {
@@ -121,8 +129,9 @@ fault_code_t fault_get(void)
 }
 
 /**
- * @brief 本板是否已因故障处于 ERROR
- * @return 1=ERROR（已握手且有故障），0=否
+ * @brief  本板是否已因故障处于 ERROR
+ * @param  None
+ * @retval 1=ERROR（已握手且有故障），0=否
  */
 uint8_t fault_is_error(void)
 {
@@ -133,7 +142,9 @@ uint8_t fault_is_error(void)
 }
 
 /**
- * @brief 与上位机握手完成后调用：若已锁存故障则进 ERROR 并补发 0x11
+ * @brief  与上位机握手完成后调用：若已锁存故障则进 ERROR 并补发 0x11
+ * @param  None
+ * @retval None
  */
 void fault_on_host_session_ready(void)
 {
@@ -152,9 +163,9 @@ void fault_on_host_session_ready(void)
 /* Private functions ---------------------------------------------------------*/
 
 /**
- * @brief 故障优先级：本板硬件高于托管从机
- * @param code 故障码
- * @return 优先级数值，越大越高
+ * @brief  故障优先级：本板硬件高于托管从机
+ * @param  code 故障码
+ * @retval 优先级数值，越大越高
  */
 static uint8_t fault_rank(fault_code_t code)
 {
@@ -174,7 +185,9 @@ static uint8_t fault_rank(fault_code_t code)
 }
 
 /**
- * @brief 进入安全态：标测、电极全断、停止产品主动上传
+ * @brief  进入安全态：标测、电极全断、停止产品主动上传
+ * @param  None
+ * @retval None
  */
 static void fault_apply_safe_state(void)
 {
@@ -184,7 +197,9 @@ static void fault_apply_safe_state(void)
 }
 
 /**
- * @brief 已握手则发送 0x11（载荷为当前故障码）
+ * @brief  已握手则发送 0x11（载荷为当前故障码）
+ * @param  None
+ * @retval None
  */
 static void fault_report_if_ready(void)
 {

@@ -1,19 +1,18 @@
 /**
-  ******************************************************************************
-  * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : bsp_dma.h
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-01-01
-  * @brief       : STM32 DMA驱动接口
-  * @attattention: None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : STM32 DMA驱动接口
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_dma.h
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-01-01
+ * @brief     : STM32 DMA驱动接口
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : STM32 DMA驱动接口
+ *
+ *******************************************************************************
+ */
 #ifndef __STM32_DMA_H__
 #define __STM32_DMA_H__
 
@@ -49,7 +48,6 @@ struct dma_config {
 /* Exported variable prototypes ----------------------------------------------*/
 
 /* Exported function prototypes ----------------------------------------------*/
-
 
 #ifdef __cplusplus
 }

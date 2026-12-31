@@ -1,22 +1,21 @@
 /**
-  ******************************************************************************
-  * @file        : bsp_tim.c
-  * @author      : ZJY
-  * @version     : V1.0
-  * @date        : 2025-10-16
-  * @brief       : STM32定时器驱动实现，配置TIM1输出100kHz PWM
-  * @attention   : None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 初始化TIM1通道1，在PA8输出100kHz方波
-  *
-  *
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : bsp_tim.c
+ * @author    : ZJY
+ * @version   : V1.0
+ * @date      : 2025-10-16
+ * @brief     : STM32定时器驱动实现，配置TIM1输出100kHz PWM
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 初始化TIM1通道1，在PA8输出100kHz方波
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_tim.h"
 #include "bsp_conf.h"
-
 
 /* Private typedef -----------------------------------------------------------*/
 TIM_HandleTypeDef htim1;
@@ -36,6 +35,8 @@ TIM_HandleTypeDef htim1;
 /* Exported functions --------------------------------------------------------*/
 /**
  * @brief  初始化TIM1为PWM模式，周期对应100kHz
+ * @param  None
+ * @retval None
  */
 void MX_TIM1_Init(void)
 {
@@ -110,6 +111,7 @@ void MX_TIM1_Init(void)
 /**
  * @brief  TIM底层时钟初始化
  * @param  tim_baseHandle TIM句柄
+ * @retval None
  */
 void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 {
@@ -129,6 +131,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 /**
  * @brief  TIM初始化后配置PWM输出引脚
  * @param  timHandle TIM句柄
+ * @retval None
  */
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
 {
@@ -159,6 +162,7 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
 /**
  * @brief  TIM底层时钟反初始化
  * @param  tim_baseHandle TIM句柄
+ * @retval None
  */
 void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
 {
@@ -177,5 +181,4 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
 }
 
 /* Private functions ---------------------------------------------------------*/
-
 

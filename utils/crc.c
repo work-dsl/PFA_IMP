@@ -1,18 +1,18 @@
 /**
-  ******************************************************************************
-  * @file        : crc.c
-  * @author      : zhengjy
-  * @version     : V1.0
-  * @date        : 2025-06-01
-  * @brief       : CRC-16 校验实现
-  * @details     使用查表法计算多项式 0x8005 与 0x1021 的 CRC-16。
-  *              0x8005 表为反射算法；0x1021 分别提供反射表与正向表。
-  * @attention   None
-  ******************************************************************************
-  * @history     :
-  *         V1.0 : 1.实现 CRC-16 查表计算
-  ******************************************************************************
-  */
+ *******************************************************************************
+ * @copyright : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
+ * @file      : crc.c
+ * @author    : zhengjy
+ * @version   : V1.0
+ * @date      : 2025-06-01
+ * @brief     : CRC-16 校验实现
+ * @attention : None
+ *******************************************************************************
+ * @history   :
+ *       V1.0 : 1.实现 CRC-16 查表计算
+ *
+ *******************************************************************************
+ */
 /* Includes ------------------------------------------------------------------*/
 #include "crc.h"
 /* Private define ------------------------------------------------------------*/
@@ -141,10 +141,10 @@ static uint16_t const crc16_1021_table[256] = {
 /* Exported functions --------------------------------------------------------------------------------------------*/
 
 /**
- * @brief 用查表法对单字节更新 CRC-16（多项式 0x8005，反射）
- * @param crc 当前 CRC 值
- * @param data 输入字节
- * @return 更新后的 CRC 值
+ * @brief  用查表法对单字节更新 CRC-16（多项式 0x8005，反射）
+ * @param  crc 当前 CRC 值
+ * @param  data 输入字节
+ * @retval 更新后的 CRC 值
  */
 static inline uint16_t crc16_8005_byte(uint16_t crc, const uint8_t data)
 {
@@ -152,13 +152,13 @@ static inline uint16_t crc16_8005_byte(uint16_t crc, const uint8_t data)
 }
 
 /**
-  * @brief  计算缓冲区的 CRC-16，多项式 0x8005（x^16 + x^15 + x^2 + 1）
-  * @param  init_value    CRC 初值
-  * @param  xor_out_value 最终结果与该值异或
-  * @param  buffer        数据指针
-  * @param  len           缓冲区字节数
-  * @retval 计算得到的 CRC 值
-  */
+ * @brief  计算缓冲区的 CRC-16，多项式 0x8005（x^16 + x^15 + x^2 + 1）
+ * @param  init_value CRC 初值
+ * @param  xor_out_value 最终结果与该值异或
+ * @param  buffer 数据指针
+ * @param  len 缓冲区字节数
+ * @retval 计算得到的 CRC 值
+ */
 uint16_t crc16_8005(uint16_t      init_value, uint16_t xor_out_value,
                     const uint8_t *buffer,    size_t   len)
 {
@@ -169,13 +169,13 @@ uint16_t crc16_8005(uint16_t      init_value, uint16_t xor_out_value,
 }
 
 /**
-  * @brief  分段计算 CRC-16 (poly 0x8005) 的中间段
-  *         用于分段数据计算，不应用 xor_out_value
-  * @param  crc    : 当前 CRC 值（第一段使用 init_value，后续段使用上一段的返回值）
-  * @param  buffer : 数据指针
-  * @param  len    : 缓冲区字节数
-  * @retval 返回更新后的 CRC 值（未应用 xor_out_value）
-  */
+ * @brief  分段计算 CRC-16 (poly 0x8005) 的中间段
+ *        用于分段数据计算，不应用 xor_out_value
+ * @param  crc 当前 CRC 值（第一段使用 init_value，后续段使用上一段的返回值）
+ * @param  buffer 数据指针
+ * @param  len 缓冲区字节数
+ * @retval 返回更新后的 CRC 值（未应用 xor_out_value）
+ */
 uint16_t crc16_8005_update(uint16_t crc, const uint8_t *buffer, size_t len)
 {
     while (len--) {
@@ -185,10 +185,10 @@ uint16_t crc16_8005_update(uint16_t crc, const uint8_t *buffer, size_t len)
 }
 
 /**
- * @brief 用查表法对单字节更新 CRC-16（多项式 0x1021，反射）
- * @param crc 当前 CRC 值
- * @param data 输入字节
- * @return 更新后的 CRC 值
+ * @brief  用查表法对单字节更新 CRC-16（多项式 0x1021，反射）
+ * @param  crc 当前 CRC 值
+ * @param  data 输入字节
+ * @retval 更新后的 CRC 值
  */
 static inline uint16_t crc16_1021_reversed_byte(uint16_t crc, const uint8_t data)
 {
@@ -196,13 +196,10 @@ static inline uint16_t crc16_1021_reversed_byte(uint16_t crc, const uint8_t data
 }
 
 /**
- * @brief 用查表法对单字节更新 CRC-16（多项式 0x1021，正向）
- * @param crc 当前 CRC 值
- * @param data 输入字节
- * @return 更新后的 CRC 值
- */
-/**
- * @brief 按正向表计算多项式 0x1021 的单字节 CRC
+ * @brief  按正向表计算多项式 0x1021 的单字节 CRC
+ * @param  crc
+ * @param  data
+ * @retval 返回值
  */
 static inline uint16_t crc16_1021_byte(uint16_t crc, const uint8_t data)
 {
@@ -210,14 +207,14 @@ static inline uint16_t crc16_1021_byte(uint16_t crc, const uint8_t data)
 }
 
 /**
-  * @brief  计算缓冲区的 CRC-16，多项式 0x1021（x^16 + x^12 + x^5 + 1）
-  * @param  init_value    CRC 初值
-  * @param  xor_out_value 最终结果与该值异或
-  * @param  reversed      是否使用反射算法
-  * @param  buffer        数据指针
-  * @param  len           缓冲区字节数
-  * @retval 计算得到的 CRC 值
-  */
+ * @brief  计算缓冲区的 CRC-16，多项式 0x1021（x^16 + x^12 + x^5 + 1）
+ * @param  init_value CRC 初值
+ * @param  xor_out_value 最终结果与该值异或
+ * @param  reversed 是否使用反射算法
+ * @param  buffer 数据指针
+ * @param  len 缓冲区字节数
+ * @retval 计算得到的 CRC 值
+ */
 uint16_t crc16_1021(uint16_t init_value, uint16_t xor_out_value, bool reversed,
                     const uint8_t *buffer, size_t len)
 {
@@ -228,14 +225,14 @@ uint16_t crc16_1021(uint16_t init_value, uint16_t xor_out_value, bool reversed,
 }
 
 /**
-  * @brief  分段计算 CRC-16 (poly 0x1021) 的中间段
-  *         用于分段数据计算，不应用 xor_out_value
-  * @param  crc     : 当前 CRC 值（第一段使用 init_value，后续段使用上一段的返回值）
-  * @param  reversed: 是否使用反转模式
-  * @param  buffer  : 数据指针
-  * @param  len     : 缓冲区字节数
-  * @retval 返回更新后的 CRC 值（未应用 xor_out_value）
-  */
+ * @brief  分段计算 CRC-16 (poly 0x1021) 的中间段
+ *        用于分段数据计算，不应用 xor_out_value
+ * @param  crc 当前 CRC 值（第一段使用 init_value，后续段使用上一段的返回值）
+ * @param  reversed 是否使用反转模式
+ * @param  buffer 数据指针
+ * @param  len 缓冲区字节数
+ * @retval 返回更新后的 CRC 值（未应用 xor_out_value）
+ */
 uint16_t crc16_1021_update(uint16_t crc, bool reversed, const uint8_t *buffer, size_t len)
 {
     if (reversed) {
