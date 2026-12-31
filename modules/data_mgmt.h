@@ -1,15 +1,15 @@
 /**
   ******************************************************************************
   * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : xxx.h
+  * @file        : data_mgmt.h
   * @author      : ZJY
   * @version     : V1.0
-  * @data        : 20xx-xx-xx
-  * @brief       : 
+  * @data        : 2025-12-31
+  * @brief       : 板卡软件版本、硬件版本与序列号管理接口
   * @attattention: None
   ******************************************************************************
   * @history     :
-  *         V1.0 : 1.xxx
+  *         V1.0 : 1.声明版本号与序列号读写接口
   *
   *
   ******************************************************************************
@@ -51,14 +51,17 @@
                              SW_VERSION_Z "." SW_VERSION_B)
                              
 
-#define HW_VERSION_DEFAULT_STRING   ("0.0.0.0")
-#define HW_VERSION_BUFSZ            (64)
-#define SN_NUMBER_DEFAULT_STRING    ("SN0000000000")
-#define SN_NUMBER_BUFSZ             (64)
+#define HW_VERSION_DEFAULT_STRING   ("0.0.0.0")     /**< 硬件版本缺省字符串 */
+#define HW_VERSION_BUFSZ            (64)            /**< 硬件版本缓冲区长度 */
+#define SN_NUMBER_DEFAULT_STRING    ("SN0000000000") /**< 序列号缺省字符串 */
+#define SN_NUMBER_BUFSZ             (64)            /**< 序列号缓冲区长度 */
 
-#define BOARD_INFO_MAGIC_NUM        (0xFFDDFFDDFFDDFFDDULL)
-#define BOARD_INFO_BASE_ADDR        (0x00000000)
+#define BOARD_INFO_MAGIC_NUM        (0xFFDDFFDDFFDDFFDDULL) /**< 板卡信息有效魔术码 */
+#define BOARD_INFO_BASE_ADDR        (0x00000000)            /**< 板卡信息在 Flash 中的起始地址 */
 /* Exported typedef ----------------------------------------------------------*/
+/**
+ * @brief 板卡持久化信息
+ */
 typedef struct __attribute__((packed))
 {
 	uint64_t  magic;                     /**< 魔术码 */

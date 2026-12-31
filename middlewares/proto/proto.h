@@ -3,7 +3,7 @@
   * @file        : proto.h
   * @author      : ZJY
   * @version     : V1.0
-  * @date        : 20xx-xx-xx
+  * @date        : 2025-12-31
   * @brief       : 通用协议解析器接口定义
   * @details     本文件定义了通用协议解析器的接口和数据结构。
   *              职责：
@@ -112,7 +112,7 @@ typedef struct {
     uint16_t            min_frame_len;   /**< 最小允许帧长（对于 FIXED 模式，此值即为固定长度） */
     
     /* 长度字段参数（仅 FRAME_TYPE_LEN_FIELD 有效） */
-    proto_len_cfg_t     len_cfg;
+    proto_len_cfg_t     len_cfg;        /**< 长度字段配置 */
     
     /* 校验参数 */
     uint8_t             csum_offset;    /**< 校验计算起始偏移（相对于帧头） */

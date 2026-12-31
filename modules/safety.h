@@ -1,18 +1,18 @@
 /**
   ******************************************************************************
   * @copyright: Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file     : xx.h
+  * @file     : safety.h
   * @author   : ZJY
   * @version  : V1.0
-  * @date     : 20xx-xx-xx
-  * @brief    : xxx
-  *                   1.xx
-  *                   2.xx
+  * @date     : 2025-12-31
+  * @brief    : 安全监视接口：看门狗喂狗与软件复位
+  *                   1.初始化 LED 心跳与独立看门狗
+  *                   2.主循环喂狗，必要时执行软件复位
   *
   * @attention: None
   ******************************************************************************
   * @history  :
-  *      V1.0 : 1.xxx
+  *      V1.0 : 1.声明安全模块初始化、喂狗与软件复位接口
   *
   *
   *
