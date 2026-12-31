@@ -3,7 +3,7 @@
   * @file        : proto.c
   * @author      : ZJY
   * @version     : V1.0
-  * @date        : 20xx-xx-xx
+  * @date        : 2025-12-31
   * @brief       : 通用协议解析器实现
   * @details     本文件实现了proto.h中定义的通用协议解析器功能。
   *              职责：
@@ -29,7 +29,7 @@
 #include "errno-base.h"
 
 #define  LOG_TAG             "proto"
-#define  LOG_LVL             3
+#define  LOG_LVL             LOG_LVL_WARNING
 #include "log.h"
 
 /* Private typedef -----------------------------------------------------------*/

@@ -1,18 +1,18 @@
 /**
   ******************************************************************************
   * @copyright: Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file     : xx.c
+  * @file     : safety.c
   * @author   : ZJY
   * @version  : V1.0
-  * @date     : 20xx-xx-xx
-  * @brief    : xxx
-  *                  1.xx
-  *                  2.xx
+  * @date     : 2025-12-31
+  * @brief    : 安全监视：LED 心跳闪烁、独立看门狗喂狗与软件复位
+  *                  1.LED 以短亮长灭指示运行
+  *                  2.主循环喂狗，失败时记录次数
   *
   * @attention: None
   ******************************************************************************
   * @history  :
-  *      V1.0 : 1.xxx
+  *      V1.0 : 1.实现 LED 心跳、看门狗喂狗与软件复位
   *
   *
   *
@@ -35,11 +35,15 @@
 /*------------------------------ typedef definition ---------------------------*/
 
 /*------------------------------ variables prototypes -------------------------*/
-stimer_t led_timer;
+stimer_t led_timer;  /**< LED 心跳闪烁定时器 */
 
-static struct wdg_device* iwdg_dev = NULL;
+static struct wdg_device* iwdg_dev = NULL;  /**< 独立看门狗设备句柄 */
 
 /*------------------------------ application ----------------------------------*/
+/**
+ * @brief LED 心跳闪烁：亮 200 ms、灭 800 ms 交替
+ * @param arg 指向本定时器对象，用于改写下一拍周期
+ */
 void led_timer_callback(void* arg)
 {
     stimer_t *timer = (stimer_t*)arg;
@@ -53,6 +57,10 @@ void led_timer_callback(void* arg)
     }
 }
 
+/**
+ * @brief 初始化 LED 心跳定时器并启动独立看门狗
+ * @return 0 成功，负值表示看门狗启动失败
+ */
 int safety_init(void)
 {
     int ret = 0;
@@ -66,19 +74,24 @@ int safety_init(void)
 
     iwdg_dev = wdg_find("stm32_iwdg");
     if (iwdg_dev == NULL) {
-        LOG_W("safety_init: wdg_find fail!");
+        LOG_E("IWDG device not found");
         return -EIO;
     }
     
     ret = wdg_start(iwdg_dev);
     if (ret != 0) {
-        LOG_W("safety_init: wdg_start fail!");
+        LOG_E("IWDG start failed: %d", ret);
         iwdg_dev = NULL;
+    } else {
+        LOG_I("IWDG started");
     }
     
     return ret;
 }
 
+/**
+ * @brief 主循环喂狗；连续失败时节流打印告警
+ */
 void safety_task(void)
 {
     static uint32_t feed_fail_count = 0U;
@@ -98,8 +111,12 @@ void safety_task(void)
     }
 }
 
+/**
+ * @brief 关闭中断、等待 Flash 操作结束后触发软件复位
+ */
 void safety_perform_software_reset(void)
 {
+    LOG_I("Software reset");
     __disable_irq();
 
     // 确保 Flash 操作完成

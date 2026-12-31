@@ -1,0 +1,5 @@
+本决定已被 [0005](0005-ack-codes-follow-spec.md) 取代。
+
+# 校准命令应答码映射到既有枚举
+
+本轮不迁全板应答码空间。规范 0x12/0x11/0x03/0x13 分别落到 `ACK_ERR_MODE_ABNORMAL`(0x17)、`ACK_ERR_BUSY`(0x15)、`ACK_ERR_INVALID_PARAM`(0x13)、`ACK_ERR_OPERATE_INVALID`(0x18)。0x53/0x3B 的结果码载荷仍用规范数字 0x00/0x20/0x21（进行中查询为 0x11）。

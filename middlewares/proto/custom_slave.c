@@ -23,9 +23,10 @@
 #include "serial.h"
 #include "errno-base.h"
 #include "cmd_handler.h"
+#include "fault.h"
 
 #define  LOG_TAG             "custom_slave"
-#define  LOG_LVL             2
+#define  LOG_LVL             LOG_LVL_INFO
 #include "log.h"
 
 /* Private typedef -----------------------------------------------------------*/
@@ -43,10 +44,13 @@ static uint8_t g_slave_valid_fifo_buf[8U * PROTO_CUSTOM_FRAME_MAX_LEN];   /**< �
 static kfifo_t g_slave_valid_fifo;                      /**< 有效数据输出队列 */
 static volatile slave_state_t g_slave_state = SLAVE_STATE_WAIT_HANDSHAKE; /**< 从机当前状态 */
 static uint32_t g_last_handshake_tick = 0U;             /**< 上次发送握手请求的时间戳 */
+static uint32_t g_last_heartbeat_tick = 0U;             /**< 上次发送心跳的时间戳 */
 
 /* Private function prototypes -----------------------------------------------*/
 static void slave_broadcast_handshake_request(void);
 static void slave_process_handshake(void);
+static void slave_process_heartbeat(void);
+static uint8_t slave_cmd_allowed_in_error(uint8_t cmd);
 static inline int slave_build_frame(uint8_t *out, uint16_t out_size,
                                     uint8_t cmd, const uint8_t *data,
                                     uint16_t data_len);
@@ -75,14 +79,14 @@ int slave_proto_init(void)
 
     port = serial_find("uart5");
     if (port == NULL) {
-        LOG_D("Failed to find uart1\r\n");
+        LOG_E("Failed to find uart\r\n");
         return -ENODEV;
     }
 
     /* 初始化串口设备 */
     ret = serial_open(port);
     if (ret != 0) {
-        LOG_D("Failed to initialize uart1: %d\r\n", ret);
+        LOG_E("Failed to initialize uart: %d\r\n", ret);
         return ret;
     }
 
@@ -95,7 +99,7 @@ int slave_proto_init(void)
                      (unsigned int)sizeof(g_slave_valid_fifo_buf),
                       1U);  /* 元素大小为1字节 */
     if (ret != 0) {
-        LOG_D("Failed to initialize frame queue: %d\r\n", ret);
+        LOG_E("Failed to initialize frame queue: %d\r\n", ret);
         return ret;
     }
 
@@ -107,7 +111,7 @@ int slave_proto_init(void)
                      &g_slave_valid_fifo,
                      slave_proto_error_callback);
     if (ret != 0) {
-        LOG_D("Failed to initialize proto: %d\r\n", ret);
+        LOG_E("Failed to initialize proto: %d\r\n", ret);
         return ret;
     }
 
@@ -154,8 +158,9 @@ void slave_proto_task(void)
         }
     }
 
-    /* 处理握手流程 */
+    /* 处理握手与心跳 */
     slave_process_handshake();
+    slave_process_heartbeat();
 }
 
 /* Private functions ---------------------------------------------------------*/
@@ -168,49 +173,10 @@ void slave_proto_task(void)
  */
 static void slave_proto_error_callback(void *inst, proto_err_t err)
 {
-    uint8_t frame[32U];
-    int flen;
-    uint8_t ack_code;
-
     (void)inst;
 
-    if (port == NULL) {
-        return;
-    }
-
-    /* 将协议解析器错误码转换为应答码 */
-    switch (err) {
-    case PROTO_ERR_LEN_INVALID:
-        ack_code = ACK_ERR_LEN_FIELD;
-        break;
-    case PROTO_ERR_CHECKSUM:
-        ack_code = ACK_ERR_CHECKSUM;
-        break;
-    case PROTO_ERR_TAIL:
-        ack_code = ACK_ERR_TAIL;
-        break;
-    case PROTO_ERR_OUT_FIFO_FULL:
-        ack_code = ACK_ERR_BUF_TOO_SMALL;
-        break;
-    case PROTO_ERR_TIMEOUT:
-        ack_code = ACK_ERR_TIMEOUT;
-        break;
-    default:
-        ack_code = ACK_ERR_UNKNOWN;
-        break;
-    }
-
-    /* 构建并发送错误应答帧，命令码固定为0x2F */
-    flen = slave_build_response_frame(frame, (uint16_t)sizeof(frame),
-                                     CMD_FRAME_PARSER_ERR_ACK,  /* 帧解析错误应答命令码 */
-                                     ack_code,                  /* 错误应答码 */
-                                     NULL,                      /* 无数据载荷 */
-                                     0U);
-
-    if (flen > 0) {
-        (void)serial_write(port, frame, (uint16_t)flen);
-        LOG_D("Send frame parser error ACK: err=%d, ack=0x%02X", err, ack_code);
-    }
+    /* CRC、帧尾、长度等坏帧丢弃，不应答，也不使用 0x2F */
+    LOG_W("Drop bad frame: err=%d", (int)err);
 }
 
 /**
@@ -230,7 +196,7 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
     */
     /* 最小payload长度：LEN(2) + PRODUCT(1) + CMD(1) + BOARD(1) = 5字节 */
     if (len < 5U) {
-        LOG_I("Frame too short: %d", (int)len);
+        LOG_W("Frame too short: %d", (int)len);
         return;
     }
 
@@ -238,26 +204,16 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
     uint8_t cmd = frame[3];
     uint8_t mod = frame[4];     /* 板卡地址 */
 
-    /* 地址检查：检查产品地址和模块地址，不匹配则需要应答错误 */
+    /* 地址不匹配：丢弃，不应答 */
     if (product != PRODUCT_ADDR) {
-        LOG_D("Product address mismatch: expected=0x%02X, got=0x%02X",
+        LOG_W("Product address mismatch: expected=0x%02X, got=0x%02X",
               PRODUCT_ADDR, product);
-        /* 发送产品地址错误应答 */
-        cmd_result_t result;
-        result.ack_code = ACK_ERR_PRODUCT_ADDR;
-        result.resp_len = 0;
-        slave_send_response_frame(cmd, &result);
         return;
     }
 
     if (mod != SELF_BOARD_ADDR) {
-        LOG_D("Board address mismatch: expected=0x%02X, got=0x%02X",
+        LOG_W("Board address mismatch: expected=0x%02X, got=0x%02X",
               SELF_BOARD_ADDR, mod);
-        /* 发送板卡地址错误应答 */
-        cmd_result_t result;
-        result.ack_code = ACK_ERR_BOARD_ADDR;
-        result.resp_len = 0;
-        slave_send_response_frame(cmd, &result);
         return;
     }
 
@@ -265,9 +221,29 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
     uint16_t payload_len = (uint16_t)(len - 5U);
     const uint8_t *payload = &frame[5];
 
-    /* 如果未握手，只处理握手命令，其他命令忽略 */
+    /* 未握手时除握手外一律应答 0x10 */
     if ((g_slave_state == SLAVE_STATE_WAIT_HANDSHAKE) && (cmd != CMD_HAND_SHAKE)) {
-        LOG_I("Not handshaked yet, ignore cmd=0x%02X", cmd);
+        cmd_result_t deny;
+        deny.ack_code = ACK_ERR_NOT_HANDSHAKE;
+        deny.resp_len = 0U;
+        slave_send_response_frame(cmd, &deny);
+        LOG_W("Not handshaked, reject cmd=0x%02X", cmd);
+        /* 中控多半还停在复位前的会话里。先应答 0x10，再立刻补一帧 0x01，
+         * 不等 1 秒周期，避免中控在重试耗尽后不再听握手上报。 */
+        slave_broadcast_handshake_request();
+        g_last_handshake_tick = HAL_GetTick();
+        return;
+    }
+
+    /* ERROR：仅允许握手、只读查询、复位与故障查询 */
+    if ((g_slave_state == SLAVE_STATE_ERROR) &&
+        (slave_cmd_allowed_in_error(cmd) == 0U)) {
+        cmd_result_t deny;
+        deny.ack_code = ACK_ERR_SYSTEM_LOCK;
+        deny.resp_len = 0U;
+        slave_send_response_frame(cmd, &deny);
+        LOG_W("Reject cmd=0x%02X in ERROR, fault=0x%02X",
+              cmd, (unsigned)fault_get());
         return;
     }
 
@@ -280,13 +256,29 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
 
     switch (cmd) {
     case CMD_HAND_SHAKE:
+        if (payload_len != 0U) {
+            result.ack_code = ACK_ERR_LEN;
+            result.resp_len = 0U;
+            slave_send_response_frame(CMD_HAND_SHAKE, &result);
+            break;
+        }
         if (g_slave_state == SLAVE_STATE_WAIT_HANDSHAKE) {
-            /* 等待握手状态：收到主机的握手指令 */
-            g_slave_state = SLAVE_STATE_ACTIVE;
-            LOG_I("Handshake completed! Enter ACTIVE state");
+            if (fault_get() != FAULT_CODE_NONE) {
+                g_slave_state = SLAVE_STATE_ERROR;
+                LOG_I("Handshake completed! Enter ERROR state");
+            } else {
+                g_slave_state = SLAVE_STATE_ACTIVE;
+                LOG_I("Handshake completed! Enter ACTIVE state");
+            }
+            g_last_heartbeat_tick = HAL_GetTick();
+            slave_send_response_frame(CMD_HAND_SHAKE, &result);
+            fault_on_host_session_ready();
+            break;
         } else {
-            /* 活动状态：响应主机的握手查询 */
-            LOG_D("Handshake query in ACTIVE state");
+            if (g_slave_state == SLAVE_STATE_ACTIVE) {
+                cmd_handler_on_host_reshake();
+            }
+            LOG_D("Handshake query in state=%d", (int)g_slave_state);
         }
 
         slave_send_response_frame(CMD_HAND_SHAKE, &result);
@@ -319,6 +311,10 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
         cmd_handle_self_check(payload, payload_len, &result);
         slave_send_response_frame(CMD_CTRL_SELF_CHECK, &result);
         break;
+    case CMD_GET_SELF_CHECK_RESULT:
+        cmd_handle_get_self_check_result(payload, payload_len, &result);
+        slave_send_response_frame(CMD_GET_SELF_CHECK_RESULT, &result);
+        break;
     case CMD_CTRL_LOW_POWER_MODE:
         cmd_handle_low_power_mode(payload, payload_len, &result);
         slave_send_response_frame(CMD_CTRL_LOW_POWER_MODE, &result);
@@ -327,13 +323,17 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
         cmd_handle_iap(payload, payload_len, &result);
         slave_send_response_frame(CMD_CTRL_IAP, &result);
         break;
+    case CMD_GET_IAP_RESULT:
+        cmd_handle_get_iap_result(payload, payload_len, &result);
+        slave_send_response_frame(CMD_GET_IAP_RESULT, &result);
+        break;
     case CMD_CTRL_UPLOAD_MODE:
         cmd_handle_upload_mode(payload, payload_len, &result);
         slave_send_response_frame(CMD_CTRL_UPLOAD_MODE, &result);
         break;
-    case CMD_STATUS_UPLOAD:
-        cmd_handle_status_upload(payload, payload_len, &result);
-        /* 状态上传是非应答型命令，不需要回复 */
+    case CMD_GET_FAULT:
+        cmd_handle_get_fault(payload, payload_len, &result);
+        slave_send_response_frame(CMD_GET_FAULT, &result);
         break;
     /* 专有命令 */
     case SLAVE_CMD_SELECT_CATHETER:
@@ -356,21 +356,59 @@ void slave_process_frame(const uint8_t *frame, uint16_t len)
         cmd_handle_port_ctrl(payload, payload_len, &result);
         slave_send_response_frame(SLAVE_CMD_PORT_CTRL, &result);
         break;
+    case SLAVE_CMD_GET_ELEC_BITMAP:
+        cmd_handle_get_elec_bitmap(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_GET_ELEC_BITMAP, &result);
+        break;
     case SLAVE_CMD_GET_LOOP_IMP_DATA:
         cmd_handle_get_loop_imp_data(payload, payload_len, &result);
         slave_send_response_frame(SLAVE_CMD_GET_LOOP_IMP_DATA, &result);
+        break;
+    case SLAVE_CMD_SET_PAIR_CYCLE:
+        cmd_handle_set_pair_cycle(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_SET_PAIR_CYCLE, &result);
         break;
     case SLAVE_CMD_GET_CONTACT_IMP_DATA:
         cmd_handle_get_contact_imp_data(payload, payload_len, &result);
         slave_send_response_frame(SLAVE_CMD_GET_CONTACT_IMP_DATA, &result);
         break;
+    case SLAVE_CMD_CTRL_SELF_CHECK_RELAY:
+        cmd_handle_ctrl_self_check_relay(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_CTRL_SELF_CHECK_RELAY, &result);
+        break;
+    case SLAVE_CMD_IMP_CAL_SESSION:
+        cmd_handle_imp_cal_session(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_IMP_CAL_SESSION, &result);
+        break;
+    case SLAVE_CMD_SET_IMP_CAL_VALUE:
+        cmd_handle_set_imp_cal_value(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_SET_IMP_CAL_VALUE, &result);
+        break;
+    case SLAVE_CMD_CTRL_IMP_CAL:
+        cmd_handle_ctrl_imp_cal(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_CTRL_IMP_CAL, &result);
+        break;
+    case SLAVE_CMD_GET_IMP_CAL_RESULT:
+        cmd_handle_get_imp_cal_result(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_GET_IMP_CAL_RESULT, &result);
+        break;
+    case SLAVE_CMD_GET_NEG_PAD_STATE:
+        cmd_handle_get_neg_pad_state(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_GET_NEG_PAD_STATE, &result);
+        break;
+    case SLAVE_CMD_GET_IMP_CAL_STATUS:
+        cmd_handle_get_imp_cal_status(payload, payload_len, &result);
+        slave_send_response_frame(SLAVE_CMD_GET_IMP_CAL_STATUS, &result);
+        break;
     
     default:
         /* 未知命令 */
-        if (g_slave_state == SLAVE_STATE_ACTIVE) {
-            result.ack_code = ACK_ERR_INVALID_PARAM;
+        if ((g_slave_state == SLAVE_STATE_ACTIVE) ||
+            (g_slave_state == SLAVE_STATE_ERROR)) {
+            result.ack_code = ACK_ERR_UNSUP_CMD;
             result.resp_len = 0;
             slave_send_response_frame(cmd, &result);
+            LOG_W("Unsupported cmd=0x%02X", cmd);
         }
         break;
     }
@@ -451,6 +489,31 @@ static void slave_send_response_frame(uint8_t cmd, const cmd_result_t *result)
 }
 
 /**
+ * @brief 异步发送应答帧（供耗时命令完成后发送最终应答）
+ * @param cmd 命令码
+ * @param ack_code 应答码
+ * @param data 应答数据指针（可为NULL）
+ * @param data_len 应答数据长度
+ * @retval 0 成功
+ * @retval -1 失败
+ */
+int slave_send_response_async(uint8_t cmd, uint8_t ack_code,
+                              const uint8_t *data, uint16_t data_len)
+{
+    uint8_t frame[64U];
+    int flen;
+
+    flen = slave_build_response_frame(frame, (uint16_t)sizeof(frame),
+                                      cmd, ack_code, data, data_len);
+    if ((flen > 0) && (port != NULL)) {
+        (void)serial_write(port, frame, (uint16_t)flen);
+        LOG_D("Async response: cmd=0x%02X, ack=0x%02X", cmd, ack_code);
+        return 0;
+    }
+    return -1;
+}
+
+/**
  * @brief 广播握手请求
  * @details 发送握手请求，等待主机响应
  */
@@ -471,7 +534,7 @@ static void slave_broadcast_handshake_request(void)
 
     if (flen > 0) {
         (void)serial_write(port, frame, (uint16_t)flen);
-        LOG_D("Broadcast handshake request");
+        LOG_I("Handshake request to host");
     }
 }
 
@@ -502,6 +565,74 @@ static void slave_process_handshake(void)
     if (elapsed >= HANDSHAKE_INTERVAL_MS) {
         slave_broadcast_handshake_request();
         g_last_handshake_tick = current_tick;
+    }
+}
+
+/**
+ * @brief ERROR 状态下允许的命令：握手、只读查询、复位、故障查询
+ * @param cmd 命令码
+ * @return 1=允许，0=拒绝
+ */
+static uint8_t slave_cmd_allowed_in_error(uint8_t cmd)
+{
+    uint8_t allowed;
+
+    switch (cmd) {
+    case CMD_HAND_SHAKE:
+    case CMD_GET_SOFTWARE_VERSION:
+    case CMD_GET_HARDWARE_VERSION:
+    case CMD_GET_SERIAL_NUMBER:
+    case CMD_CTRL_SOFT_RESET:
+    case CMD_GET_FAULT:
+    case CMD_GET_SELF_CHECK_RESULT:
+    case CMD_CTRL_LOW_POWER_MODE:
+    case CMD_CTRL_IAP:
+    case CMD_GET_IAP_RESULT:
+    case SLAVE_CMD_GET_CATHETER_INFO:
+    case SLAVE_CMD_GET_WORK_MODE:
+    case SLAVE_CMD_GET_ELEC_BITMAP:
+    case SLAVE_CMD_GET_LOOP_IMP_DATA:
+    case SLAVE_CMD_GET_CONTACT_IMP_DATA:
+    case SLAVE_CMD_GET_NEG_PAD_STATE:
+    case SLAVE_CMD_GET_IMP_CAL_RESULT:
+    case SLAVE_CMD_GET_IMP_CAL_STATUS:
+        allowed = 1U;
+        break;
+    default:
+        allowed = 0U;
+        break;
+    }
+
+    return allowed;
+}
+
+/**
+ * @brief 已握手后周期发送空载荷 0x10
+ */
+static void slave_process_heartbeat(void)
+{
+    uint32_t current_tick;
+    uint32_t elapsed;
+
+    if ((g_slave_state != SLAVE_STATE_ACTIVE) &&
+        (g_slave_state != SLAVE_STATE_ERROR)) {
+        return;
+    }
+    if (cmd_get_loop_imp_upload_enable() == 0U) {
+        return;
+    }
+
+    current_tick = HAL_GetTick();
+
+    if (current_tick >= g_last_heartbeat_tick) {
+        elapsed = current_tick - g_last_heartbeat_tick;
+    } else {
+        elapsed = (0xFFFFFFFFU - g_last_heartbeat_tick) + current_tick + 1U;
+    }
+
+    if (elapsed >= HEARTBEAT_INTERVAL_MS) {
+        (void)slave_send_upload_frame(CMD_HEARTBEAT, NULL, 0U);
+        g_last_heartbeat_tick = current_tick;
     }
 }
 
@@ -542,6 +673,32 @@ slave_state_t slave_get_state(void)
 }
 
 /**
+ * @brief 进入 ERROR 状态（WAIT_HANDSHAKE 时不切换，以免打断握手）
+ */
+void slave_enter_error_state(void)
+{
+    if (g_slave_state == SLAVE_STATE_WAIT_HANDSHAKE) {
+        return;
+    }
+    if (g_slave_state != SLAVE_STATE_ERROR) {
+        g_slave_state = SLAVE_STATE_ERROR;
+        LOG_W("Slave enter ERROR");
+    }
+}
+
+/**
+ * @brief 通信丢失恢复后离开 ERROR
+ * @note 仅从 ERROR 回到 ACTIVE。尚未与中控握手时保持等待握手。
+ */
+void slave_leave_error_state(void)
+{
+    if (g_slave_state == SLAVE_STATE_ERROR) {
+        g_slave_state = SLAVE_STATE_ACTIVE;
+        LOG_W("Slave leave ERROR");
+    }
+}
+
+/**
  * @brief 发送主动上传帧（从机->上位机，无需应答）
  * @param cmd 命令码
  * @param data 数据载荷指针
@@ -553,11 +710,19 @@ int slave_send_upload_frame(uint8_t cmd, const uint8_t *data, uint16_t data_len)
 {
     uint8_t frame[512U];
     int flen;
-    
+
     if (port == NULL) {
         return -1;
     }
-    
+
+    /* ERROR 下禁止产品数据上传，心跳与故障上报除外 */
+    if (g_slave_state == SLAVE_STATE_ERROR) {
+        if ((cmd == SLAVE_CMD_UPLOAD_LOOP_IMP_DATA) ||
+            (cmd == SLAVE_CMD_UPLOAD_CONTACT_IMP_DATA) ||
+            (cmd == SLAVE_CMD_UPLOAD_NEG_PAD_STATE)) {
+            return -1;
+        }
+    } 
     /* 构建主动上传帧（使用custom_build_frame，不需要应答码） */
     flen = custom_build_frame(frame, (uint16_t)sizeof(frame),
                              PRODUCT_ADDR,

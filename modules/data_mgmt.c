@@ -4,12 +4,12 @@
   * @file        : data_mgmt.c
   * @author      : ZJY
   * @version     : V1.0
-  * @data        : 20xx-xx-xx
-  * @brief       : 
+  * @data        : 2025-12-31
+  * @brief       : 板卡硬件版本与序列号的 Flash 持久化
   * @attattention: None
   ******************************************************************************
   * @history     :
-  *         V1.0 : 1.xxx
+  *         V1.0 : 1.从 Flash 加载板卡信息，无效时写入缺省值
   *
   *
   ******************************************************************************
@@ -27,7 +27,7 @@
 /* Private typedef -----------------------------------------------------------*/
 
 /* Private define ------------------------------------------------------------*/
-static board_info_t g_board_info;
+static board_info_t g_board_info;  /**< 内存中的板卡信息副本 */
 
 /* Private macro -------------------------------------------------------------*/
 
@@ -40,6 +40,9 @@ extern struct mtd_info bsp_flash_info;
 static int board_info_flush(void);
 
 /* Exported functions --------------------------------------------------------*/
+/**
+ * @brief 从 Flash 加载板卡信息；魔术码无效时写入缺省硬件版本与序列号
+ */
 void data_mgmt_init(void)
 {
     size_t retlen;
@@ -58,30 +61,49 @@ void data_mgmt_init(void)
         g_board_info.sn_number[SN_NUMBER_BUFSZ - 1] = '\0'; // Ensure null termination
 
         // Write the newly initialized default data to flash.
-        board_info_flush();
-        LOG_D("First write board infomation!");
+        if (board_info_flush() != 0) {
+            LOG_E("Board info default save failed");
+        } else {
+            LOG_I("Board info initialized with defaults");
+        }
     }
     
-    LOG_D("SW_VERSION = %s!\r\n", data_mgmt_get_sw_version());
-    LOG_D("HW_VERSION = %s!\r\n", data_mgmt_get_hw_version());
-    LOG_D("SN_NUMBER = %s!\r\n", data_mgmt_get_sn_number());
+    LOG_I("SW=%s HW=%s SN=%s",
+          data_mgmt_get_sw_version(),
+          data_mgmt_get_hw_version(),
+          data_mgmt_get_sn_number());
 }
 
+/**
+ * @brief 获取编译期软件版本字符串
+ * @return 软件版本字符串指针
+ */
 const char* data_mgmt_get_sw_version(void)
 {
     return SW_VERSION_STRING;
 }
 
+/**
+ * @brief 获取当前硬件版本字符串
+ * @return 硬件版本字符串指针
+ */
 const char* data_mgmt_get_hw_version(void)
 {
     return g_board_info.hw_version;
 }
 
+/**
+ * @brief 写入硬件版本并刷写 Flash
+ * @param string 硬件版本字符串
+ * @param len 字符串长度
+ * @return 0 成功，非 0 失败
+ */
 int data_mgmt_set_hw_version(const char *string, uint16_t len)
 {
     // Validate input length to prevent buffer overflow.
     if (len >= HW_VERSION_BUFSZ) {
-        return -1; // Error: Input string is too long.
+        LOG_W("HW version length invalid: %u", (unsigned)len);
+        return -1;
     }
 
     // Copy the new string into the global struct.
@@ -92,17 +114,28 @@ int data_mgmt_set_hw_version(const char *string, uint16_t len)
     return board_info_flush();
 }
 
+/**
+ * @brief 获取当前序列号字符串
+ * @return 序列号字符串指针
+ */
 const char* data_mgmt_get_sn_number(void)
 {
     // BUG FIX: Was returning hw_version, now correctly returns sn_number.
     return g_board_info.sn_number;
 }
 
+/**
+ * @brief 写入序列号并刷写 Flash
+ * @param string 序列号字符串
+ * @param len 字符串长度
+ * @return 0 成功，非 0 失败
+ */
 int data_mgmt_set_sn_number(const char *string, uint16_t len)
 {
     // Validate input length to prevent buffer overflow.
     if (len >= SN_NUMBER_BUFSZ) {
-        return -1; // Error: Input string is too long.
+        LOG_W("SN length invalid: %u", (unsigned)len);
+        return -1;
     }
     
     // Copy the new string into the global struct.
@@ -130,16 +163,14 @@ static int board_info_flush(void)
     // Erase the relevant flash sector(s).
     ret = mtd_erase(&bsp_flash_info, &info);
     if (ret != 0) {
-        // Handle erase error if necessary
+        LOG_E("Board info erase failed: %d", ret);
         return ret;
     }
 
-    // Write the entire updated struct back to flash.
     ret = mtd_write(&bsp_flash_info, BOARD_INFO_BASE_ADDR, sizeof(g_board_info), &retlen, (uint8_t*)&g_board_info);
     
-    // Check if the write was successful
     if (ret != 0 || retlen != sizeof(g_board_info)) {
-        // Handle write error if necessary
+        LOG_E("Board info write failed: %d", ret);
         return -1;
     }
     

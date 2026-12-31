@@ -3,22 +3,24 @@
   * @file        : custom_host.c
   * @author      : ZJY
   * @version     : V1.0
-  * @date        : 2024-12-XX
+  * @date        : 2026-01-30
   * @brief       : 自定义协议主机实现
   * @details     本文件实现了custom_host.h中定义的主机功能。
   *              职责：
-  *              - 初始化协议解析器
-  *              - 被动接收从机握手请求并响应
-  *              - 发送命令并处理应答
-  *              - 处理从机主动上传数据
-  *              - 超时重传机制
+ *              - 初始化协议解析器
+ *              - 等待握手时以 1 Hz 主动下发 0x01，并接受从机握手上报
+ *              - 发送命令并处理应答
+ *              - 处理从机主动上传数据
+ *              - 超时重传机制
   * @attention   使用前需要先调用 host_init() 进行初始化
   ******************************************************************************
   * @history     :
   *         V1.0 : 1.实现主机初始化、命令发送、应答处理功能
-  *                2.支持被动接收从机握手请求并响应
-  *                3.支持超时重传机制（500ms超时，3次重传）
-  *                4.支持异步回调机制
+ *                2.支持被动接收从机握手请求并响应
+ *                3.支持超时重传机制（500ms超时，3次重传）
+ *                4.支持异步回调机制
+ *         V1.1 : 1.等待握手状态下以 1 Hz 主动下发 0x01，
+ *                主机复位后可重建从机已握完手的会话
   *
   ******************************************************************************
   */
@@ -32,9 +34,10 @@
 #include "kfifo.h"
 #include "serial.h"
 #include "board.h"
+#include "fault.h"
 
 #define  LOG_TAG             "custom_host"
-#define  LOG_LVL             3
+#define  LOG_LVL             LOG_LVL_INFO
 #include "log.h"
 
 /* Private typedef -----------------------------------------------------------*/
@@ -84,6 +87,13 @@ typedef struct host_inst_s {
     volatile host_state_t state;       /**< 主机当前状态 */
     uint8_t board_addr;                /**< 从机板卡地址 */
     host_upload_callback_t upload_cb;   /**< 从机主动上传回调函数 */
+    host_slave_reset_callback_t slave_reset_cb; /**< 从机异常复位回调 */
+    host_active_callback_t active_cb;   /**< 进入 ACTIVE 状态回调 */
+    host_liveness_lost_callback_t liveness_lost_cb; /**< 通信丢失回调 */
+
+    uint32_t last_seen_tick;            /**< 最近一次收到该从机有效帧的时间 */
+    uint8_t last_seen_valid;            /**< last_seen 是否已采样 */
+    uint8_t liveness_lost;              /**< 本轮已判定通信丢失 */
     
     /* 从机信息 */
     slave_info_t slave_info;            /**< 从机信息 */
@@ -103,6 +113,8 @@ typedef struct host_inst_s {
     uint8_t has_handshake_pending;      /**< 是否在等待握手应答 */
     uint32_t handshake_tick;            /**< 握手命令的时间戳 */
     uint8_t handshake_retry;            /**< 握手命令的重传计数 */
+    uint32_t wait_handshake_tick;       /**< 退回等待握手的时间戳 */
+    uint8_t wait_handshake_valid;       /**< 1=按间隔再发；0=下次轮询立即发 */
 } host_inst_t;
 
 /* Private define ------------------------------------------------------------*/
@@ -112,6 +124,8 @@ typedef struct host_inst_s {
 #define HOST_CMD_MAX_RETRY              (3U)    /**< 命令最大重传次数 */
 #define HOST_HANDSHAKE_TIMEOUT_MS       (500U)  /**< 握手超时时间（毫秒） */
 #define HOST_HANDSHAKE_MAX_RETRY        (3U)    /**< 握手最大重传次数 */
+#define HOST_HANDSHAKE_INTERVAL_MS      (1000U) /**< 等待握手时主动下发 0x01 的间隔 */
+#define HOST_LIVENESS_TIMEOUT_MS        (3000U) /**< 贴靠阻抗采集板通信丢失判定：3 个心跳周期 */
 
 /* Private macro -------------------------------------------------------------*/
 
@@ -129,6 +143,8 @@ static void host_proto_error_callback(void *inst, proto_err_t err);
 static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t len);
 static void host_process_handshake_request(host_inst_t *host, const uint8_t *frame, uint16_t len);
 static void host_process_handshake_response(host_inst_t *host, const uint8_t *frame, uint16_t len);
+static void host_begin_handshake(host_inst_t *host);
+static void host_try_proactive_handshake(host_inst_t *host);
 static void host_send_handshake_cmd(host_inst_t *host);
 static int host_send_cmd_frame(host_inst_t *host, uint8_t cmd, const uint8_t *data, uint16_t data_len);
 static void host_check_timeout(host_inst_t *host);
@@ -141,6 +157,12 @@ static void host_process_query_info(host_inst_t *host);
 static void host_query_callback_internal(host_inst_t *host, uint8_t cmd, uint8_t ack, 
                                          const uint8_t *data, uint16_t len);
 static void host_query_callback(uint8_t cmd, uint8_t ack, const uint8_t *data, uint16_t len);
+static void host_clear_cmd_queue(host_inst_t *host);
+static void host_enter_active(host_inst_t *host);
+static void host_handle_slave_reset(host_inst_t *host, const uint8_t *frame, uint16_t len);
+static void host_touch_liveness(host_inst_t *host);
+static void host_check_liveness(host_inst_t *host);
+static uint32_t host_elapsed_ms(uint32_t start_tick);
 
 /* Exported functions --------------------------------------------------------*/
 extern uint32_t HAL_GetTick(void);
@@ -183,7 +205,7 @@ host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload
     /* 查找串口设备 */
     host->port = serial_find(serial_name);
     if (host->port == NULL) {
-        LOG_D("Failed to find %s\r\n", serial_name);
+        LOG_E("Failed to find %s\r\n", serial_name);
         return NULL;
     }
     
@@ -200,7 +222,7 @@ host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload
     /* 初始化串口设备 */
     ret = serial_open(host->port);
     if (ret != 0) {
-        LOG_D("Failed to initialize %s: %d\r\n", serial_name, ret);
+        LOG_E("Failed to initialize %s: %d\r\n", serial_name, ret);
         host->port = NULL;  /* 清除引用 */
         return NULL;
     }
@@ -208,6 +230,11 @@ host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload
     /* 保存配置 */
     host->board_addr = board_addr;
     host->upload_cb = upload_cb;
+    host->slave_reset_cb = NULL;
+    host->active_cb = NULL;
+    host->liveness_lost_cb = NULL;
+    host->last_seen_valid = 0U;
+    host->liveness_lost = 0U;
     host->state = HOST_STATE_WAIT_HANDSHAKE;
     host->query_state = QUERY_STATE_IDLE;
     host->slave_info.info_valid = 0U;
@@ -221,7 +248,7 @@ host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload
                      (unsigned int)sizeof(host->valid_fifo_buf),
                      1U);  /* 元素大小为1字节 */
     if (ret != 0) {
-        LOG_D("Failed to initialize frame queue: %d\r\n", ret);
+        LOG_E("Failed to initialize frame queue: %d\r\n", ret);
         host->port = NULL;  /* 清除引用 */
         return NULL;
     }
@@ -234,7 +261,7 @@ host_handle_t host_init(const char *serial_name, uint8_t board_addr, host_upload
                      &host->valid_fifo,
                      host_proto_error_callback);
     if (ret != 0) {
-        LOG_D("Failed to initialize proto: %d\r\n", ret);
+        LOG_E("Failed to initialize proto: %d\r\n", ret);
         host->port = NULL;  /* 清除引用 */
         return NULL;
     }
@@ -299,8 +326,10 @@ void host_task(host_handle_t host)
         }
     }
     
-    /* 检查超时 */
+    /* 检查超时，等待态无帧时主动发起握手 */
     host_check_timeout(h);
+    host_try_proactive_handshake(h);
+    host_check_liveness(h);
     
     /* 处理查询状态机 */
     if (h->state == HOST_STATE_QUERY_INFO) {
@@ -403,14 +432,13 @@ void host_reset(host_handle_t host)
         return;
     }
     
-    /* 清除待应答命令 */
+    /* 清除待应答命令；下次轮询立即主动握手 */
     h->has_pending_cmd = 0U;
     h->has_handshake_pending = 0U;
+    h->wait_handshake_valid = 0U;
     
     /* 清空命令队列 */
-    h->cmd_queue.head = 0U;
-    h->cmd_queue.tail = 0U;
-    h->cmd_queue.count = 0U;
+    host_clear_cmd_queue(h);
     
     /* 重置查询状态 */
     h->query_state = QUERY_STATE_IDLE;
@@ -419,6 +447,8 @@ void host_reset(host_handle_t host)
     
     /* 重置状态 */
     h->state = HOST_STATE_WAIT_HANDSHAKE;
+    h->last_seen_valid = 0U;
+    h->liveness_lost = 0U;
     
     /* 重置协议解析器 */
     proto_reset(&h->proto);
@@ -448,6 +478,44 @@ int host_get_slave_info(host_handle_t host, slave_info_t *info)
     
     *info = h->slave_info;
     return 0;
+}
+
+/**
+ * @brief 设置从机异常复位回调
+ */
+void host_set_slave_reset_callback(host_handle_t host, host_slave_reset_callback_t cb)
+{
+    host_inst_t *h = (host_inst_t *)host;
+
+    if (h != NULL) {
+        h->slave_reset_cb = cb;
+    }
+}
+
+/**
+ * @brief 设置主机进入 ACTIVE 回调
+ */
+void host_set_active_callback(host_handle_t host, host_active_callback_t cb)
+{
+    host_inst_t *h = (host_inst_t *)host;
+
+    if (h != NULL) {
+        h->active_cb = cb;
+    }
+}
+
+/**
+ * @brief 设置贴靠阻抗采集板通信丢失回调
+ * @param host 主机实例句柄
+ * @param cb 回调函数（可为 NULL）
+ */
+void host_set_liveness_lost_callback(host_handle_t host, host_liveness_lost_callback_t cb)
+{
+    host_inst_t *h = (host_inst_t *)host;
+
+    if (h != NULL) {
+        h->liveness_lost_cb = cb;
+    }
 }
 
 /* Private functions ---------------------------------------------------------*/
@@ -505,11 +573,18 @@ static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t
         LOG_D("Board address mismatch: expected=0x%02X, got=0x%02X", host->board_addr, board);
         return;
     }
+
+    if ((host->state == HOST_STATE_ACTIVE) || (host->state == HOST_STATE_QUERY_INFO)) {
+        host_touch_liveness(host);
+    }
     
     /* 根据主机状态和命令类型处理 */
     if (host->state == HOST_STATE_WAIT_HANDSHAKE) {
-        /* 等待握手状态：只处理从机的握手请求 */
+        /* 0x01 为从机请求；其它有效帧同样立即下发 0x01。无帧时由周期任务主动发起 */
         if (cmd == CMD_HAND_SHAKE) {
+            host_process_handshake_request(host, frame, len);
+        } else {
+            LOG_I("Valid frame in WAIT (cmd=0x%02X), send handshake", cmd);
             host_process_handshake_request(host, frame, len);
         }
     } else if (host->state == HOST_STATE_HANDSHAKE_PENDING) {
@@ -528,16 +603,7 @@ static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t
                 host_process_handshake_response(host, frame, len);
             } else if (payload_len == 0U) {
                 /* 无ACK字段，是从机重新上电/复位后的握手请求 */
-                LOG_I("Handshake request received in ACTIVE state, slave may have reset");
-                /* 清除当前待应答命令（如果有） */
-                if (host->has_pending_cmd != 0U) {
-                    if (host->pending_cmd.callback != NULL) {
-                        host->pending_cmd.callback(host->pending_cmd.cmd, ACK_ERR_UNKNOWN, NULL, 0U);
-                    }
-                    host->has_pending_cmd = 0U;
-                }
-                /* 重新处理握手请求 */
-                host_process_handshake_request(host, frame, len);
+                host_handle_slave_reset(host, frame, len);
             } else {
                 /* 其他情况，可能是异常帧 */
                 LOG_D("Unknown handshake frame: cmd=0x%02X, payload_len=%d", cmd, (int)payload_len);
@@ -609,16 +675,19 @@ static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t
             const uint8_t *data = NULL;
             uint16_t data_len = 0U;
             
-            /* 检查是否是主动上传命令（状态上传 0x0C 或贴靠阻抗数据上传 0x34） */
-            if ((cmd == CMD_STATUS_UPLOAD) || (cmd == HOST_CMD_UPLOAD_CONTACT_IMP_DATA)) {
+            /* 主动上传：0x10 心跳 / 0x34 贴靠阻抗 / 0xA1 贴靠校准完成 */
+            if ((cmd == CMD_HEARTBEAT) ||
+                (cmd == HOST_CMD_UPLOAD_CONTACT_IMP_DATA) ||
+                (cmd == HOST_CMD_UPLOAD_CONTACT_IMP_CAL)) {
                 if (payload_len > 0U) {
                     data = &frame[5];
                     data_len = payload_len;
                 }
-                
-                /* 调用上传回调函数 */
-                if (host->upload_cb != NULL) {
-                    host->upload_cb(cmd, data, data_len);
+
+                if (cmd != CMD_HEARTBEAT) {
+                    if (host->upload_cb != NULL) {
+                        host->upload_cb(cmd, data, data_len);
+                    }
                 }
                 LOG_D("Upload data received: cmd=0x%02X, len=%d", cmd, (int)data_len);
             } else {
@@ -626,6 +695,166 @@ static void host_process_frame(host_inst_t *host, const uint8_t *frame, uint16_t
             }
         }
     }
+}
+
+/**
+ * @brief 清空命令队列
+ * @param host 主机实例指针
+ */
+static void host_clear_cmd_queue(host_inst_t *host)
+{
+    if (host != NULL) {
+        host->cmd_queue.head = 0U;
+        host->cmd_queue.tail = 0U;
+        host->cmd_queue.count = 0U;
+    }
+}
+
+/**
+ * @brief 进入 ACTIVE 状态并通知应用层
+ * @param host 主机实例指针
+ */
+static void host_enter_active(host_inst_t *host)
+{
+    uint8_t was_active;
+
+    if (host == NULL) {
+        return;
+    }
+
+    was_active = (host->state == HOST_STATE_ACTIVE) ? 1U : 0U;
+    host->state = HOST_STATE_ACTIVE;
+    host_touch_liveness(host);
+
+    if ((was_active == 0U) && (host->active_cb != NULL)) {
+        host->active_cb(host->board_addr);
+    }
+}
+
+/**
+ * @brief 处理从机异常复位（ACTIVE/QUERY 态收到空载荷握手）
+ * @param host 主机实例指针
+ * @param frame 接收到的帧数据
+ * @param len 帧长度
+ */
+static void host_handle_slave_reset(host_inst_t *host, const uint8_t *frame, uint16_t len)
+{
+    LOG_I("Handshake request received in ACTIVE state, slave may have reset (board=0x%02X)",
+          host->board_addr);
+
+    /* 清除当前待应答命令（如果有） */
+    if (host->has_pending_cmd != 0U) {
+        if (host->pending_cmd.callback != NULL) {
+            host->pending_cmd.callback(host->pending_cmd.cmd, ACK_ERR_UNKNOWN, NULL, 0U);
+        }
+        host->has_pending_cmd = 0U;
+    }
+
+    /* 清空未发命令队列，避免 QUERY/ACTIVE 后误发旧业务命令 */
+    host_clear_cmd_queue(host);
+
+    /* 业务层清理（清缓存、停上传、通知上位机等） */
+    if (host->slave_reset_cb != NULL) {
+        host->slave_reset_cb(host->board_addr);
+    }
+
+    /* 重新握手，成功后会重跑信息查询 */
+    host_process_handshake_request(host, frame, len);
+}
+
+/**
+ * @brief tick 经过的毫秒数（处理回绕）
+ * @param start_tick 起始 tick
+ * @return 经过的毫秒数
+ */
+static uint32_t host_elapsed_ms(uint32_t start_tick)
+{
+    uint32_t now = HAL_GetTick();
+    uint32_t elapsed;
+
+    if (now >= start_tick) {
+        elapsed = now - start_tick;
+    } else {
+        elapsed = (0xFFFFFFFFU - start_tick) + now + 1U;
+    }
+
+    return elapsed;
+}
+
+/**
+ * @brief 刷新从机活性时间戳
+ * @param host 主机实例指针
+ */
+static void host_touch_liveness(host_inst_t *host)
+{
+    host->last_seen_tick = HAL_GetTick();
+    host->last_seen_valid = 1U;
+    host->liveness_lost = 0U;
+}
+
+/**
+ * @brief QUERY/ACTIVE 下超过 3 s 无有效帧则判定通信丢失
+ * @param host 主机实例指针
+ */
+static void host_check_liveness(host_inst_t *host)
+{
+    if ((host->state != HOST_STATE_ACTIVE) &&
+        (host->state != HOST_STATE_QUERY_INFO)) {
+        return;
+    }
+    if (host->last_seen_valid == 0U) {
+        return;
+    }
+    if (host->liveness_lost != 0U) {
+        return;
+    }
+    if (host_elapsed_ms(host->last_seen_tick) <= HOST_LIVENESS_TIMEOUT_MS) {
+        return;
+    }
+
+    host->liveness_lost = 1U;
+    LOG_E("Contact board liveness lost (board=0x%02X)", host->board_addr);
+
+    if (host->liveness_lost_cb != NULL) {
+        host->liveness_lost_cb(host->board_addr);
+    }
+
+    host_reset((host_handle_t)host);
+}
+
+/**
+ * @brief 下发 0x01 并进入握手待应答
+ * @param host 主机实例指针
+ */
+static void host_begin_handshake(host_inst_t *host)
+{
+    host_send_handshake_cmd(host);
+
+    host->state = HOST_STATE_HANDSHAKE_PENDING;
+    host->has_handshake_pending = 1U;
+    host->handshake_tick = HAL_GetTick();
+    host->handshake_retry = 0U;
+}
+
+/**
+ * @brief 等待握手状态下按 1 Hz 主动下发 0x01
+ * @details 从机若在本机复位前已握完手，不再周期上报 0x01。
+ *          只等从机帧无法重建会话。
+ */
+static void host_try_proactive_handshake(host_inst_t *host)
+{
+    if (host->state != HOST_STATE_WAIT_HANDSHAKE) {
+        return;
+    }
+
+    if (host->wait_handshake_valid != 0U) {
+        if (host_elapsed_ms(host->wait_handshake_tick) < HOST_HANDSHAKE_INTERVAL_MS) {
+            return;
+        }
+    }
+
+    LOG_I("Proactive handshake to board 0x%02X", host->board_addr);
+    host_begin_handshake(host);
 }
 
 /**
@@ -638,17 +867,9 @@ static void host_process_handshake_request(host_inst_t *host, const uint8_t *fra
 {
     (void)frame;
     (void)len;
-    
+
     LOG_I("Handshake request received from board 0x%02X", host->board_addr);
-    
-    /* 发送握手命令响应 */
-    host_send_handshake_cmd(host);
-    
-    /* 设置状态为握手待应答 */
-    host->state = HOST_STATE_HANDSHAKE_PENDING;
-    host->has_handshake_pending = 1U;
-    host->handshake_tick = HAL_GetTick();
-    host->handshake_retry = 0U;
+    host_begin_handshake(host);
 }
 
 /**
@@ -673,6 +894,8 @@ static void host_process_handshake_response(host_inst_t *host, const uint8_t *fr
         host->has_handshake_pending = 0U;
         host->query_state = QUERY_STATE_IDLE;
         host->slave_info.info_valid = 0U;
+        host_touch_liveness(host);
+        fault_clear_contact_lost();
         
         /* 清零从机信息 */
         (void)memset(&host->slave_info, 0, sizeof(slave_info_t));
@@ -740,7 +963,6 @@ static int host_send_cmd_frame(host_inst_t *host, uint8_t cmd, const uint8_t *da
         (void)serial_write(host->port, frame, (uint16_t)flen);
         LOG_D("Send command frame: cmd=0x%02X, len=%d", cmd, (int)data_len);
         tick = HAL_GetTick();
-        LOG_D("Tick=%d", tick);
         return 0;
     }
     
@@ -779,6 +1001,9 @@ static void host_check_timeout(host_inst_t *host)
                 LOG_W("Handshake timeout, max retry reached, reset state");
                 host->has_handshake_pending = 0U;
                 host->state = HOST_STATE_WAIT_HANDSHAKE;
+                host->wait_handshake_tick = current_tick;
+                host->wait_handshake_valid = 1U;
+                fault_set(FAULT_CODE_CONTACT_LOST);
             }
         }
     }
@@ -983,7 +1208,7 @@ static void host_process_query_info(host_inst_t *host)
             LOG_W("Query serial number timeout (board=0x%02X), complete query", host->board_addr);
             host->query_state = QUERY_STATE_COMPLETE;
             host->slave_info.info_valid = 1U;
-            host->state = HOST_STATE_ACTIVE;
+            host_enter_active(host);
             LOG_I("Slave info query completed (with timeout) - board=0x%02X", host->board_addr);
         }
         break;
@@ -991,7 +1216,7 @@ static void host_process_query_info(host_inst_t *host)
     case QUERY_STATE_COMPLETE:
         /* 查询完成，进入活动状态 */
         if (host->state != HOST_STATE_ACTIVE) {
-            host->state = HOST_STATE_ACTIVE;
+            host_enter_active(host);
             LOG_I("Slave info query completed - board=0x%02X", host->board_addr);
         }
         break;
@@ -1067,7 +1292,7 @@ static void host_query_callback_internal(host_inst_t *host, uint8_t cmd, uint8_t
         }
         host->query_state = QUERY_STATE_COMPLETE;
         host->slave_info.info_valid = 1U;
-        host->state = HOST_STATE_ACTIVE;
+        host_enter_active(host);
         LOG_I("Slave info query completed successfully (board=0x%02X)", host->board_addr);
         break;
         
@@ -1089,7 +1314,7 @@ next_query:
     } else if (cmd == CMD_GET_SERIAL_NUMBER) {
         host->query_state = QUERY_STATE_COMPLETE;
         host->slave_info.info_valid = 1U;
-        host->state = HOST_STATE_ACTIVE;
+        host_enter_active(host);
         LOG_I("Slave info query completed (with errors) - board=0x%02X", host->board_addr);
     }
 }

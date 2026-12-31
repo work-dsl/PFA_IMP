@@ -112,13 +112,3 @@ static uint32_t get_tick(void)
     extern uint32_t HAL_GetTick(void);
     return HAL_GetTick();
 }
-
-/**
- * @brief 脉冲完成事件处理器
- * @details 当脉冲引擎完成输出时被调用
- */
-static void on_pulse_complete_handler(void)
-{
-    /* 通知命令处理服务上报状态 */
-    cmd_handler_notify_pulse_complete();
-}

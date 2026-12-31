@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PFA 回路阻抗采集板 · 分层架构图</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182d38;
+      --muted: #49606d;
+      --line: #bfced4;
+      --accent: #17675e;
+      --panel: #fff;
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.6;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #edf3f4; color: var(--ink); }
+    main { max-width: 1160px; margin: auto; padding: 40px 28px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.45rem); line-height: 1.25; }
+    h2 { font-size: 1.05rem; line-height: 1.4; }
+    h3 { font-size: .91rem; line-height: 1.45; }
+    a { color: #14605b; text-underline-offset: .18em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    code { font: .82em Consolas, "SFMono-Regular", monospace; overflow-wrap: anywhere; }
+    .intro { margin-top: 9px; color: var(--muted); }
+    .diagram { display: flex; flex-direction: column; margin: 24px 0 0; }
+
+    .connections {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .connection {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #e0eeed;
+    }
+
+    .connection div:last-child { text-align: right; }
+    .connection strong { display: block; font-size: .92rem; line-height: 1.35; }
+    .role { color: var(--muted); font-size: .79rem; }
+    .wire { color: var(--accent); font-size: .83rem; font-weight: 700; text-align: center; }
+    .wire span { display: block; font-size: 1.4rem; line-height: .8; }
+
+    .stack { display: grid; order: 1; gap: 19px; }
+    .layer {
+      --rail: #237565;
+      --tint: #e1f0eb;
+      position: relative;
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--rail);
+      border-radius: 9px;
+      background: var(--panel);
+    }
+
+    .layer + .layer::before {
+      content: "";
+      position: absolute;
+      top: -17px;
+      left: calc(50% - 5px);
+      border-top: 9px solid #667f8a;
+      border-inline: 5px solid transparent;
+    }
+
+    .layer-label {
+      padding: 14px 12px;
+      border-radius: 5px 0 0 5px;
+      background: var(--tint);
+    }
+
+    .layer-label code { display: block; margin-top: 3px; color: var(--muted); }
+    .layer-content {
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+      gap: 8px;
+      align-content: start;
+      padding: 9px;
+    }
+
+    .node { padding: 7px 9px; border: 1px solid #dbe4e8; border-radius: 6px; }
+    .node p { margin-top: 2px; color: var(--muted); font-size: .81rem; }
+    .application { --rail: #23668a; --tint: #e3eef6; }
+    .business { --rail: #266a80; --tint: #e2eff3; }
+    .devices { --rail: #786231; --tint: #f5edda; --columns: 4; }
+    .platform { --rail: #8a603c; --tint: #f5eadf; }
+    .hardware { --rail: #576c77; --tint: #e7edf1; }
+
+    figcaption { margin: 11px 0; color: var(--muted); font-size: .82rem; }
+    .shared, .paths, .mapping-note { margin-top: 16px; padding: 12px 15px; border-radius: 8px; }
+    .shared { border: 1px dashed #859fa9; background: #f8fbfc; }
+    .shared p, .mapping-note p { margin-top: 4px; font-size: .87rem; }
+    .paths { border: 1px solid var(--line); background: var(--panel); }
+    .paths dl { margin: 6px 0 0; }
+    .paths dl div { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 8px; }
+    dt { font-size: .86rem; font-weight: 700; }
+    dd { margin: 0; color: var(--muted); font-size: .86rem; }
+    .mapping-note { border: 1px solid #cfb985; background: #fff7e4; }
+    footer { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; font-size: .82rem; }
+
+    @media (max-width: 790px) {
+      main { padding: 26px 18px; }
+      .connections { grid-template-columns: 1fr; }
+      .layer { grid-template-columns: 128px minmax(0, 1fr); }
+      .layer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      main { padding: 22px 12px; }
+      .connection { padding: 10px; gap: 6px; }
+      .layer { grid-template-columns: minmax(0, 1fr); }
+      .layer-label { padding: 9px 12px; border-radius: 5px 7px 0 0; }
+      .paths dl div { display: block; margin-bottom: 5px; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 9mm; }
+      body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      main { max-width: none; padding: 0; }
+      h1 { font-size: 22px; }
+      .diagram { margin-top: 12px; }
+      .connections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .connection { padding: 7px 9px; }
+      figcaption { margin: 7px 0; }
+      .stack { gap: 13px; }
+      .layer { grid-template-columns: 112px minmax(0, 1fr); break-inside: avoid; }
+      .layer + .layer::before { top: -11px; }
+      .layer-label, .layer-content { padding: 6px; }
+      .layer-content { gap: 5px; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); }
+      .node { padding: 3px 5px; }
+      .shared, .paths, .mapping-note { margin-top: 9px; padding: 6px 8px; break-inside: avoid; }
+      .paths dl div { display: grid; margin: 0; }
+      p, .node p, .shared p, .mapping-note p, dd { font-size: 11px; }
+      h2, h3, dt { font-size: 12px; }
+      footer { margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>PFA 回路阻抗采集板分层架构</h1>
+      <p class="intro">基于当前 STM32F103RE 固件源码，展示板外通信、板内模块和硬件接口。</p>
+    </header>
+
+    <figure class="diagram" aria-labelledby="diagram-caption">
+      <div class="connections" aria-label="板外双向通信">
+        <div class="connection">
+          <div><strong>上位机</strong><span class="role">主机 Host</span></div>
+          <div class="wire"><span aria-hidden="true">↔</span>UART5</div>
+          <div><strong>本板</strong><span class="role">从机 Slave</span></div>
+        </div>
+        <div class="connection">
+          <div><strong>本板</strong><span class="role">主机 Host</span></div>
+          <div class="wire"><span aria-hidden="true">↔</span>USART3</div>
+          <div><strong>贴靠阻抗采集板</strong><span class="role">从机 Slave</span></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <section class="layer">
+          <div class="layer-label"><h2>入口与应用层</h2><code>users/ · applications/</code></div>
+          <div class="layer-content">
+            <div class="node"><h3><a href="../users/main.c"><code>main.c</code></a></h3><p>启动初始化、主循环轮询、上传定时回调</p></div>
+            <div class="node"><h3><a href="../applications/cmd_handler.c"><code>cmd_handler.c</code></a></h3><p>执行业务命令、协调自检与校准、构建应答</p></div>
+            <div class="node"><h3><a href="../applications/major_logic.c"><code>major_logic.c</code></a></h3><p>初始化板卡数据、调度软件复位</p></div>
+          </div>
+        </section>
+
+        <section class="layer application">
+          <div class="layer-label"><h2>协议中间件</h2><code>middlewares/<wbr>proto/</code></div>
+          <div class="layer-content">
+            <div class="node"><h3><a href="../middlewares/proto/custom_slave.c"><code>custom_slave.c</code></a></h3><p>上位机握手、心跳、命令分发、应答及上报</p></div>
+            <div class="node"><h3><a href="../middlewares/proto/custom_host.c"><code>custom_host.c</code></a></h3><p>贴靠板握手、信息查询、命令队列、活性检测</p></div>
+            <div class="node"><h3><a href="../middlewares/proto/proto.c"><code>proto.c</code></a> · <a href="../middlewares/proto/proto_custom.c"><code>proto_custom.c</code></a></h3><p>通用帧解析、ECSP 帧格式、组帧与校验</p></div>
+          </div>
+        </section>
+
+        <section class="layer business">
+          <div class="layer-label"><h2>业务模块</h2><code>modules/</code></div>
+          <div class="layer-content">
+            <div class="node"><h3><a href="../modules/port_ctrl.c"><code>port_ctrl.c</code></a></h3><p>工作模式、组态预设、电极位图与继电器</p></div>
+            <div class="node"><h3><a href="../modules/loop_imp.c"><code>loop_imp.c</code></a></h3><p>AD5940 采集、杆对扫掠、回路校准</p></div>
+            <div class="node"><h3><a href="../modules/contact_imp.c"><code>contact_imp.c</code></a></h3><p>贴靠板控制、数据缓存、远端校准</p></div>
+            <div class="node"><h3><a href="../modules/neg_pad_state.c"><code>neg_pad_state.c</code></a></h3><p>双 ADC 负极板贴靠检测、滤波和校准</p></div>
+            <div class="node"><h3><a href="../modules/fault.c"><code>fault.c</code></a> · <a href="../modules/safety.c"><code>safety.c</code></a></h3><p>故障锁存和安全态、独立看门狗和复位</p></div>
+            <div class="node"><h3><a href="../modules/data_mgmt.c"><code>data_mgmt.c</code></a></h3><p>板卡版本、序列号及板卡信息存储</p></div>
+          </div>
+        </section>
+
+        <section class="layer devices">
+          <div class="layer-label"><h2>设备抽象与器件驱动</h2><code>devices/</code></div>
+          <div class="layer-content">
+            <div class="node"><h3>串口</h3><p><code>serial</code> 统一收发接口</p></div>
+            <div class="node"><h3>回路测量</h3><p><code>spi</code>、<code>ad5940</code></p></div>
+            <div class="node"><h3>端口控制</h3><p><code>gpio</code>、<code>i2c</code>、<code>tca6424</code></p></div>
+            <div class="node"><h3>存储与看门狗</h3><p><code>mtd_core</code>、<code>wdg</code></p></div>
+          </div>
+        </section>
+
+        <section class="layer platform">
+          <div class="layer-label"><h2>板级支持与芯片库</h2><code>users/ · drivers/</code></div>
+          <div class="layer-content">
+            <div class="node"><h3>板级初始化</h3><p><a href="../users/board.c"><code>board.c</code></a> 配置时钟和外设，<a href="../users/bsp_conf.h"><code>bsp_conf.h</code></a> 定义资源</p></div>
+            <div class="node"><h3>STM32 BSP</h3><p>USART、SPI、I²C、GPIO、ADC、TIM、IWDG、Flash</p></div>
+            <div class="node"><h3>STM32F1 HAL / CMSIS</h3><p>外设库、系统启动与异常中断入口</p></div>
+          </div>
+        </section>
+
+        <section class="layer hardware">
+          <div class="layer-label"><h2>板载硬件</h2></div>
+          <div class="layer-content">
+            <div class="node"><h3>STM32F103RE</h3><p>ADC1/ADC2、内部 Flash、IWDG 等片上外设</p></div>
+            <div class="node"><h3>AD5940</h3><p>SPI1 回路阻抗测量前端</p></div>
+            <div class="node"><h3>TCA6424 与继电器</h3><p>I²C1 扩展杆电极开关，GPIO 控制本地继电器</p></div>
+          </div>
+        </section>
+      </div>
+      <figcaption id="diagram-caption">双向箭头表示串口收发。向下箭头表示板内主要服务和硬件依赖。</figcaption>
+    </figure>
+
+    <aside class="shared" aria-labelledby="shared-title">
+      <h2 id="shared-title">跨层公共服务</h2>
+      <p><code>utils/</code> 提供软件定时器、FIFO、CRC 和日志接口，<code>middlewares/RTT/</code> 提供 SEGGER RTT 日志输出。</p>
+    </aside>
+
+    <section class="paths" aria-labelledby="paths-title">
+      <h2 id="paths-title">跨层调用关系</h2>
+      <dl>
+        <div><dt>上位机命令</dt><dd><code>custom_slave</code> → <code>cmd_handler</code> → 对应业务模块。应答和主动上报由 <code>custom_slave</code> 发送。</dd></div>
+        <div><dt>贴靠板通信</dt><dd><code>port_ctrl</code> → <code>contact_imp</code> → <code>custom_host</code>。接收的测量和校准结果通过回调交给 <code>contact_imp</code>。</dd></div>
+        <div><dt>采集与参数</dt><dd><code>loop_imp</code> 接 AD5940 并调用 <code>port_ctrl</code> 切换杆对。<code>neg_pad_state</code> 直接调用 HAL ADC 接口。两者与 <code>data_mgmt</code> 均经 MTD 接口访问内部 Flash。</dd></div>
+        <div><dt>故障处理</dt><dd><code>fault</code> 调用 <code>port_ctrl</code> 应用安全态，并通知 <code>custom_slave</code> 切换状态与上报。</dd></div>
+      </dl>
+    </section>
+
+    <aside class="mapping-note" aria-labelledby="mapping-title">
+      <h2 id="mapping-title">串口绑定按当前源码</h2>
+      <p>图中的 UART5（上位机）和 USART3（贴靠阻抗采集板）与接口规范第 1.3 节的描述互换。绑定见 <a href="../middlewares/proto/custom_slave.c"><code>custom_slave.c</code></a>、<a href="../users/main.c"><code>main.c</code></a> 和 <a href="../drivers/bsp/stm32/hal/bsp_usart.c"><code>bsp_usart.c</code></a>。</p>
+    </aside>
+
+    <footer>
+      <a href="主逻辑流程图.md">主逻辑流程图</a>
+      <a href="回路阻抗采集板接口协议规范.md">接口协议规范</a>
+      <a href="../project/PFA_IMP.uvprojx">Keil 工程配置</a>
+    </footer>
+  </main>
+</body>
+</html>

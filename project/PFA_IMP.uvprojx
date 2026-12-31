@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,USE_FULL_LL_DRIVER,STM32F103xE</Define>
               <Undefine></Undefine>
-              <IncludePath>..\users;..\utilities;..\utilities\math;..\utilities\filter;..\devices\inc;..\modules;..\drivers\bsp\stm32\hal;..\drivers\bsp\stm32\ll;..\middlewares\RTT;..\test;..\middlewares\proto;..\applications;..\drivers\stm32f1xx-hal-driver\Inc;..\drivers\stm32f1xx-hal-driver\Inc\Legacy;..\drivers\cmsis\Include;..\drivers\cmsis\Include\m-profile;..\drivers\cmsis\cmsis-device-f1\Include</IncludePath>
+              <IncludePath>..\users;..\devices\inc;..\modules;..\drivers\bsp\stm32\hal;..\drivers\bsp\stm32\ll;..\middlewares\RTT;..\test;..\middlewares\proto;..\applications;..\drivers\stm32f1xx-hal-driver\Inc;..\drivers\stm32f1xx-hal-driver\Inc\Legacy;..\drivers\cmsis\Include;..\drivers\cmsis\Include\m-profile;..\drivers\cmsis\cmsis-device-f1\Include;..\utils;..\utils\filter;..\utils\math</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -445,6 +445,11 @@
               <FilePath>..\modules\safety.c</FilePath>
             </File>
             <File>
+              <FileName>fault.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\modules\fault.c</FilePath>
+            </File>
+            <File>
               <FileName>port_ctrl.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\modules\port_ctrl.c</FilePath>
@@ -509,6 +514,11 @@
               <FileName>contact_imp.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\modules\contact_imp.c</FilePath>
+            </File>
+            <File>
+              <FileName>neg_pad_state.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\modules\neg_pad_state.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -639,6 +649,67 @@
               <FileName>bsp_i2c.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\drivers\bsp\stm32\hal\bsp_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_tim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\drivers\bsp\stm32\hal\bsp_tim.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_adc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\drivers\bsp\stm32\hal\bsp_adc.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>2</AlwaysBuild>
+                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
+                  <PublicsOnly>2</PublicsOnly>
+                  <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <uGnu>2</uGnu>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
             </File>
           </Files>
         </Group>
@@ -953,54 +1024,37 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>utilities</GroupName>
+          <GroupName>utils</GroupName>
           <Files>
             <File>
               <FileName>crc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\utilities\crc.c</FilePath>
-            </File>
-            <File>
-              <FileName>log.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\utilities\log.c</FilePath>
+              <FilePath>..\utils\crc.c</FilePath>
             </File>
             <File>
               <FileName>kfifo.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\utilities\kfifo.c</FilePath>
+              <FilePath>..\utils\kfifo.c</FilePath>
+            </File>
+            <File>
+              <FileName>log.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\utils\log.c</FilePath>
             </File>
             <File>
               <FileName>sort_algo.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\utilities\sort_algo.c</FilePath>
+              <FilePath>..\utils\sort_algo.c</FilePath>
             </File>
             <File>
               <FileName>stimer.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\utilities\stimer.c</FilePath>
+              <FilePath>..\utils\stimer.c</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
           <GroupName>test</GroupName>
-          <Files>
-            <File>
-              <FileName>serial_test.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\test\serial_test.c</FilePath>
-            </File>
-            <File>
-              <FileName>led_test.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\test\led_test.c</FilePath>
-            </File>
-            <File>
-              <FileName>spi_test.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\test\spi_test.c</FilePath>
-            </File>
-          </Files>
         </Group>
         <Group>
           <GroupName>::CMSIS</GroupName>

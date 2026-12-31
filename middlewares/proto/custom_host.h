@@ -3,7 +3,7 @@
   * @file        : custom_host.h
   * @author      : ZJY
   * @version     : V1.0
-  * @date        : 2024-12-XX
+  * @date        : 2026-01-30
   * @brief       : 自定义协议主机接口
   * @details     本文件定义了自定义协议主机的接口函数。
   *              主机负责向从机发送命令、接收应答并处理从机主动上传的数据。
@@ -11,9 +11,9 @@
   ******************************************************************************
   * @history     :
   *         V1.0 : 1.实现主机初始化、命令发送、应答处理功能
-  *                2.支持被动接收从机握手请求并响应
-  *                3.支持超时重传机制
-  *                4.支持异步回调机制
+ *                2.等待握手时主动下发 0x01，并接受从机握手上报
+ *                3.支持超时重传机制
+ *                4.支持异步回调机制
   *
   ******************************************************************************
   */
@@ -44,7 +44,7 @@ typedef struct {
  * @brief 主机状态枚举
  */
 typedef enum {
-    HOST_STATE_WAIT_HANDSHAKE = 0,      /**< 等待握手状态（等待接收从机的握手请求） */
+    HOST_STATE_WAIT_HANDSHAKE = 0,      /**< 等待握手（周期主动发 0x01，并接受从机握手上报） */
     HOST_STATE_HANDSHAKE_PENDING,      /**< 握手待应答状态（已发送握手命令，等待从机应答） */
     HOST_STATE_QUERY_INFO,             /**< 查询从机信息状态（握手成功后自动查询通用信息） */
     HOST_STATE_ACTIVE                   /**< 活动状态（已握手完成，信息查询完成，可以正常通信） */
@@ -72,6 +72,26 @@ typedef void (*host_cmd_callback_t)(uint8_t cmd, uint8_t ack, const uint8_t *dat
  */
 typedef void (*host_upload_callback_t)(uint8_t cmd, const uint8_t *data, uint16_t len);
 
+/**
+ * @brief 从机异常复位回调（检测到 ACTIVE/QUERY 态空载荷握手请求时）
+ * @param board_addr 从机板卡地址
+ * @note 主机已清除 pending 与命令队列，随后会重新握手；业务清理在此回调中完成
+ */
+typedef void (*host_slave_reset_callback_t)(uint8_t board_addr);
+
+/**
+ * @brief 主机进入 ACTIVE 回调（信息查询完成）
+ * @param board_addr 从机板卡地址
+ * @note 可用于复位恢复后重发业务命令（如 0x31/0x32）
+ */
+typedef void (*host_active_callback_t)(uint8_t board_addr);
+
+/**
+ * @brief 贴靠阻抗采集板通信丢失回调（QUERY/ACTIVE 下 3 s 无任何有效帧）
+ * @param board_addr 从机板卡地址
+ */
+typedef void (*host_liveness_lost_callback_t)(uint8_t board_addr);
+
 /* Exported constants --------------------------------------------------------*/
 
 /**
@@ -80,7 +100,7 @@ typedef void (*host_upload_callback_t)(uint8_t cmd, const uint8_t *data, uint16_
  */
 
 /**
- * @defgroup 本板卡 -> 贴靠检测板
+ * @defgroup 本板卡 -> 贴靠阻抗采集板
  * @{
  */
 #define HOST_CMD_CTRL_CONTACT_IMP_RELAY     (0x31U)  /**< 控制贴靠阻抗继电器开/关 */
@@ -88,15 +108,17 @@ typedef void (*host_upload_callback_t)(uint8_t cmd, const uint8_t *data, uint16_
 #define HOST_CMD_REQ_CONTACT_IMP_DATA       (0x33U)  /**< 获取贴靠阻抗数据 */
 #define HOST_CMD_SET_CALIBRATION_COEFFICIENT (0x35U) /**< 设置校准系数 */
 #define HOST_CMD_GET_CALIBRATION_COEFFICIENT (0x36U) /**< 获取校准系数 */
+#define HOST_CMD_CONTACT_IMP_CAL            (0xA0U) /**< 贴靠阻抗校准（仅阻值 2 字节） */
 /**
  * @}
  */
  
 /**
- * @defgroup 贴靠检测板 -> 本板卡
+ * @defgroup 贴靠阻抗采集板 -> 本板卡
  * @{
  */
 #define HOST_CMD_UPLOAD_CONTACT_IMP_DATA    (0x34U)  /**< 主动上传贴靠阻抗数据 */
+#define HOST_CMD_UPLOAD_CONTACT_IMP_CAL     (0xA1U)  /**< 主动上传贴靠阻抗校准完成 */
 /**
  * @}
  */
@@ -169,6 +191,21 @@ void host_reset(host_handle_t host);
  * @details 获取已查询的从机信息（软件版本、硬件版本、序列号）
  */
 int host_get_slave_info(host_handle_t host, slave_info_t *info);
+
+/**
+ * @brief 设置从机异常复位回调
+ * @param host 主机实例句柄
+ * @param cb 回调函数（可为 NULL）
+ */
+void host_set_slave_reset_callback(host_handle_t host, host_slave_reset_callback_t cb);
+
+/**
+ * @brief 设置主机进入 ACTIVE 回调
+ * @param host 主机实例句柄
+ * @param cb 回调函数（可为 NULL）
+ */
+void host_set_active_callback(host_handle_t host, host_active_callback_t cb);
+void host_set_liveness_lost_callback(host_handle_t host, host_liveness_lost_callback_t cb);
 
 #ifdef __cplusplus
 }

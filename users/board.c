@@ -1,15 +1,15 @@
 /**
   ******************************************************************************
   * @copyright   : Copyright To Hangzhou Dinova EP Technology Co.,Ltd
-  * @file        : xxxx.c
+  * @file        : board.c
   * @author      : ZJY
   * @version     : V1.0
-  * @data        : 20xx-xx-xx
-  * @brief       :
+  * @data        : 2025-12-16
+  * @brief       : 板级初始化：时钟、调试口与片上外设
   * @attention   : None
   ******************************************************************************
   * @history     :
-  *         V1.0 : 1.xxx
+  *         V1.0 : 1.完成时钟、RTT 日志与 BSP 外设初始化
   *
   *
   ******************************************************************************
@@ -26,6 +26,8 @@
 #include "bsp_spi.h"
 #include "bsp_i2c.h"
 #include "bsp_iwdg.h"
+#include "bsp_tim.h"
+#include "bsp_adc.h"
 
 /* Private typedef -----------------------------------------------------------*/
 
@@ -43,10 +45,7 @@ static void rtt_output_handler(const char *msg, size_t len);
 
 /* Exported functions --------------------------------------------------------*/
 /**
-  * @brief
-  * @param
-  * @retval
-  * @note
+  * @brief 初始化 HAL、系统时钟、调试日志与板级外设
   */
 void board_init(void)
 { 
@@ -85,6 +84,11 @@ void board_init(void)
     bsp_spi_init();
     bsp_i2c_init();
     bsp_iwdg_init();
+    
+    MX_TIM1_Init();
+    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+    MX_ADC1_Init();
+    MX_ADC2_Init();
 }
 
 /**
@@ -95,6 +99,7 @@ void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
 
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
@@ -121,6 +126,14 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /* PCLK2 = 72 MHz，ADC 最高 14 MHz。DIV6 得到 12 MHz。 */
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+  PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV6;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
   {
     Error_Handler();
   }

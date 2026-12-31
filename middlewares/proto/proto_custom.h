@@ -3,7 +3,7 @@
   * @file        : proto_custom.h
   * @author      : ZJY
   * @version     : V1.0
-  * @date        : 2024-12-XX
+  * @date        : 2025-12-31
   * @brief       : 自定义协议定义
   * @attention   : None
   ******************************************************************************
@@ -33,31 +33,26 @@ extern "C" {
  * @brief ACK响应码枚举
  */
 typedef enum {
-    ACK_OK                   = 0x00,    /**< 操作执行成功 */
-    ACK_ERR_UNKNOWN          = 0x01,    /**< 未知错误 */
-    
-    /* 帧解析错误 */
-    ACK_ERR_LEN_FIELD        = 0x02,    /**< 长度字段超限（过大或过小） */
-    ACK_ERR_CHECKSUM         = 0x03,    /**< 校验错误 */
-    ACK_ERR_TAIL             = 0x04,    /**< 帧尾不匹配 */
-    ACK_ERR_BUF_TOO_SMALL    = 0x05,    /**< 帧接收缓冲区过小 */
-    ACK_ERR_TIMEOUT          = 0x06,    /**< 接收超时 */
-    
-    /* 操作错误 */
-    ACK_ERR_PRODUCT_ADDR     = 0x11,    /**< 产品地址错误 */
-    ACK_ERR_BOARD_ADDR       = 0x12,    /**< 板卡地址错误 */
-    ACK_ERR_INVALID_PARAM    = 0x13,    /**< 数据参数无效 */
-    ACK_ERR_UNSUP_CMD        = 0x14,    /**< 不支持的命令 */
-    ACK_ERR_BUSY             = 0x15,    /**< 操作正忙 */
-    ACK_ERR_OPERATE_ABNORMAL = 0x16,    /**< 操作异常 */
-    ACK_ERR_MODE_ABNORMAL    = 0x17,    /**< 模式异常 */
-    ACK_ERR_OPERATE_INVALID  = 0x18,    /**< 操作无效 */
-    ACK_ERR_MODULE_LOCK      = 0x19,    /**< 模块锁定 */
-    ACK_ERR_SYSTEM_LOCK      = 0x1A,    /**< 系统锁定 */
-    
-    /* 针对操作耗时类命令 */
-    ACK_IN_PROGERESS         = 0x20,    /**< 已接受，正在执行 */
+    ACK_OK                   = 0x00,    /**< 操作成功；长耗时命令已受理 */
+    ACK_ERR_UNKNOWN          = 0x01,    /**< 未指定错误 */
+    ACK_ERR_LEN              = 0x02,    /**< 数据载荷长度错误 */
+    ACK_ERR_INVALID_PARAM    = 0x03,    /**< 数据载荷参数无效 */
+    ACK_ERR_UNSUP_CMD        = 0x04,    /**< 不支持的命令操作 */
+    ACK_ERR_TIMEOUT          = 0x06,    /**< 仅主机侧本地超时，本板不应答此码 */
+    ACK_ERR_NOT_HANDSHAKE    = 0x10,    /**< 未握手拒绝 */
+    ACK_ERR_BUSY             = 0x11,    /**< 操作正忙 */
+    ACK_ERR_MODE_ABNORMAL    = 0x12,    /**< 模式异常 */
+    ACK_ERR_OPERATE_INVALID  = 0x13,    /**< 操作无效 */
+    ACK_ERR_MODULE_LOCK      = 0x14,    /**< 模块锁定 */
+    ACK_ERR_SYSTEM_LOCK      = 0x15,    /**< 系统锁定 */
+    ACK_ERR_OPERATE_ABNORMAL = 0x20,    /**< 操作失败 */
+    ACK_ERR_ABORTED          = 0x21,    /**< 已中止 */
 } ack_code_t;
+
+/**
+ * 贴靠阻抗采集板进行中应答。仅 UART5 主机链路识别，本板不发送。
+ */
+#define CONTACT_ACK_IN_PROGRESS         (0x80U)
 
 /* Exported constants --------------------------------------------------------*/
 
@@ -70,7 +65,7 @@ typedef enum {
  */
 #define PRODUCT_ADDR                        (0x03U) /**< 产品地址（用于区分不同的系列产品） */
 #define SELF_BOARD_ADDR                     (0x03U) /**< 自身板卡地址（用于区分同一个产品中的不同板卡） */
-#define CONTACT_IMP_BOARD_ADDR              (0x06U) /**< 贴靠采集板卡地址，对于我们来说贴靠采集板是从机 */
+#define CONTACT_IMP_BOARD_ADDR              (0x06U) /**< 贴靠阻抗采集板地址，对本板而言该板是从机 */
 /**
  * @}
  */
@@ -89,16 +84,21 @@ typedef enum {
 #define CMD_SET_SERIAL_NUMBER           (0x05U) /**< 设置序列号信息 */
 #define CMD_GET_SERIAL_NUMBER           (0x06U) /**< 查询序列号信息 */
 #define CMD_CTRL_SOFT_RESET             (0x07U) /**< 系统复位控制 */
-#define CMD_CTRL_SELF_CHECK             (0x08U) /**< 系统自检控制 */
-#define CMD_CTRL_LOW_POWER_MODE         (0x09U) /**< 低功耗控制 */
-#define CMD_CTRL_IAP                    (0x0AU) /**< 启动在线升级 */
-#define CMD_CTRL_UPLOAD_MODE            (0x0BU) /**< 控制上传模式 */
+#define CMD_CTRL_SELF_CHECK             (0x08U) /**< 控制系统自检 */
+#define CMD_GET_SELF_CHECK_RESULT       (0x09U) /**< 获取系统自检结果 */
+#define CMD_SELF_CHECK_UPLOAD           (0x0AU) /**< 系统自检结果上报 */
+#define CMD_CTRL_LOW_POWER_MODE         (0x0BU) /**< 设置低功耗模式（本板不支持） */
+#define CMD_CTRL_IAP                    (0x0CU) /**< 在线升级（本板不支持） */
+#define CMD_GET_IAP_RESULT              (0x0DU) /**< 获取在线升级结果（本板不支持） */
+#define CMD_CTRL_UPLOAD_MODE            (0x0FU) /**< 控制上传模式 */
 
 /**
- * @brief 下位机 -> 上位机
+ * @brief 下位机 -> 上位机 / 查询
  */
-#define CMD_STATUS_UPLOAD               (0x0CU) /**< 异常状态上传 */
-#define CMD_FRAME_PARSER_ERR_ACK        (0x2FU) /**< 帧解析错误应答 */
+#define CMD_HEARTBEAT                   (0x10U) /**< 心跳（空载荷） */
+#define CMD_FAULT_UPLOAD                (0x11U) /**< 故障上报（1 字节故障码） */
+#define CMD_GET_FAULT                   (0x12U) /**< 查询故障状态 */
+#define CMD_GENERIC_ACK                 (0x2FU) /**< 通用应答命令（本板不发送） */
 /**
  * @}
  */
@@ -112,11 +112,23 @@ extern const proto_cfg_t CUSTOM_FMT;
 
 /* Exported functions --------------------------------------------------------*/
 
+/**
+ * @brief 自定义协议 CRC16 校验回调（CRC16-MODBUS）
+ * @param buf 待校验数据
+ * @param len 数据长度
+ * @return CRC16 值
+ */
 static inline uint32_t custom_crc16_cb(const uint8_t *buf, uint16_t len)
 {
     return (uint32_t)crc16_modbus(buf, len);
 }
 
+/**
+ * @brief 长度字段语义：原始长度即为整帧长度
+ * @param frame_so_far 已接收帧头数据（本实现未使用）
+ * @param raw_len 长度字段原始值
+ * @return 整帧长度
+ */
 static inline uint16_t custom_len_semantic_total(const uint8_t *frame_so_far,
                                                 uint16_t raw_len)
 {
